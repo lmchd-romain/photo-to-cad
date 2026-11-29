@@ -89,6 +89,40 @@ if __name__ == "__main__":
     planche(gamme, os.path.join(out, "gamme_S_M_L.png"))
     for x in gamme:
         os.remove(x)
+    # Plateau détaillé (taille M) : coupes motorisée et manuelle, dessous du plateau
+    import plateau as T
+    M.set_size("M")
+
+    def coupe(version):
+        sh = M.build(0, version=version, with_box=False, with_arm=False)
+        cutter = cq.Workplane("XY").box(2000, 1000, 1000).translate((0, 500, 0))
+        out = {}
+        for name, (wp, color) in sh.items():
+            if name.startswith("damier"):
+                continue
+            try:
+                c = wp.cut(cutter)
+                if c.val().isValid() and c.val().Volume() > 0.01:
+                    out[name] = (c, color)
+            except Exception:
+                pass
+        return out
+
+    zc = P.SOCLE_H / 2
+    a, b = os.path.join(out, "_coupe_mot.png"), os.path.join(out, "_coupe_man.png")
+    render(coupe("motorise"), a, focal=(-10, 0, 32), position=(110, 330, 140), view_angle=30, size=(1100, 900))
+    render(coupe("manuel"), b, focal=(-10, 0, 22), position=(110, 330, 130), view_angle=30, size=(1100, 900))
+    planche([a, b], os.path.join(out, "plateau_coupes.png"))
+    st = T.Stack("motorise")
+    dessous = {k: v for k, v in T.parts("motorise").items() if k in ("plateau_tournant", "poulie_plateau", "axe", "aimants_disque", "aimant_axe")}
+    c = os.path.join(out, "_dessous.png")
+    render(dessous, c, focal=(0, 0, st.disc_bot - 6), position=(200, -240, st.disc_bot - 200), view_angle=30, size=(1000, 900))
+    mot = {k: v for k, v in T.parts("motorise").items() if k not in ("anneau_code", "disque_mire")}
+    d = os.path.join(out, "_entrainement.png")
+    render(mot, d, focal=(-30, -60, 30), position=(300, -380, 260), view_angle=32, size=(1000, 900))
+    planche([c, d], os.path.join(out, "plateau_dessous_entrainement.png"))
+    for x in (a, b, c, d):
+        os.remove(x)
     # Gros plans du téléphone (taille M, 0°) : côté utilisateur (écran) et côté objet (objectif + accessoire)
     M.set_size("M")
     ph = (P.ARM_R, M.PH_YC, M.PH_ZC)

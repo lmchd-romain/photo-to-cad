@@ -52,7 +52,7 @@ def set_size(size):
     X_BACK = -P.FLOOR_X / 2          # face avant du mur arrière
     Y_SIDE = -P.FLOOR_Y / 2          # face intérieure du mur de côté
     FLOOR_TOP = P.FLOOR_Z + P.PANEL_T
-    HOLE_D = P.PLATTER_D + 6
+    HOLE_D = P.PLATTER_D + 2 * P.HOLE_CLEAR
     # Téléphone à 0°, en paysage (objectif sur l'axe, en (ARM_R, 0, PIVOT_Z), dos vers l'objet).
     # Le portrait ferait descendre le téléphone sous le sol à 0°.
     PH_X0 = P.ARM_R
@@ -74,8 +74,8 @@ set_size("M")
 # ---------- base : socle, boîte 3 faces et plateaux ----------
 def socle():
     outer = box(P.SOCLE_X, P.SOCLE_Y, P.SOCLE_H, 0, 0, P.SOCLE_H / 2)
-    pocket = box(P.SOCLE_X - 2 * P.WALL, P.SOCLE_Y - 2 * P.WALL, P.SOCLE_H - P.WALL, 0, 0, (P.SOCLE_H - P.WALL) / 2)
-    return outer.cut(pocket)
+    pocket = box(P.SOCLE_X - 2 * P.WALL, P.SOCLE_Y - 2 * P.WALL, P.SOCLE_H - 2 * P.WALL, 0, 0, P.SOCLE_H / 2)
+    return outer.cut(pocket).cut(zcyl(HOLE_D, P.SOCLE_H - P.WALL - 1, P.WALL + 2))
 
 
 def interface_rail():
@@ -100,6 +100,12 @@ def plateau_fixe():
     """Dessous de la boîte : le plateau fixe, percé au centre pour le plateau tournant."""
     plate = box_span(X_BACK, -X_BACK, Y_SIDE, -Y_SIDE, P.FLOOR_Z, FLOOR_TOP)
     return plate.cut(zcyl(HOLE_D, P.FLOOR_Z - 1, P.PANEL_T + 2))
+
+
+def anneau_fixe():
+    """Bande de référence fixe autour du trou (R+3 .. R+3+l), réservée au système visuel."""
+    r0 = HOLE_D / 2
+    return zcyl(2 * (r0 + P.RING_W), FLOOR_TOP, 0.4).cut(zcyl(2 * r0, FLOOR_TOP - 1, 2))
 
 
 def mur_arriere():
@@ -127,7 +133,7 @@ def damier_plateau_fixe():
     for u, v in _cells(int(P.FLOOR_X // P.SQUARE), int(P.FLOOR_Y // P.SQUARE), 0, 0):
         # on garde les cases entièrement hors du trou central
         far = min((abs(u) - s / 2) ** 2 + (abs(v) - s / 2) ** 2, 1e9) ** 0.5
-        if (abs(u) - s / 2 > 0 or abs(v) - s / 2 > 0) and far > HOLE_D / 2 + 1:
+        if far > HOLE_D / 2 + P.RING_W + 1:
             cells.append(box(s, s, t, u, v, FLOOR_TOP + t / 2))
     return union_all(cells)
 
@@ -146,41 +152,6 @@ def damier_mur_cote():
     return union_all(cells)
 
 
-def roulement():
-    return zcyl(0.8 * P.PLATTER_D, P.FLOOR_Z - P.BEARING_H + 2, P.BEARING_H).cut(zcyl(0.55 * P.PLATTER_D, P.FLOOR_Z - P.BEARING_H + 1, P.BEARING_H + 2))
-
-
-def plateau_tournant():
-    z_top = P.PLATTER_TOP_Z
-    disc = zcyl(P.PLATTER_D, z_top - P.PLATTER_T, P.PLATTER_T)
-    hub = zcyl(0.5 * P.PLATTER_D, P.FLOOR_Z - 4, z_top - P.PLATTER_T - P.FLOOR_Z + 4)
-    ring = zcyl(P.RING_D, P.FLOOR_Z - 4 - P.RING_T, P.RING_T).cut(zcyl(P.RING_D - 12, P.FLOOR_Z - 5 - P.RING_T, P.RING_T + 2))
-    hub_low = zcyl(0.5 * P.PLATTER_D, P.FLOOR_Z - 4 - P.RING_T, P.RING_T)
-    return union_all([disc, hub, ring, hub_low])
-
-
-def damier_plateau_tournant():
-    s, t = P.SQUARE - 0.5, 0.4
-    r = P.PLATTER_D / 2 - 4
-    cells = []
-    n = int(P.PLATTER_D // P.SQUARE) + 1
-    for u, v in _cells(n, n, 0, 0):
-        if (abs(u) + s / 2) ** 2 + (abs(v) + s / 2) ** 2 <= r * r:
-            cells.append(box(s, s, t, u, v, P.PLATTER_TOP_Z + t / 2))
-    return union_all(cells)
-
-
-def moteur_plateau():
-    x, y = -0.25 * P.SOCLE_X, -0.31 * P.SOCLE_Y
-    m = box(P.NEMA, P.NEMA, P.NEMA_L, x, y, P.WALL + P.NEMA_L / 2 + 1)
-    return m.union(zcyl(16, P.WALL + P.NEMA_L + 1, 2, x=x, y=y))
-
-
-def electronique():
-    return box(70, 50, 15, 0.2 * P.SOCLE_X, -0.3 * P.SOCLE_Y, P.WALL + 9)
-
-
-# ---------- tour et bras ----------
 def tour():
     """Tour du module bras, avec sa patte qui vient se clipser sur le rail du socle."""
     h = P.PIVOT_Z + 30
@@ -258,15 +229,11 @@ PARTS = {
     "connecteur": (connecteur, (0.85, 0.7, 0.2)),
     "plateau_fixe": (plateau_fixe, WHITE),
     "damier_plateau_fixe": (damier_plateau_fixe, BLACK),
+    "anneau_fixe": (anneau_fixe, (0.2, 0.2, 0.22)),
     "mur_arriere": (mur_arriere, WHITE),
     "damier_mur_arriere": (damier_mur_arriere, BLACK),
     "mur_cote": (mur_cote, WHITE),
     "damier_mur_cote": (damier_mur_cote, BLACK),
-    "roulement": (roulement, (0.6, 0.6, 0.65)),
-    "plateau_tournant": (plateau_tournant, (0.85, 0.88, 0.95)),
-    "damier_plateau_tournant": (damier_plateau_tournant, (0.1, 0.12, 0.3)),
-    "moteur_plateau": (moteur_plateau, (0.3, 0.3, 0.32)),
-    "electronique": (electronique, (0.1, 0.5, 0.2)),
 }
 MODULE_PARTS = {
     "tour": (tour, (0.62, 0.66, 0.72)),
@@ -284,12 +251,24 @@ ACCESSOIRES = {
 }
 
 
-def build(elevation, accessoire="magsafe", with_box=True, with_arm=True):
+def build(elevation, accessoire="magsafe", with_box=True, with_arm=True, version="motorise"):
+    import plateau
+    global FLOOR_TOP
     shapes = {}
+    saved = (P.FLOOR_Z, FLOOR_TOP)
+    if version == "manuel":
+        P.FLOOR_Z = P.MANUAL_BASE_H
+        FLOOR_TOP = P.FLOOR_Z + P.PANEL_T
     for name, (fn, color) in PARTS.items():
         if not with_box and ("mur" in name):
             continue
+        if version == "manuel" and name in ("socle", "interface_rail", "connecteur"):
+            continue
         shapes[name] = (fn(), color)
+    P.FLOOR_Z, FLOOR_TOP = saved
+    shapes.update(plateau.parts(version))
+    if version == "manuel":
+        return shapes
     if not with_arm:
         return shapes
     for name, (fn, color) in MODULE_PARTS.items():
@@ -312,6 +291,16 @@ def export(size, elevation, accessoire):
     for name, (wp, color) in build(elevation, accessoire).items():
         assy.add(wp, name=name, color=cq.Color(*color))
     assy.export(os.path.join(step_dir, "assemblage_%s_el%02d_%s.step" % (size, int(elevation), accessoire)))
+    import plateau
+    assy = cq.Assembly(name="starter_manuel_%s" % size)
+    for name, (wp, color) in build(0, version="manuel").items():
+        assy.add(wp, name=name, color=cq.Color(*color))
+    assy.export(os.path.join(step_dir, "assemblage_%s_manuel.step" % size))
+    for v in ("motorise", "manuel"):
+        for name, (wp, _) in plateau.parts(v).items():
+            if name in ("anneau_code", "disque_mire") and v == "manuel":
+                continue
+            cq.exporters.export(wp, os.path.join(step_dir, "%s%s.step" % (name, "_manuel" if v == "manuel" and name in ("palier", "axe", "roulements", "plateau_tournant", "aimants_disque") else "")))
     singles = {**PARTS, **MODULE_PARTS, **ARM_PARTS, **{"accessoire_" + k: v for k, v in ACCESSOIRES.items()}}
     for name, (fn, _) in singles.items():
         if name.startswith("damier") or name in ("ecran", "objectif"):

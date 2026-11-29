@@ -22,6 +22,14 @@ La base motorisée (socle, plateau, boîte) fonctionne seule. Le module bras (to
 
 ![Interface rail et connecteur, sans puis avec le module](renders/interface_module.png)
 
+## Plateau tournant détaillé
+
+Le même plateau sert aux versions manuelle et motorisée. Il est guidé par un axe acier tenu par deux roulements (608, ou 6001 en L), entraîné par une courroie GT2 fermée (1:3, 1:5 et 1:6). Son angle absolu est lu par un AS5600 sur la carte, sous l'aimant au bout de l'axe. En version manuelle, une bille à ressort donne un clic tous les 10°. Le logement du dessus reçoit l'anneau codé et le disque de mire amovible (avec détrompeur et 3 aimants). La justification complète est dans la note de conception du plateau. Le code est dans `cadquery/plateau.py`.
+
+![Coupes motorisée et manuelle (taille M)](renders/plateau_coupes.png)
+
+![Dessous du plateau et entraînement](renders/plateau_dessous_entrainement.png)
+
 ## Principe (taille M)
 
 - **Deux plateaux** : un **plateau fixe** (le dessous de la boîte, damier ChArUco) percé au centre, dans lequel tourne le **plateau tournant** Ø 160 mm (son propre damier). Le plateau fixe donne une référence immobile sur toutes les photos, le plateau tournant donne l'angle de rotation.
@@ -42,10 +50,11 @@ Sur chaque image : à gauche le côté utilisateur (écran), à droite le côté
 | Chemin | Contenu |
 | --- | --- |
 | `params.py` | Toutes les cotes (mm), par taille : `select("S" | "M" | "L")` |
-| `cadquery/model.py` | Modèle CadQuery, exporte les STEP |
+| `cadquery/model.py` | Modèle CadQuery de l'ensemble, exporte les STEP |
+| `cadquery/plateau.py` | Plateau tournant détaillé (manuel et motorisé) |
 | `cadquery/render_vtk.py` | Rendus PNG |
-| `step/S`, `step/M`, `step/L` | Un STEP par pièce + l'assemblage de chaque taille (s'importent dans Fusion 360) |
-| `fusion360/TurntableScanner/` | Script Fusion 360 paramétrique, taille M par défaut |
+| `step/S`, `step/M`, `step/L` | Un STEP par pièce, l'assemblage motorisé avec bras et l'assemblage Starter manuel de chaque taille (s'importent dans Fusion 360) |
+| `fusion360/TurntableScanner/` | Script Fusion 360 paramétrique, taille M par défaut (plateau simplifié : pour le plateau détaillé, importer les STEP) |
 
 ## Utilisation
 
