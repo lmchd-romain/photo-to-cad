@@ -72,10 +72,22 @@ set_size("M")
 
 
 # ---------- base : socle, boîte 3 faces et plateaux ----------
+MAST_INSERT_D = 5.6   # logement insert laiton M4 à chaud
+MAST_INSERT_L = 8.0
+
+
 def socle():
     outer = box(P.SOCLE_X, P.SOCLE_Y, P.SOCLE_H, 0, 0, P.SOCLE_H / 2)
     pocket = box(P.SOCLE_X - 2 * P.WALL, P.SOCLE_Y - 2 * P.WALL, P.SOCLE_H - 2 * P.WALL, 0, 0, P.SOCLE_H / 2)
-    return outer.cut(pocket).cut(zcyl(HOLE_D, P.SOCLE_H - P.WALL - 1, P.WALL + 2))
+    body = outer.cut(pocket).cut(zcyl(HOLE_D, P.SOCLE_H - P.WALL - 1, P.WALL + 2))
+    # Coin avant droit (+X, +Y) : bossage plein pour le mât du module lumière
+    # (mât Ø 10 à 5 mm des faces), deux inserts M4 verticaux dans la marge hors boîte.
+    cx, cy = P.SOCLE_X / 2 - 5, P.SOCLE_Y / 2 - 5
+    boss = box_span(cx - 17, P.SOCLE_X / 2, cy - 17, P.SOCLE_Y / 2, 0, P.SOCLE_H)
+    body = body.union(boss)
+    for x, y in ((cx - 10, cy), (cx, cy - 10)):
+        body = body.cut(zcyl(MAST_INSERT_D, P.SOCLE_H - MAST_INSERT_L, MAST_INSERT_L + 1, x, y))
+    return body
 
 
 def interface_rail():
