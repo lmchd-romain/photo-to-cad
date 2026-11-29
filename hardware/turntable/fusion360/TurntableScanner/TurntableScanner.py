@@ -1,10 +1,11 @@
 """Script Fusion 360 : prototype MVP du scanner à plateau tournant.
 
 Installation : Utilitaires > Scripts et compléments > « + » > dossier TurntableScanner, puis Exécuter.
-Crée un nouveau document avec des paramètres utilisateur (Modifier > Paramètres) et un composant par pièce.
-Les cotes sont pilotées par les paramètres : changez-les puis relancez le calcul.
-Repère : origine au centre du socle, au sol. Z vers le haut. Le bras pivote autour d'un axe // Y
-qui passe par (0, 0, pivot_z). À 0° le téléphone est sur +X.
+Crée un nouveau document avec des paramètres utilisateur (Modifier > Paramètres) et un composant par sous-ensemble :
+socle, boîte 3 faces (plateau fixe percé, mur arrière, mur de côté), plateau tournant, électronique, tour, bras
+avec téléphone en paysage (écran vers l'utilisateur) et deux accessoires (MagSafe visible, pince masquée).
+Repère : origine au centre du plateau tournant, au sol, Z vers le haut, caméra côté +X.
+Le bras pivote autour d'un axe // Y passant par (0, 0, pivot). Pour une autre pose, changer 'elevation' et relancer.
 """
 import math
 import traceback
@@ -14,21 +15,25 @@ import adsk.fusion
 
 # nom, expression, unité, commentaire
 PARAMS = [
-    ("base_d", "250 mm", "mm", "Diametre du socle"),
-    ("base_h", "50 mm", "mm", "Hauteur du socle"),
-    ("wall", "3 mm", "mm", "Epaisseur de paroi"),
-    ("bearing_h", "8 mm", "mm", "Hauteur roulement lazy susan"),
+    ("socle_x", "230 mm", "mm", "Socle, profondeur (axe camera)"),
+    ("socle_y", "317 mm", "mm", "Socle, largeur"),
+    ("socle_h", "50 mm", "mm", "Socle, hauteur"),
+    ("wall", "3 mm", "mm", "Epaisseur de paroi du socle"),
+    ("floor_x", "210 mm", "mm", "Boite : plateau fixe, profondeur"),
+    ("floor_y", "297 mm", "mm", "Boite : plateau fixe, largeur"),
+    ("panel_t", "3 mm", "mm", "Epaisseur des panneaux PVC"),
+    ("wall_h", "210 mm", "mm", "Hauteur des murs arriere et cote"),
     ("platter_d", "200 mm", "mm", "Diametre plateau tournant"),
     ("platter_t", "6 mm", "mm", "Epaisseur plateau tournant"),
-    ("pivot_above", "60 mm", "mm", "Axe du bras au-dessus du plateau"),
-    ("pivot_z", "base_h + bearing_h + platter_t + pivot_above", "mm", "Hauteur de l'axe du bras"),
-    ("arm_r", "300 mm", "mm", "Rayon camera"),
+    ("platter_gap", "8 mm", "mm", "Plateau tournant au-dessus du plateau fixe"),
+    ("pivot_above", "60 mm", "mm", "Axe du bras au-dessus du plateau tournant"),
+    ("arm_r", "300 mm", "mm", "Distance objectif - axe"),
     ("arm_a", "20 mm", "mm", "Profile alu du bras"),
-    ("arm_y", "-110 mm", "mm", "Plan du bras radial"),
-    ("counter_l", "120 mm", "mm", "Longueur du contrepoids"),
-    ("tower_y", "-140 mm", "mm", "Position de la tour"),
-    ("tower_w", "40 mm", "mm", "Largeur tour (X)"),
-    ("tower_d", "30 mm", "mm", "Profondeur tour (Y)"),
+    ("counter_l", "50 mm", "mm", "Bras de contrepoids"),
+    ("phone_w", "75 mm", "mm", "Telephone, largeur"),
+    ("phone_h", "150 mm", "mm", "Telephone, hauteur"),
+    ("phone_t", "8 mm", "mm", "Telephone, epaisseur"),
+    ("lens_inset", "20 mm", "mm", "Objectif depuis les bords"),
     ("elevation", "30 deg", "deg", "Pose d'affichage du bras"),
 ]
 
@@ -98,6 +103,10 @@ def box(comp, sx, sy, sz, cx, cy, cz, name=None):
     return body
 
 
+def span(comp, x0, x1, y0, y1, z0, z1, name):
+    return box(comp, abs(x1 - x0), abs(y1 - y0), abs(z1 - z0), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, name)
+
+
 def run(context):
     ui = None
     try:
@@ -106,68 +115,108 @@ def run(context):
         doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         design = adsk.fusion.Design.cast(app.activeProduct)
         design.designType = adsk.fusion.DesignTypes.ParametricDesignType
-        doc.name = "Scanner plateau tournant MVP"
         root = design.rootComponent
 
         for name, expr, unit, comment in PARAMS:
             design.userParameters.add(name, adsk.core.ValueInput.createByString(expr), unit, comment)
+        g = lambda n: P(design, n)  # noqa: E731  (cm ou rad)
 
-        g = lambda n: P(design, n)  # noqa: E731
-        base_d, base_h, wall = g("base_d"), g("base_h"), g("wall")
-        bearing_h, platter_d, platter_t = g("bearing_h"), g("platter_d"), g("platter_t")
-        pivot_z, arm_r, a = g("pivot_z"), g("arm_r"), g("arm_a")
-        arm_y, counter_l = g("arm_y"), g("counter_l")
-        tower_y, tower_w, tower_d = g("tower_y"), g("tower_w"), g("tower_d")
+        # Repère : origine au centre du plateau tournant, au sol, Z haut, caméra côté +X.
+        sx, sy, sh, wall = g("socle_x"), g("socle_y"), g("socle_h"), g("wall")
+        fx, fy, pt, wh = g("floor_x"), g("floor_y"), g("panel_t"), g("wall_h")
+        pd, ptk, gap = g("platter_d"), g("platter_t"), g("platter_gap")
+        arm_r, a, cl = g("arm_r"), g("arm_a"), g("counter_l")
+        pw, ph, pth, li = g("phone_w"), g("phone_h"), g("phone_t"), g("lens_inset")
         elevation = g("elevation")
-        top_z = base_h + bearing_h + platter_t
+        floor_z = sh
+        floor_top = floor_z + pt
+        top_z = floor_top + gap
+        pivot_z = top_z + g("pivot_above")
+        x_back, y_side = -fx / 2, -fy / 2
+        arm_y = fy / 2 + 2.2
+        tower_y = arm_y + 3.0
 
-        # Socle : cylindre creux + patte de tour
+        # Socle
         socle = new_comp(root, "Socle").component
-        cylinder(socle, base_d, base_h, 0, name="Socle")
-        pocket = cylinder(socle, base_d - 2 * wall, base_h - wall, 0, name="poche")
-        comb = socle.features.combineFeatures
+        span(socle, -sx / 2, sx / 2, -sy / 2, sy / 2, 0, sh, "Socle")
+        pocket = span(socle, -sx / 2 + wall, sx / 2 - wall, -sy / 2 + wall, sy / 2 - wall, 0, sh - wall, "poche")
         tools = adsk.core.ObjectCollection.create()
         tools.add(pocket)
-        ci = comb.createInput(socle.bRepBodies.itemByName("Socle"), tools)
+        ci = socle.features.combineFeatures.createInput(socle.bRepBodies.itemByName("Socle"), tools)
         ci.operation = adsk.fusion.FeatureOperations.CutFeatureOperation
-        comb.add(ci)
-        box(socle, 6.0, 4.0, wall, 0, -12.0, wall / 2, name="Patte tour")
+        socle.features.combineFeatures.add(ci)
+        span(socle, -4.0, 4.0, sy / 2 - 1.0, tower_y + 1.5 + 4.5, 0, 0.8, "Patte tour")
 
-        # Mires (anneau fixe + disque sur le plateau), 1 mm
-        mires = new_comp(root, "Mires ChArUco").component
-        ring(mires, base_d - 0.2, platter_d + 0.6, 0.1, base_h, name="Mire fixe")
-        cylinder(mires, platter_d - 0.2, 0.1, top_z, name="Mire plateau")
+        # Boîte 3 faces : plateau fixe (percé), mur arrière (-X), mur de côté (-Y)
+        boite = new_comp(root, "Boite 3 faces").component
+        span(boite, x_back, -x_back, y_side, -y_side, floor_z, floor_top, "Plateau fixe")
+        hole = cylinder(boite, pd + 0.6, pt + 0.2, floor_z - 0.1, name="trou")
+        tools = adsk.core.ObjectCollection.create()
+        tools.add(hole)
+        ci = boite.features.combineFeatures.createInput(boite.bRepBodies.itemByName("Plateau fixe"), tools)
+        ci.operation = adsk.fusion.FeatureOperations.CutFeatureOperation
+        boite.features.combineFeatures.add(ci)
+        span(boite, x_back - pt, x_back, y_side - pt, -y_side, floor_z, floor_top + wh, "Mur arriere")
+        span(boite, x_back, -x_back, y_side - pt, y_side, floor_z, floor_top + wh, "Mur cote")
 
-        # Roulement + plateau + couronne GT2
+        # Plateau tournant + couronne GT2 + roulement
         plat = new_comp(root, "Plateau tournant").component
-        ring(plat, 16.0, 11.0, bearing_h, base_h, name="Roulement lazy susan")
-        cylinder(plat, platter_d, platter_t, top_z - platter_t, name="Plateau")
-        ring(plat, 18.0, 16.8, 0.6, top_z - platter_t - 0.6, name="Couronne GT2")
+        cylinder(plat, pd, ptk, top_z - ptk, name="Plateau")
+        cylinder(plat, 10.0, top_z - ptk - floor_z + 0.4, floor_z - 0.4, name="Moyeu")
+        ring(plat, 18.0, 16.8, 0.6, floor_z - 1.0, name="Couronne GT2")
+        ring(plat, 16.0, 11.0, 0.8, floor_z - 0.6, name="Roulement lazy susan")
 
-        # Moteur plateau + électronique (encombrements)
+        # Électronique (encombrements)
         elec = new_comp(root, "Electronique").component
-        box(elec, 4.23, 4.23, 4.0, -7.0, 0, wall + 2.2, name="NEMA17 plateau")
-        box(elec, 8.0, 6.0, 1.5, 4.5, 3.5, wall + 1.0, name="Carte ESP32 + drivers")
+        box(elec, 4.23, 4.23, 4.0, -6.0, -9.5, wall + 2.1, name="NEMA17 plateau")
+        box(elec, 8.0, 6.0, 1.5, 5.0, -10.0, wall + 0.9, name="Carte ESP32 + drivers")
 
-        # Tour de pivot + motoréducteur
+        # Tour (+Y, hors de la boîte) + motoréducteur
         tour = new_comp(root, "Tour").component
         h = pivot_z + 3.0
-        box(tour, tower_w, tower_d, h, 0, tower_y, h / 2, name="Tour")
-        y_gb = tower_y - tower_d / 2 - 2.2
+        box(tour, 4.0, 3.0, h, 0, tower_y, h / 2, name="Tour")
+        y_gb = tower_y + 1.5 + 2.2
         box(tour, 5.0, 4.0, 5.0, 0, y_gb, pivot_z, name="Reducteur vis sans fin")
-        box(tour, 4.23, 4.23, 4.0, 0, y_gb, pivot_z - 2.5 - 2.0, name="NEMA17 bras")
+        box(tour, 4.23, 4.23, 4.0, 0, y_gb, pivot_z - 4.5, name="NEMA17 bras")
 
-        # Bras en L construit à 0°, puis tourné de 'elevation' autour de l'axe du pivot
+        # Bras à 0° : téléphone en paysage, écran vers l'utilisateur (+X), objectif sur l'axe (arm_r, 0, pivot_z)
         bras_occ = new_comp(root, "Bras")
         bras = bras_occ.component
-        x_cross = arm_r + 0.4 + 0.6 + a / 2
-        x_end = x_cross + a / 2
-        x_start = -counter_l
-        box(bras, x_end - x_start, a, a, (x_end + x_start) / 2, arm_y, pivot_z, name="Bras radial 20x20")
-        cross_len = -arm_y + a / 2
-        box(bras, a, cross_len, a, x_cross, arm_y + cross_len / 2 - a / 2, pivot_z, name="Traverse 20x20")
-        box(bras, 4.0, 4.0, 4.0, x_start + 2.0, arm_y, pivot_z, name="Contrepoids")
-        box(bras, 0.8, 7.5, 15.0, arm_r, 0, pivot_z, name="Telephone (encombrement)")
+        ph_x0 = arm_r
+        ph_zhi = pivot_z + li
+        ph_zlo = ph_zhi - pw
+        ph_yhi = li
+        ph_ylo = ph_yhi - ph
+        ph_yc, ph_zc = (ph_ylo + ph_yhi) / 2, (ph_zlo + ph_zhi) / 2
+        attach_x = ph_x0 - 0.6
+        plate_x0 = attach_x - 0.6
+        bar_x = plate_x0 - a / 2
+        z_low = ph_zlo - 2.5
+        span(bras, -cl, bar_x + a / 2, arm_y - a / 2, arm_y + a / 2, pivot_z - a / 2, pivot_z + a / 2, "Bras radial")
+        span(bras, bar_x - a / 2, bar_x + a / 2, arm_y - a / 2, arm_y + a / 2, z_low - a / 2, pivot_z - a / 2, "Descente")
+        span(bras, bar_x - a / 2, bar_x + a / 2, ph_yc - a / 2, arm_y - a / 2, z_low - a / 2, z_low + a / 2, "Traverse basse")
+        span(bras, bar_x - a / 2, bar_x + a / 2, ph_yc - a / 2, ph_yc + a / 2, z_low + a / 2, ph_zc, "Potence")
+        span(bras, plate_x0, attach_x, ph_yc - 2.5, ph_yc + 2.5, ph_zc - 2.5, ph_zc + 2.5, "Attache rapide")
+        span(bras, -cl - 3.0, -cl + 1.0, arm_y - 2.5, arm_y + 2.5, pivot_z - 2.5, pivot_z + 2.5, "Contrepoids")
+        span(bras, ph_x0, ph_x0 + pth, ph_ylo, ph_yhi, ph_zlo, ph_zhi, "Telephone (ecran vers +X)")
+
+        # Accessoires : MagSafe (visible) et pince classique (masquée)
+        mag_occ = new_comp(bras, "Accessoire MagSafe")
+        mag = mag_occ.component
+        pl = mag.constructionPlanes.createInput()
+        pl.setByOffset(mag.yZConstructionPlane, adsk.core.ValueInput.createByReal(attach_x))
+        sk = mag.sketches.add(mag.constructionPlanes.add(pl))
+        # le plan YZ a ses axes de croquis (Y, Z) inversés selon la version : on passe par modelToSketchSpace
+        c = sk.modelToSketchSpace(adsk.core.Point3D.create(attach_x, ph_yc, ph_zc))
+        sk.sketchCurves.sketchCircles.addByCenterRadius(c, 2.8)
+        b = extrude_profile(mag, sk, 0.6).bodies.item(0)
+        b.name = "Palet MagSafe 56 mm"
+        pin_occ = new_comp(bras, "Accessoire pince")
+        pin = pin_occ.component
+        span(pin, attach_x, ph_x0, ph_yc - 1.0, ph_yc + 1.0, ph_zlo - 0.8, ph_zhi + 0.8, "Barre de pince")
+        for z0, z1 in ((ph_zlo - 0.8, ph_zlo), (ph_zhi, ph_zhi + 0.8)):
+            span(pin, attach_x, ph_x0 + pth + 0.3, ph_yc - 1.0, ph_yc + 1.0, z0, z1, "Machoire")
+        pin_occ.isLightBulbOn = False
 
         m = adsk.core.Matrix3D.create()
         m.setToRotation(-elevation, adsk.core.Vector3D.create(0, 1, 0), adsk.core.Point3D.create(0, 0, pivot_z))
@@ -177,7 +226,8 @@ def run(context):
 
         app.activeViewport.fit()
         ui.messageBox("Prototype cree. Parametres : Modifier > Parametres.\n"
-                      "Pour une autre pose du bras, changez 'elevation' et relancez le script.")
+                      "Pince classique : rendre visible le composant 'Accessoire pince'.\n"
+                      "Autre pose du bras : changer 'elevation' et relancer le script.")
     except Exception:
         if ui:
             ui.messageBox("Echec :\n{}".format(traceback.format_exc()))
