@@ -24,6 +24,7 @@
       "description": "Géométrie complète des mires : le projet est analysable sans autre fichier",
       "properties": {
         "board_set": {"type": "string", "examples": ["box-a4-30mm", "sheet-a4-30mm", "sheet-a3-40mm", "none"]},
+        "label": {"type": "string", "description": "Libellé lisible, ex. « Boîte 3 faces A4, cases 30 mm »"},
         "type": {"enum": ["box-3-faces", "sheet", "none"]},
         "dictionary": {"type": "string", "examples": ["DICT_5X5_100"]},
         "legacy_pattern": {"type": "boolean"},

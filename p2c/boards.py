@@ -20,10 +20,10 @@ BOARDS_JSON = _REPO_BOARDS if _REPO_BOARDS.exists() else Path(__file__).resolve(
 
 # Jeux de mires proposés par l'appli de capture -> identifiants de boards.json
 BOARD_SETS = {
-    "box-a4-30mm": {"type": "box-3-faces", "boards": ["fond", "arriere", "cote"]},
-    "sheet-a4-30mm": {"type": "sheet", "boards": ["fond"]},
-    "sheet-a3-40mm": {"type": "sheet", "boards": ["sheet-a3-40mm"]},
-    "none": {"type": "none", "boards": []},
+    "box-a4-30mm": {"type": "box-3-faces", "boards": ["fond", "arriere", "cote"], "label": "Boîte 3 faces A4, cases 30 mm"},
+    "sheet-a4-30mm": {"type": "sheet", "boards": ["fond"], "label": "Feuille A4 seule, cases 30 mm"},
+    "sheet-a3-40mm": {"type": "sheet", "boards": ["sheet-a3-40mm"], "label": "Feuille A3, cases 40 mm"},
+    "none": {"type": "none", "boards": [], "label": "Sans mire"},
 }
 # Une mire seule à plat : u -> X, v -> -Y, normale vers le bas ; origine au coin avant-gauche.
 _FLAT_R = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]
@@ -54,6 +54,7 @@ def build_rig(board_set: str, boards_cfg: dict | None = None) -> dict:
         boards.append(b)
     rig = {
         "board_set": board_set,
+        "label": spec["label"],
         "type": spec["type"],
         "dictionary": cfg["dictionary"],
         "legacy_pattern": cfg.get("legacy_pattern", False),

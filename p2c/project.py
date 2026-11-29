@@ -155,7 +155,7 @@ class Project:
         return {
             "project_id": m["project_id"], "object": (m.get("object") or {}).get("name"),
             "created_at": m.get("created_at"), "updated_at": m.get("updated_at"), "status": m.get("status"),
-            "rig": m["rig"].get("board_set"), "lighting": (m.get("lighting") or {}).get("mode"),
+            "rig": m["rig"].get("board_set"), "rig_label": m["rig"].get("label") or m["rig"].get("board_set"), "lighting": (m.get("lighting") or {}).get("mode"),
             "photos": len(m["photos"]), "photos_received": sum(1 for p in m["photos"] if p["file"] in present),
             "videos": len(m.get("videos", [])), "analyzed": "analysis/analysis.json" in present,
         }
