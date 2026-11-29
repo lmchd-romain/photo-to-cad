@@ -35,6 +35,7 @@ Le même plateau sert aux versions manuelle et motorisée. Il est guidé par un 
 ## Principe (taille M)
 
 - **Deux plateaux** : un **plateau fixe** (le dessous de la boîte, damier ChArUco) percé au centre, dans lequel tourne le **plateau tournant** Ø 160 mm (son propre damier). Le plateau fixe donne une référence immobile sur toutes les photos, le plateau tournant donne l'angle de rotation.
+- **Coin avant droit du socle** : bossage plein et deux inserts M4 verticaux pour le mât du module lumière (mât Ø 10 à 5 mm des faces +X et +Y).
 - **Boîte 3 faces** : dessous, arrière et côté, en cube : 240 × 240 × 240 mm pour la taille M (160 et 360 pour S et L), plateau rond au centre. La caméra est toujours du côté ouvert (+X) : les murs restent derrière l'objet sur chaque photo, quel que soit l'angle du bras.
 - **Socle** de 260 × 260 × 50 mm sous la boîte (10 mm de débord autour de la boîte), qui loge le moteur du plateau (courroie GT2, réduction environ 1:5) et l'électronique.
 - **Bras pivotant** en profilé alu 20 × 20 autour d'un axe horizontal passant par le centre de l'objet, à 60 mm au-dessus du plateau tournant. L'objectif décrit un arc de rayon 300 mm, de 0° (côté) à 90° (dessus). La tour et le motoréducteur à vis sans fin sont hors de la boîte, côté +Y, sur le rail.
