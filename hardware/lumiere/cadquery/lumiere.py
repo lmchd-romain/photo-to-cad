@@ -126,8 +126,15 @@ def leds():
 
 def mat():
     tige = zcyl(L.MAT_D, T.SOCLE_H, L.MAT_TOP - T.SOCLE_H, x=L.MAT_X, y=L.MAT_Y)
-    pied = box_span(T.SOCLE_X / 2, T.SOCLE_X / 2 + 4, L.MAT_Y - 12, L.MAT_Y + 5, 10, T.SOCLE_H + 20)
-    collier = box_span(L.MAT_X - 6, T.SOCLE_X / 2 + 4, L.MAT_Y - 6, L.MAT_Y + 5, T.SOCLE_H + 2, T.SOCLE_H + 20)
+    # Équerre posée sur le dessus du socle, dans la marge hors boîte, vissée dans les deux inserts M4
+    # du socle en (x_mât - 10, y_mât) et (x_mât, y_mât - 10) ; fût de serrage Ø 18 autour du tube.
+    cx, cy, z0 = L.MAT_X, L.MAT_Y, T.SOCLE_H
+    bras_x = box_span(cx - 15, T.SOCLE_X / 2, cy - 5, T.SOCLE_Y / 2, z0, z0 + 4)
+    bras_y = box_span(cx - 5, T.SOCLE_X / 2, cy - 15, T.SOCLE_Y / 2, z0, z0 + 4)
+    pied = bras_x.union(bras_y)
+    for x, y in ((cx - 10, cy), (cx, cy - 10)):
+        pied = pied.cut(zcyl(4.5, z0 - 1, 6, x=x, y=y))
+    collier = zcyl(18, z0, 20, x=cx, y=cy).cut(zcyl(L.MAT_D, z0 - 1, 22, x=cx, y=cy))
     supports = []
     for s in L.sources():
         if s["support"] == "mat":
