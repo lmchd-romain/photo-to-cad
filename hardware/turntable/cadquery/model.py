@@ -1,7 +1,7 @@
 """Modèle CadQuery du prototype MVP du scanner à plateau tournant.
 
-Usage : python cadquery/model.py [--elevation 30] [--accessoire magsafe|pince]
-Produit step/*.step (une pièce par fichier + assemblage). Les STEP s'importent dans Fusion 360.
+Usage : python cadquery/model.py [--taille S|M|L|toutes] [--elevation 30] [--accessoire magsafe|pince]
+Produit step/<taille>/*.step (une pièce par fichier + assemblage). Les STEP s'importent dans Fusion 360.
 Rendus : python cadquery/render_vtk.py
 """
 import argparse
@@ -44,21 +44,56 @@ def union_all(shapes):
     return out
 
 
-# ---------- boîte 3 faces et plateaux ----------
-X_BACK = -P.FLOOR_X / 2          # face avant du mur arrière
-Y_SIDE = -P.FLOOR_Y / 2          # face intérieure du mur de côté
-FLOOR_TOP = P.FLOOR_Z + P.PANEL_T
-HOLE_D = P.PLATTER_D + 6
+# ---------- cotes dérivées (recalculées à chaque changement de taille) ----------
+def set_size(size):
+    global X_BACK, Y_SIDE, FLOOR_TOP, HOLE_D
+    global PH_X0, PH_ZHI, PH_ZLO, PH_YHI, PH_YLO, PH_YC, PH_ZC, ATTACH_X, PLATE_X0, PLATE_X1, BAR_X, Z_LOW
+    P.select(size)
+    X_BACK = -P.FLOOR_X / 2          # face avant du mur arrière
+    Y_SIDE = -P.FLOOR_Y / 2          # face intérieure du mur de côté
+    FLOOR_TOP = P.FLOOR_Z + P.PANEL_T
+    HOLE_D = P.PLATTER_D + 6
+    # Téléphone à 0°, en paysage (objectif sur l'axe, en (ARM_R, 0, PIVOT_Z), dos vers l'objet).
+    # Le portrait ferait descendre le téléphone sous le sol à 0°.
+    PH_X0 = P.ARM_R
+    PH_ZHI = P.PIVOT_Z + P.LENS_INSET
+    PH_ZLO = PH_ZHI - P.PHONE_W
+    PH_YHI = P.LENS_INSET            # l'objectif est près du bout +Y (côté bras)
+    PH_YLO = PH_YHI - P.PHONE_H
+    PH_YC = (PH_YLO + PH_YHI) / 2
+    PH_ZC = (PH_ZLO + PH_ZHI) / 2
+    ATTACH_X = PH_X0 - 6             # face avant de l'accessoire
+    PLATE_X0, PLATE_X1 = ATTACH_X - 6, ATTACH_X   # attache rapide commune
+    BAR_X = PLATE_X0 - P.ARM_PROFILE / 2
+    Z_LOW = PH_ZLO - 25              # traverse basse, sous le téléphone
 
 
+set_size("M")
+
+
+# ---------- base : socle, boîte 3 faces et plateaux ----------
 def socle():
     outer = box(P.SOCLE_X, P.SOCLE_Y, P.SOCLE_H, 0, 0, P.SOCLE_H / 2)
     pocket = box(P.SOCLE_X - 2 * P.WALL, P.SOCLE_Y - 2 * P.WALL, P.SOCLE_H - P.WALL, 0, 0, (P.SOCLE_H - P.WALL) / 2)
-    body = outer.cut(pocket)
-    # patte de la tour, côté +Y
-    y0 = P.SOCLE_Y / 2
-    foot = box_span(-40, 40, y0 - 10, P.TOWER_Y + P.TOWER_D / 2 + 45, 0, 8)
-    return body.union(foot)
+    return outer.cut(pocket)
+
+
+def interface_rail():
+    """Partie fixe de l'interface du module bras, sur la face +Y du socle :
+    rail en queue d'aronde, deux goupilles de centrage, connecteur 4 contacts au centre."""
+    zc = P.SOCLE_H / 2
+    y0, y1 = P.RAIL_Y, P.RAIL_Y + P.RAIL_T
+    rail = (cq.Workplane("XZ").workplane(offset=-y0)
+            .polyline([(-P.RAIL_W / 2 + 6, zc - P.RAIL_H / 2), (P.RAIL_W / 2 - 6, zc - P.RAIL_H / 2),
+                       (P.RAIL_W / 2, zc + P.RAIL_H / 2), (-P.RAIL_W / 2, zc + P.RAIL_H / 2)]).close()
+            .extrude(-P.RAIL_T))
+    pins = [ycyl(6, y1, 6, x, zc) for x in (-P.RAIL_W / 2 + 12, P.RAIL_W / 2 - 12)]
+    return union_all([rail] + pins)
+
+
+def connecteur():
+    zc = P.SOCLE_H / 2
+    return box_span(-8, 8, P.RAIL_Y + P.RAIL_T, P.RAIL_Y + P.RAIL_T + 2, zc - 5, zc + 5)
 
 
 def plateau_fixe():
@@ -89,7 +124,7 @@ def _cells(n_u, n_v, u_len, v_len):
 def damier_plateau_fixe():
     s, t = P.SQUARE - 0.5, 0.4
     cells = []
-    for u, v in _cells(7, 9, P.FLOOR_X, P.FLOOR_Y):
+    for u, v in _cells(int(P.FLOOR_X // P.SQUARE), int(P.FLOOR_Y // P.SQUARE), 0, 0):
         # on garde les cases entièrement hors du trou central
         far = min((abs(u) - s / 2) ** 2 + (abs(v) - s / 2) ** 2, 1e9) ** 0.5
         if (abs(u) - s / 2 > 0 or abs(v) - s / 2 > 0) and far > HOLE_D / 2 + 1:
@@ -100,27 +135,27 @@ def damier_plateau_fixe():
 def damier_mur_arriere():
     s, t = P.SQUARE - 0.5, 0.4
     zc = FLOOR_TOP + P.WALL_H / 2
-    cells = [box(t, s, s, X_BACK + t / 2, v, zc + w) for v, w in _cells(9, 7, P.FLOOR_Y, P.WALL_H)]
+    cells = [box(t, s, s, X_BACK + t / 2, v, zc + w) for v, w in _cells(int(P.FLOOR_Y // P.SQUARE), int(P.WALL_H // P.SQUARE), 0, 0)]
     return union_all(cells)
 
 
 def damier_mur_cote():
     s, t = P.SQUARE - 0.5, 0.4
     zc = FLOOR_TOP + P.WALL_H / 2
-    cells = [box(s, t, s, u, Y_SIDE + t / 2, zc + w) for u, w in _cells(7, 7, P.FLOOR_X, P.WALL_H)]
+    cells = [box(s, t, s, u, Y_SIDE + t / 2, zc + w) for u, w in _cells(int(P.FLOOR_X // P.SQUARE), int(P.WALL_H // P.SQUARE), 0, 0)]
     return union_all(cells)
 
 
 def roulement():
-    return zcyl(160, P.FLOOR_Z - P.BEARING_H + 2, P.BEARING_H).cut(zcyl(110, P.FLOOR_Z - P.BEARING_H + 1, P.BEARING_H + 2))
+    return zcyl(0.8 * P.PLATTER_D, P.FLOOR_Z - P.BEARING_H + 2, P.BEARING_H).cut(zcyl(0.55 * P.PLATTER_D, P.FLOOR_Z - P.BEARING_H + 1, P.BEARING_H + 2))
 
 
 def plateau_tournant():
     z_top = P.PLATTER_TOP_Z
     disc = zcyl(P.PLATTER_D, z_top - P.PLATTER_T, P.PLATTER_T)
-    hub = zcyl(100, P.FLOOR_Z - 4, z_top - P.PLATTER_T - P.FLOOR_Z + 4)
+    hub = zcyl(0.5 * P.PLATTER_D, P.FLOOR_Z - 4, z_top - P.PLATTER_T - P.FLOOR_Z + 4)
     ring = zcyl(P.RING_D, P.FLOOR_Z - 4 - P.RING_T, P.RING_T).cut(zcyl(P.RING_D - 12, P.FLOOR_Z - 5 - P.RING_T, P.RING_T + 2))
-    hub_low = zcyl(100, P.FLOOR_Z - 4 - P.RING_T, P.RING_T)
+    hub_low = zcyl(0.5 * P.PLATTER_D, P.FLOOR_Z - 4 - P.RING_T, P.RING_T)
     return union_all([disc, hub, ring, hub_low])
 
 
@@ -128,26 +163,35 @@ def damier_plateau_tournant():
     s, t = P.SQUARE - 0.5, 0.4
     r = P.PLATTER_D / 2 - 4
     cells = []
-    for u, v in _cells(7, 7, 0, 0):
+    n = int(P.PLATTER_D // P.SQUARE) + 1
+    for u, v in _cells(n, n, 0, 0):
         if (abs(u) + s / 2) ** 2 + (abs(v) + s / 2) ** 2 <= r * r:
             cells.append(box(s, s, t, u, v, P.PLATTER_TOP_Z + t / 2))
     return union_all(cells)
 
 
 def moteur_plateau():
-    m = box(P.NEMA, P.NEMA, P.NEMA_L, -60, -95, P.WALL + P.NEMA_L / 2 + 1)
-    return m.union(zcyl(16, P.WALL + P.NEMA_L + 1, 6, x=-60, y=-95))
+    x, y = -0.25 * P.SOCLE_X, -0.31 * P.SOCLE_Y
+    m = box(P.NEMA, P.NEMA, P.NEMA_L, x, y, P.WALL + P.NEMA_L / 2 + 1)
+    return m.union(zcyl(16, P.WALL + P.NEMA_L + 1, 2, x=x, y=y))
 
 
 def electronique():
-    return box(80, 60, 15, 50, -100, P.WALL + 9)
+    return box(70, 50, 15, 0.2 * P.SOCLE_X, -0.3 * P.SOCLE_Y, P.WALL + 9)
 
 
 # ---------- tour et bras ----------
 def tour():
+    """Tour du module bras, avec sa patte qui vient se clipser sur le rail du socle."""
     h = P.PIVOT_Z + 30
     t = box(P.TOWER_W, P.TOWER_D, h, 0, P.TOWER_Y, h / 2)
-    return t.cut(ycyl(22, P.TOWER_Y - P.TOWER_D / 2 - 1, P.TOWER_D + 2, 0, P.PIVOT_Z))
+    t = t.cut(ycyl(22, P.TOWER_Y - P.TOWER_D / 2 - 1, P.TOWER_D + 2, 0, P.PIVOT_Z))
+    zc = P.SOCLE_H / 2
+    foot = box_span(-P.RAIL_W / 2 - 10, P.RAIL_W / 2 + 10, P.RAIL_Y + P.RAIL_T, P.TOWER_Y, 0, zc + P.RAIL_H / 2 + 6)
+    lips = [box_span(sx * (P.RAIL_W / 2 + 10), sx * (P.RAIL_W / 2 - 2), P.RAIL_Y - 1, P.RAIL_Y + P.RAIL_T,
+                     zc - P.RAIL_H / 2, zc + P.RAIL_H / 2 + 6) for sx in (-1, 1)]
+    knob = ycyl(16, P.TOWER_Y - P.TOWER_D / 2 - 14, 14, 0, zc + P.RAIL_H / 2 + 14)
+    return union_all([t, foot] + lips + [knob])
 
 
 def motoreducteur_bras():
@@ -155,21 +199,6 @@ def motoreducteur_bras():
     gb = box(50, 40, 50, 0, y, P.PIVOT_Z)
     m = box(P.NEMA, P.NEMA, P.NEMA_L, 0, y, P.PIVOT_Z - 25 - P.NEMA_L / 2)
     return gb.union(m)
-
-
-# Repères du téléphone à 0°, en paysage (objectif sur l'axe, en (ARM_R, 0, PIVOT_Z), dos vers l'objet).
-# Le portrait ferait descendre le téléphone sous le sol à 0°.
-PH_X0 = P.ARM_R                          # dos du téléphone
-PH_ZHI = P.PIVOT_Z + P.LENS_INSET
-PH_ZLO = PH_ZHI - P.PHONE_W
-PH_YHI = P.LENS_INSET                    # l'objectif est près du bout +Y (côté bras)
-PH_YLO = PH_YHI - P.PHONE_H
-PH_YC = (PH_YLO + PH_YHI) / 2
-PH_ZC = (PH_ZLO + PH_ZHI) / 2
-ATTACH_X = PH_X0 - 6                     # face avant de l'accessoire
-PLATE_X0, PLATE_X1 = ATTACH_X - 6, ATTACH_X       # attache rapide commune
-BAR_X = PLATE_X0 - P.ARM_PROFILE / 2
-Z_LOW = PH_ZLO - 25                      # traverse basse, sous le téléphone
 
 
 def bras_a_zero():
@@ -225,6 +254,8 @@ def pose_bras(shape, elevation_deg):
 WHITE, BLACK = (0.94, 0.94, 0.92), (0.08, 0.08, 0.08)
 PARTS = {
     "socle": (socle, (0.55, 0.57, 0.6)),
+    "interface_rail": (interface_rail, (0.35, 0.37, 0.4)),
+    "connecteur": (connecteur, (0.85, 0.7, 0.2)),
     "plateau_fixe": (plateau_fixe, WHITE),
     "damier_plateau_fixe": (damier_plateau_fixe, BLACK),
     "mur_arriere": (mur_arriere, WHITE),
@@ -236,7 +267,9 @@ PARTS = {
     "damier_plateau_tournant": (damier_plateau_tournant, (0.1, 0.12, 0.3)),
     "moteur_plateau": (moteur_plateau, (0.3, 0.3, 0.32)),
     "electronique": (electronique, (0.1, 0.5, 0.2)),
-    "tour": (tour, (0.55, 0.57, 0.6)),
+}
+MODULE_PARTS = {
+    "tour": (tour, (0.62, 0.66, 0.72)),
     "motoreducteur_bras": (motoreducteur_bras, (0.3, 0.3, 0.32)),
 }
 ARM_PARTS = {
@@ -251,11 +284,15 @@ ACCESSOIRES = {
 }
 
 
-def build(elevation, accessoire="magsafe", with_box=True):
+def build(elevation, accessoire="magsafe", with_box=True, with_arm=True):
     shapes = {}
     for name, (fn, color) in PARTS.items():
         if not with_box and ("mur" in name):
             continue
+        shapes[name] = (fn(), color)
+    if not with_arm:
+        return shapes
+    for name, (fn, color) in MODULE_PARTS.items():
         shapes[name] = (fn(), color)
     for name, (fn, color) in ARM_PARTS.items():
         shapes[name] = (pose_bras(fn(), elevation), color)
@@ -264,17 +301,18 @@ def build(elevation, accessoire="magsafe", with_box=True):
     return shapes
 
 
-def export(elevation, accessoire):
-    step_dir = os.path.join(ROOT, "step")
+def export(size, elevation, accessoire):
+    set_size(size)
+    step_dir = os.path.join(ROOT, "step", size)
     os.makedirs(step_dir, exist_ok=True)
     for f in os.listdir(step_dir):
         if f.endswith(".step"):
             os.remove(os.path.join(step_dir, f))
-    assy = cq.Assembly(name="scanner_plateau_tournant")
+    assy = cq.Assembly(name="scanner_%s" % size)
     for name, (wp, color) in build(elevation, accessoire).items():
         assy.add(wp, name=name, color=cq.Color(*color))
-    assy.export(os.path.join(step_dir, "assemblage_el%02d_%s.step" % (int(elevation), accessoire)))
-    singles = {**PARTS, **ARM_PARTS, **{"accessoire_" + k: v for k, v in ACCESSOIRES.items()}}
+    assy.export(os.path.join(step_dir, "assemblage_%s_el%02d_%s.step" % (size, int(elevation), accessoire)))
+    singles = {**PARTS, **MODULE_PARTS, **ARM_PARTS, **{"accessoire_" + k: v for k, v in ACCESSOIRES.items()}}
     for name, (fn, _) in singles.items():
         if name.startswith("damier") or name in ("ecran", "objectif"):
             continue
@@ -283,8 +321,10 @@ def export(elevation, accessoire):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
+    ap.add_argument("--taille", choices=["S", "M", "L", "toutes"], default="toutes")
     ap.add_argument("--elevation", type=float, default=P.ELEVATION_DEG)
     ap.add_argument("--accessoire", choices=list(ACCESSOIRES), default="magsafe")
     args = ap.parse_args()
-    export(args.elevation, args.accessoire)
+    for size in (["S", "M", "L"] if args.taille == "toutes" else [args.taille]):
+        export(size, args.elevation, args.accessoire)
     print("ok")

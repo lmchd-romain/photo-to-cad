@@ -4,6 +4,7 @@ Installation : Utilitaires > Scripts et compléments > « + » > dossier Turntab
 Crée un nouveau document avec des paramètres utilisateur (Modifier > Paramètres) et un composant par sous-ensemble :
 socle, boîte 3 faces (plateau fixe percé, mur arrière, mur de côté), plateau tournant, électronique, tour, bras
 avec téléphone en paysage (écran vers l'utilisateur) et deux accessoires (MagSafe visible, pince masquée).
+Valeurs par défaut : taille M. Tailles S et L : changer les paramètres (voir params.py) ou ouvrir step/S et step/L.
 Repère : origine au centre du plateau tournant, au sol, Z vers le haut, caméra côté +X.
 Le bras pivote autour d'un axe // Y passant par (0, 0, pivot). Pour une autre pose, changer 'elevation' et relancer.
 """
@@ -23,7 +24,7 @@ PARAMS = [
     ("floor_y", "297 mm", "mm", "Boite : plateau fixe, largeur"),
     ("panel_t", "3 mm", "mm", "Epaisseur des panneaux PVC"),
     ("wall_h", "210 mm", "mm", "Hauteur des murs arriere et cote"),
-    ("platter_d", "200 mm", "mm", "Diametre plateau tournant"),
+    ("platter_d", "160 mm", "mm", "Diametre plateau tournant"),
     ("platter_t", "6 mm", "mm", "Epaisseur plateau tournant"),
     ("platter_gap", "8 mm", "mm", "Plateau tournant au-dessus du plateau fixe"),
     ("pivot_above", "60 mm", "mm", "Axe du bras au-dessus du plateau tournant"),
@@ -34,6 +35,9 @@ PARAMS = [
     ("phone_h", "150 mm", "mm", "Telephone, hauteur"),
     ("phone_t", "8 mm", "mm", "Telephone, epaisseur"),
     ("lens_inset", "20 mm", "mm", "Objectif depuis les bords"),
+    ("rail_w", "80 mm", "mm", "Interface module bras : largeur du rail"),
+    ("rail_h", "30 mm", "mm", "Interface module bras : hauteur du rail"),
+    ("rail_t", "8 mm", "mm", "Interface module bras : epaisseur du rail"),
     ("elevation", "30 deg", "deg", "Pose d'affichage du bras"),
 ]
 
@@ -133,7 +137,9 @@ def run(context):
         top_z = floor_top + gap
         pivot_z = top_z + g("pivot_above")
         x_back, y_side = -fx / 2, -fy / 2
-        arm_y = fy / 2 + 2.2
+        rw, rh, rt = g("rail_w"), g("rail_h"), g("rail_t")
+        rail_y = sy / 2
+        arm_y = rail_y + rt + 1.4
         tower_y = arm_y + 3.0
 
         # Socle
@@ -145,7 +151,9 @@ def run(context):
         ci = socle.features.combineFeatures.createInput(socle.bRepBodies.itemByName("Socle"), tools)
         ci.operation = adsk.fusion.FeatureOperations.CutFeatureOperation
         socle.features.combineFeatures.add(ci)
-        span(socle, -4.0, 4.0, sy / 2 - 1.0, tower_y + 1.5 + 4.5, 0, 0.8, "Patte tour")
+        # Interface du module bras (face +Y) : rail + connecteur 4 contacts
+        span(socle, -rw / 2, rw / 2, rail_y, rail_y + rt, sh / 2 - rh / 2, sh / 2 + rh / 2, "Rail module bras")
+        span(socle, -0.8, 0.8, rail_y + rt, rail_y + rt + 0.2, sh / 2 - 0.5, sh / 2 + 0.5, "Connecteur 4 contacts")
 
         # Boîte 3 faces : plateau fixe (percé), mur arrière (-X), mur de côté (-Y)
         boite = new_comp(root, "Boite 3 faces").component
@@ -171,16 +179,17 @@ def run(context):
         box(elec, 4.23, 4.23, 4.0, -6.0, -9.5, wall + 2.1, name="NEMA17 plateau")
         box(elec, 8.0, 6.0, 1.5, 5.0, -10.0, wall + 0.9, name="Carte ESP32 + drivers")
 
-        # Tour (+Y, hors de la boîte) + motoréducteur
-        tour = new_comp(root, "Tour").component
+        # Module bras : tour (+Y, hors de la boîte) avec sa patte sur le rail, + motoréducteur
+        tour = new_comp(root, "Module bras - tour").component
         h = pivot_z + 3.0
         box(tour, 4.0, 3.0, h, 0, tower_y, h / 2, name="Tour")
+        span(tour, -rw / 2 - 1.0, rw / 2 + 1.0, rail_y + rt, tower_y, 0, sh / 2 + rh / 2 + 0.6, "Patte sur rail")
         y_gb = tower_y + 1.5 + 2.2
         box(tour, 5.0, 4.0, 5.0, 0, y_gb, pivot_z, name="Reducteur vis sans fin")
         box(tour, 4.23, 4.23, 4.0, 0, y_gb, pivot_z - 4.5, name="NEMA17 bras")
 
         # Bras à 0° : téléphone en paysage, écran vers l'utilisateur (+X), objectif sur l'axe (arm_r, 0, pivot_z)
-        bras_occ = new_comp(root, "Bras")
+        bras_occ = new_comp(root, "Module bras - bras")
         bras = bras_occ.component
         ph_x0 = arm_r
         ph_zhi = pivot_z + li
