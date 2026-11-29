@@ -26,7 +26,7 @@
   /* ---------- Données de démonstration ---------- */
   const DAY = 86400000, now = Date.now();
   const iso = (t) => new Date(t).toISOString();
-  const RIG = { box_M: "Boîte M · A4", box_S: "Boîte S · A5", box_L: "Boîte L · A3", sheet_A3: "Feuille A3 · 40 mm" };
+  const RIG = { box_M: "Boîte M · 240 mm", box_S: "Boîte S · 160 mm", box_L: "Boîte L · 360 mm", sheet_A3: "Feuille A3 imprimée · 40 mm" };
 
   function plan12() {
     const t = [];
