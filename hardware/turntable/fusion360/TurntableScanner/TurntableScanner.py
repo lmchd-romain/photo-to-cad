@@ -16,17 +16,17 @@ import adsk.fusion
 
 # nom, expression, unité, commentaire
 PARAMS = [
-    ("socle_x", "230 mm", "mm", "Socle, profondeur (axe camera)"),
-    ("socle_y", "317 mm", "mm", "Socle, largeur"),
+    ("socle_x", "260 mm", "mm", "Socle, profondeur (axe camera)"),
+    ("socle_y", "260 mm", "mm", "Socle, largeur"),
     ("socle_h", "50 mm", "mm", "Socle, hauteur"),
     ("wall", "3 mm", "mm", "Epaisseur de paroi du socle"),
-    ("floor_x", "210 mm", "mm", "Boite : plateau fixe, profondeur"),
-    ("floor_y", "297 mm", "mm", "Boite : plateau fixe, largeur"),
+    ("floor_x", "240 mm", "mm", "Boite : plateau fixe, profondeur"),
+    ("floor_y", "240 mm", "mm", "Boite : plateau fixe, largeur"),
     ("panel_t", "3 mm", "mm", "Epaisseur des panneaux PVC"),
-    ("wall_h", "210 mm", "mm", "Hauteur des murs arriere et cote"),
+    ("wall_h", "240 mm", "mm", "Hauteur des murs arriere et cote"),
     ("platter_d", "160 mm", "mm", "Diametre plateau tournant"),
     ("platter_t", "6 mm", "mm", "Epaisseur plateau tournant"),
-    ("platter_gap", "8 mm", "mm", "Plateau tournant au-dessus du plateau fixe"),
+    ("platter_gap", "5 mm", "mm", "Plateau tournant au-dessus du plateau fixe"),
     ("pivot_above", "60 mm", "mm", "Axe du bras au-dessus du plateau tournant"),
     ("arm_r", "300 mm", "mm", "Distance objectif - axe"),
     ("arm_a", "20 mm", "mm", "Profile alu du bras"),

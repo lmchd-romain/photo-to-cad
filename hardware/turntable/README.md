@@ -8,9 +8,11 @@ Premières modélisations de la gamme décrite dans le cahier des charges. Ce so
 
 | Taille | Boîte 3 faces | Plateau tournant | Objet max | Case de mire | Rayon du bras | Axe au-dessus du plateau |
 | --- | --- | --- | --- | --- | --- | --- |
-| S | A5 : 148 × 210 × 148 mm | Ø 100 mm | ~8 cm | 20 mm | 200 mm | 40 mm |
-| M (lancement) | A4 : 210 × 297 × 210 mm | Ø 160 mm | ~15 cm | 30 mm | 300 mm | 60 mm |
-| L | A3 : 297 × 420 × 297 mm | Ø 250 mm | ~25 cm | 40 mm | 450 mm | 100 mm |
+| S | Carrée 160 × 160 × 160 mm (socle 180 × 180) | Ø 100 mm | ~8 cm | 20 mm | 200 mm | 40 mm |
+| M (lancement) | Carrée 240 × 240 × 240 mm (socle 260 × 260) | Ø 160 mm | ~15 cm | 30 mm | 300 mm | 60 mm |
+| L | Carrée 360 × 360 × 360 mm (socle 380 × 380) | Ø 250 mm | ~25 cm | 40 mm | 450 mm | 100 mm |
+
+Les formats papier A5, A4 et A3 ne servent qu'à la version Starter à imprimer soi-même.
 
 ![Gamme S, M, L à la même échelle](renders/gamme_S_M_L.png)
 
@@ -33,8 +35,8 @@ Le même plateau sert aux versions manuelle et motorisée. Il est guidé par un 
 ## Principe (taille M)
 
 - **Deux plateaux** : un **plateau fixe** (le dessous de la boîte, damier ChArUco) percé au centre, dans lequel tourne le **plateau tournant** Ø 160 mm (son propre damier). Le plateau fixe donne une référence immobile sur toutes les photos, le plateau tournant donne l'angle de rotation.
-- **Boîte 3 faces** : dessous, arrière et côté, au format 297 × 210 × 210 mm, comme le kit Starter manuel. La caméra est toujours du côté ouvert (+X) : les murs restent derrière l'objet sur chaque photo, quel que soit l'angle du bras.
-- **Socle** de 230 × 317 × 50 mm sous la boîte (10 mm de débord autour de la boîte), qui loge le moteur du plateau (courroie GT2, réduction environ 1:5) et l'électronique.
+- **Boîte 3 faces** : dessous, arrière et côté, en cube : 240 × 240 × 240 mm pour la taille M (160 et 360 pour S et L), plateau rond au centre. La caméra est toujours du côté ouvert (+X) : les murs restent derrière l'objet sur chaque photo, quel que soit l'angle du bras.
+- **Socle** de 260 × 260 × 50 mm sous la boîte (10 mm de débord autour de la boîte), qui loge le moteur du plateau (courroie GT2, réduction environ 1:5) et l'électronique.
 - **Bras pivotant** en profilé alu 20 × 20 autour d'un axe horizontal passant par le centre de l'objet, à 60 mm au-dessus du plateau tournant. L'objectif décrit un arc de rayon 300 mm, de 0° (côté) à 90° (dessus). La tour et le motoréducteur à vis sans fin sont hors de la boîte, côté +Y, sur le rail.
 - **Téléphone en paysage, écran vers l'utilisateur**, objectif vers l'objet et placé sur l'axe. Le cadre du bras passe sous le téléphone pour laisser l'écran et l'objectif dégagés. En portrait, le téléphone descendrait sous le sol à 0°.
 - **Deux accessoires** sur une attache rapide commune : un **palet MagSafe** (Ø 56 mm) et une **pince classique** qui tient les grands bords.

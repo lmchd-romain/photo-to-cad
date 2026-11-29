@@ -155,7 +155,7 @@ def poulie_plateau(st):
 
 def moteur_pos():
     c = P.MOTOR_C
-    return -0.45 * c, -math.sqrt(1 - 0.45 ** 2) * c
+    return -c / math.sqrt(2), -c / math.sqrt(2)   # en diagonale vers l'arrière et le côté -Y
 
 
 def moteur(st):
