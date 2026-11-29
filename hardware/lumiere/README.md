@@ -8,8 +8,8 @@ Le module lumière éclaire l'objet de façon **connue et reproductible** : un �
 
 - **Trois groupes de sources**, tous à IRC ≥ 95 et 5000 K :
   - **diffus** : deux corniches à ruban COB posées sur le haut des murs arrière (D1) et de côté (D2), plus un bandeau d'appoint optionnel sous le téléphone, sur le bras (D3) ;
-  - **6 spots hauts** (élévation 42 à 63°) pour la stéréo photométrique : B1-B3 dans la corniche arrière, C1-C2 dans la corniche de côté, M1 en haut d'un mât au coin avant droit ;
-  - **4 spots rasants** (élévation 5 à 6° sur le plateau) pour les ombres et le relief fin : R1-R3 dans des palets posés aux coins du plateau fixe, R4 en bas du mât.
+  - **6 spots hauts** (élévation 43 à 64°) pour la stéréo photométrique : B1-B3 dans la corniche arrière, C1-C2 dans la corniche de côté, M1 en haut d'un mât au coin avant droit ;
+  - **4 spots rasants** (élévation 6 à 7° sur le plateau) pour les ombres et le relief fin : R1-R3 dans des palets posés aux coins du plateau fixe, R4 en bas du mât.
 - **Aucune LED n'est hachée** : tous les canaux sont à courant constant, avec une consigne analogique. Pas de bandes sur les photos, quelle que soit la vitesse d'obturation.
 - **Un seul spot allumé à la fois**, servi par un driver commun et aiguillé par des MOSFET. C'est le besoin de la stéréo photométrique, et ça divise le coût des drivers par dix.
 - **Une petite carte lumière à ESP32-C3** sur le port 2 du bus d'accessoires de la base (V+ 15 V nominal, série 115 200 bauds). Sans base (kit Starter), la même carte parle directement en BLE à l'appli.
@@ -28,9 +28,9 @@ Le module lumière éclaire l'objet de façon **connue et reproductible** : un �
 
 **Corniches.** Profilé imprimé posé à cheval sur le haut du mur (agrafes intérieure et extérieure), en porte-à-faux de 36 mm vers l'intérieur. Le ruban COB est collé sous le capot, la lumière sort par une plaque opale horizontale. Une **lèvre** descend à 10 mm sous le haut du mur, côté intérieur : elle cache les LED à la caméra pour les vues basses (bras < 20°), qui regardent le haut du mur arrière de face. Les spots B et C sont logés dans la corniche, inclinés vers la cible, et passent par des trous de la plaque opale.
 
-**Mât.** Tube alu Ø 10 mm fixé par les deux inserts M4 de la face +X du socle, en x = +110, y = +150 (taille M), hauteur 275 mm. Il reste à y ≤ 155 mm, hors du plan balayé par le bras (y de 160,5 à 180,5 mm), et sous la limite de 350 mm donnée par le fil du plateau. Il apporte les seules directions côté caméra (azimut +54°), sans lesquelles les spots se concentreraient dans le demi-espace arrière.
+**Mât.** Tube alu Ø 10 mm fixé par les deux inserts M4 de la face +X du socle, en x = +110, y = +150 (taille M), hauteur 275 mm. Il reste à y ≤ 155 mm, hors du plan balayé par le bras (y de 170,5 à 190,5 mm), et sous la limite de 350 mm donnée par le fil du plateau. Il apporte les seules directions côté caméra (azimut +54°), sans lesquelles les spots se concentreraient dans le demi-espace arrière.
 
-**Palets rasants.** Cylindres Ø 26 × 32 mm posés dans trois coins du plateau fixe, hors du plateau tournant (LED à 17 mm au-dessus du plateau tournant). Ils masquent une case de mire chacun, à une position connue.
+**Palets rasants.** Cylindres Ø 26 × 32 mm posés dans trois coins du plateau fixe, hors du plateau tournant (LED à 20 mm au-dessus du plateau tournant). Ils masquent une case de mire chacun, à une position connue.
 
 **Cible des spots.** Tous les spots hauts visent le point situé à 40 mm au-dessus du centre du plateau tournant (centre d'un objet de 80 mm) ; les rasants visent le centre du plateau tournant. Le pare-soleil de chaque spot coupe le faisceau à un demi-angle de 32° : cela couvre un objet de 15 cm et garde la caméra hors du faisceau à toutes les élévations du bras.
 
@@ -40,16 +40,16 @@ Repère boîte = celui des mires : origine au coin intérieur avant-gauche du fo
 
 | Spot | Rangée | Position (mm) | Distance à la cible | Élévation | Azimut |
 | --- | --- | --- | --- | --- | --- |
-| B1 | haute | (48, 190, 216) | 213 mm | 52° | -130° |
-| B2 | haute | (148, 190, 216) | 188 mm | 63° | 180° |
-| B3 | haute | (248, 190, 216) | 213 mm | 52° | 130° |
-| C1 | haute | (20, 135, 216) | 214 mm | 52° | -103° |
-| C2 | haute | (20, 35, 216) | 223 mm | 49° | -61° |
-| M1 | haute | (294, -1, 212) | 244 mm | 42° | 54° |
-| R1 | rasante | (13, 197, 25) | 165 mm | 6° | -124° |
-| R2 | rasante | (284, 197, 25) | 165 mm | 6° | 124° |
-| R3 | rasante | (13, 13, 25) | 165 mm | 6° | -56° |
-| R4 | rasante | (294, -1, 25) | 181 mm | 5° | 54° |
+| B1 | haute | (48, 190, 216) | 216 mm | 52° | -130° |
+| B2 | haute | (148, 190, 216) | 191 mm | 64° | 180° |
+| B3 | haute | (248, 190, 216) | 216 mm | 52° | 130° |
+| C1 | haute | (20, 135, 216) | 216 mm | 52° | -103° |
+| C2 | haute | (20, 35, 216) | 225 mm | 49° | -61° |
+| M1 | haute | (294, -1, 212) | 246 mm | 43° | 54° |
+| R1 | rasante | (13, 197, 25) | 165 mm | 7° | -124° |
+| R2 | rasante | (284, 197, 25) | 165 mm | 7° | 124° |
+| R3 | rasante | (13, 13, 25) | 165 mm | 7° | -56° |
+| R4 | rasante | (294, -1, 25) | 182 mm | 6° | 54° |
 
 Fichiers complets (positions, axes, profils) : [`sources/sources_M.json`](sources/sources_M.json), et les versions S et L mises à l'échelle depuis la taille M en attendant leur CAO.
 
@@ -60,17 +60,17 @@ Fichiers complets (positions, axes, profils) : [`sources/sources_M.json`](source
 | Spot | bras 0° | bras 15° | bras 30° | bras 45° | bras 60° | bras 75° | bras 90° |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1 | - 42° | - 50° | - 59° | - 69° | - 79° | - 90° | - 101° |
-| B2 | - 42° | - 52° | - 63° | - 75° | - 89° | - 104° | - 124° |
+| B2 | - 42° | - 52° | - 63° | - 75° | - 88° | - 104° | - 124° |
 | B3 | - 42° | - 50° | - 59° | - 69° | - 79° | - 90° | - 101° |
-| C1 | image 51° | - 60° | - 68° | - 77° | - 87° | - 95° | - 101° |
-| C2 | - 68° | - 77° | - 87° | - 95° | - 101° | - 101° | - 95° |
-| M1 | - 69° | - 78° | - 86° | - 91° | - 93° | - 90° | - 83° |
-| R1 | image 39° | image 42° | image 47° | image 53° | image 58° | image 64° | image 70° |
-| R2 | image 39° | image 42° | image 47° | image 53° | image 58° | image 64° | image 70° |
-| R3 | image 92° | image 92° | image 90° | image 87° | image 82° | image 76° | image 70° |
-| R4 | - 90° | - 90° | image 88° | image 84° | image 79° | image 74° | image 68° |
+| C1 | image 51° | - 59° | - 68° | - 77° | - 86° | - 95° | - 101° |
+| C2 | - 67° | - 77° | - 86° | - 95° | - 100° | - 100° | - 95° |
+| M1 | - 69° | - 77° | - 85° | - 91° | - 93° | - 89° | - 83° |
+| R1 | image 39° | image 43° | image 48° | image 53° | image 59° | image 65° | image 71° |
+| R2 | image 39° | image 43° | image 48° | image 53° | image 59° | image 65° | image 71° |
+| R3 | image 92° | image 93° | image 91° | image 87° | image 83° | image 77° | image 71° |
+| R4 | - 90° | - 91° | image 89° | image 85° | image 80° | image 74° | image 68° |
 
-« image » = la LED est dans le champ ; le nombre = angle entre l'axe du spot et la direction de la caméra. R1 et R2 sont dans l'image aux vues basses avec 7 à 10° de marge sur le faisceau : l'appli les écarte en dessous de 15° d'élévation si des reflets apparaissent sur les essais.
+« image » = la LED est dans le champ ; le nombre = angle entre l'axe du spot et la direction de la caméra. R1 et R2 sont dans l'image aux vues basses avec 7 à 11° de marge sur le faisceau : l'appli les écarte en dessous de 15° d'élévation si des reflets apparaissent sur les essais.
 
 ## Choix des LED
 
@@ -159,7 +159,7 @@ Code : [`analyse/lumiere/photometric_stereo.py`](../../analyse/lumiere/photometr
 4. **Champ proche** : les spots sont à 16-25 cm d'un objet qui peut faire 15 cm, la direction et l'atténuation 1/d² changent d'un pixel à l'autre. Pour chaque pixel, on calcule direction et éclairement de chaque spot, on résout les normales et l'albédo par moindres carrés pondérés, en écartant les mesures dans l'ombre, saturées ou spéculaires, puis on intègre les normales en hauteur (Frankot-Chellappa) et on recommence 2 à 3 fois.
 5. Le relief fin vient de la stéréo photométrique, la forme d'ensemble de la photogrammétrie : on garde les hautes fréquences de l'une et les basses de l'autre.
 
-**Ombres** (spots rasants) : un point d'une arête est à l'intersection du rayon caméra vers l'arête et de la droite spot → bord de l'ombre sur une surface connue (plateau, mire). Sur une surface plane, une marche de hauteur h projette une ombre de longueur h / tan(élévation) : à 6°, 1 mm de haut donne 9,5 mm d'ombre, ce qui amplifie les petites hauteurs.
+**Ombres** (spots rasants) : un point d'une arête est à l'intersection du rayon caméra vers l'arête et de la droite spot → bord de l'ombre sur une surface connue (plateau, mire). Sur une surface plane, une marche de hauteur h projette une ombre de longueur h / tan(élévation) : à 7°, 1 mm de haut donne 8 mm d'ombre, ce qui amplifie les petites hauteurs.
 
 **Résultats sur données synthétiques** (6 spots hauts aux positions nominales, flux dispersés de ±20 %, bruit 0,2 %, vue de dessus à 0,1 mm/pixel) :
 
@@ -250,8 +250,7 @@ python -m pytest analyse/lumiere firmware/lumiere/protocole schemas -q
 ## Points ouverts
 
 1. **Mires** : la lèvre des corniches masque les 10 mm du haut des murs, et chaque palet rasant une case du fond. À intégrer dans le dessin des mires (fil « système visuel ») : pas de marqueur dans la bande haute des murs, coins du fond sans marqueur.
-2. **Diamètre du plateau tournant** : le cahier des charges indique Ø 160 mm pour la taille M, la CAO du prototype Ø 200 mm. Les positions des palets rasants dépendent de cette cote.
-3. **Inter-réflexions** sur les murs blancs : à mesurer sur pièce réelle. Si elles faussent trop la stéréo photométrique, prévoir un fond gris neutre amovible pour les séries PS.
-4. **Échantillons de LED** : confirmer le modèle (IRC, R9, lot) et le flux à 700 mA sur trois références avant de commander.
-5. **Tailles S et L** : positions mises à l'échelle seulement ; refaire le contrôle d'éblouissement quand leur CAO existera (bras de 200 et 450 mm).
-6. **Firmware** : compiler pour l'ESP32-C3 et l'essayer sur carte ; relier le relais BLE ↔ bus dans le firmware de la base.
+2. **Inter-réflexions** sur les murs blancs : à mesurer sur pièce réelle. Si elles faussent trop la stéréo photométrique, prévoir un fond gris neutre amovible pour les séries PS.
+3. **Échantillons de LED** : confirmer le modèle (IRC, R9, lot) et le flux à 700 mA sur trois références avant de commander.
+4. **Tailles S et L** : positions mises à l'échelle seulement ; refaire le contrôle d'éblouissement quand leur CAO existera (bras de 200 et 450 mm).
+5. **Firmware** : compiler pour l'ESP32-C3 et l'essayer sur carte ; relier le relais BLE ↔ bus dans le firmware de la base.

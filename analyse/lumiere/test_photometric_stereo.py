@@ -12,7 +12,7 @@ import photometric_stereo as PS
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 SOURCES = os.path.join(ICI, "..", "..", "hardware", "lumiere", "sources", "sources_M.json")
-CENTRE = np.array([148.5, 105.0, 8.0])   # centre du plateau tournant en repère boîte (dessus à 8 mm du fond)
+CENTRE = np.array([148.5, 105.0, 5.0])   # centre du plateau tournant en repère boîte (dessus à 5 mm du fond)
 
 
 def sources_hautes(variation_flux=True):
@@ -31,7 +31,7 @@ def sources_hautes(variation_flux=True):
 
 
 def scene(pas=0.1, demi=15.0):
-    """Plaque à z = 8 mm, bosse sphérique (Ø 12, h 1 mm) et rainure en V (0,3 mm) ; vue de dessus."""
+    """Plaque à z = 5 mm, bosse sphérique (Ø 12, h 1 mm) et rainure en V (0,3 mm) ; vue de dessus."""
     xs = CENTRE[0] + np.arange(-demi, demi, pas)
     ys = CENTRE[1] + demi - np.arange(0, 2 * demi, pas)        # lignes : Y décroissant
     X, Y = np.meshgrid(xs, ys)

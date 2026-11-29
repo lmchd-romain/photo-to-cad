@@ -14,7 +14,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "turntable"))
-import params as T  # noqa: E402  (cotes du prototype taille M)
+import params as T  # noqa: E402  (cotes de la gamme)
+
+T.select("M")
 
 FLOOR_TOP = T.FLOOR_Z + T.PANEL_T          # dessus du plateau fixe (53)
 WALL_TOP = FLOOR_TOP + T.WALL_H            # haut des murs (263)
@@ -38,14 +40,14 @@ SPOT_L = 20.0
 SPOT_DEMI_ANGLE = 32.0  # coupure du pare-soleil (demi-angle) : couvre un objet de 15 cm, laisse la caméra hors du faisceau
 
 # Mât avant droit (inserts M4 de la face +X du socle, près du coin +Y)
-MAT_X, MAT_Y = T.SOCLE_X / 2 - 5.0, 150.0   # y <= 155 : hors du plan du bras (160,5 à 180,5)
+MAT_X, MAT_Y = T.SOCLE_X / 2 - 5.0, 150.0   # y <= 155 : hors du plan du bras (170,5 à 190,5)
 MAT_D = 10.0
 MAT_TOP = WALL_TOP + 12.0
 
 # Palets rasants posés dans les coins du plateau fixe (hors du plateau tournant)
 PALET_D = 26.0
 PALET_H = 32.0
-RASANT_Z = FLOOR_TOP + 25.0                 # 17 mm au-dessus du plateau tournant : lumière à 6° sur le plateau
+RASANT_Z = FLOOR_TOP + 25.0                 # 20 mm au-dessus du plateau tournant : lumière à 7° sur le plateau
 
 # Bandeau d'appoint sur le bras (option Pro), sous le téléphone, repère du bras à 0°
 D3_X = T.ARM_R - 30.0
