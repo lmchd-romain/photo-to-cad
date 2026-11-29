@@ -1,0 +1,14 @@
+{
+  "unite": "une case = moitié du symbole",
+  "zone_protection": "1 case sur chaque côté",
+  "espace_symbole_logotype": "1/2 case",
+  "taille_min_ecran_px": {
+    "horizontal": 72,
+    "symbole": 16
+  },
+  "taille_min_impression_mm": {
+    "horizontal": 18,
+    "symbole": 5
+  },
+  "ratio_horizontal": 2.9042
+}
