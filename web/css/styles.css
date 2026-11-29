@@ -7,7 +7,8 @@
   --ink: #12161c;
   --muted: #586271;
   --line: #d6dce3;
-  --accent: #d9661a;
+  --brand-point: #d9661a; /* orange graphique (charte) */
+  --accent: #b4520f; /* boutons et liens, contraste AA avec le blanc */
   --accent-ink: #ffffff;
   --accent-soft: #fbe7d8;
   --dim: #1f78a3;
@@ -42,7 +43,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #0e1115; --surface: #161a20; --sunken: #1d222a; --ink: #e6e9ed; --muted: #9aa4b1;
-    --line: #2a313a; --accent: #f08a3a; --accent-ink: #1a0d03; --accent-soft: #3a2414; --dim: #58b5df;
+    --line: #2a313a; --brand-point: #f08a3a; --accent: #f08a3a; --accent-ink: #1a0d03; --accent-soft: #3a2414; --dim: #58b5df;
     --ok: #5cc48a; --ok-soft: #173326; --warn: #e0a64a; --warn-soft: #3a2b12; --danger: #f07a66; --danger-soft: #3d1c17;
     --photo-bg: #3a3f46; --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
     color-scheme: dark;
@@ -50,7 +51,7 @@
 }
 :root[data-theme="dark"] {
   --paper: #0e1115; --surface: #161a20; --sunken: #1d222a; --ink: #e6e9ed; --muted: #9aa4b1;
-  --line: #2a313a; --accent: #f08a3a; --accent-ink: #1a0d03; --accent-soft: #3a2414; --dim: #58b5df;
+  --line: #2a313a; --brand-point: #f08a3a; --accent: #f08a3a; --accent-ink: #1a0d03; --accent-soft: #3a2414; --dim: #58b5df;
   --ok: #5cc48a; --ok-soft: #173326; --warn: #e0a64a; --warn-soft: #3a2b12; --danger: #f07a66; --danger-soft: #3d1c17;
   --photo-bg: #3a3f46; --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
   color-scheme: dark;
@@ -127,10 +128,10 @@ input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-col
 }
 .site-header .wrap { display: flex; align-items: center; gap: 1rem; padding-block: .7rem; }
 .brand { display: flex; align-items: center; gap: .55rem; text-decoration: none; font: 800 1.2rem/1 var(--f-display); font-stretch: 118%; }
-.brand-mark { width: 22px; height: 22px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; border: 1.5px solid var(--ink); }
-.brand-mark i:nth-child(1), .brand-mark i:nth-child(4) { background: var(--ink); }
-.brand-mark i:nth-child(2) { position: relative; }
-.brand-mark i:nth-child(2)::after { content: ""; position: absolute; inset: 30%; background: var(--accent); }
+.brand-mark { width: 24px; height: 24px; display: block; flex: none; }
+.brand-mark .ink { fill: var(--ink); }
+.brand-mark .gap { fill: var(--surface); }
+.brand-mark .pt { fill: var(--brand-point); }
 .site-nav { display: flex; gap: .25rem; margin-left: auto; align-items: center; }
 .site-nav a.lnk { text-decoration: none; padding: .5rem .6rem; border-radius: var(--r); color: var(--muted); font-weight: 500; }
 .site-nav a.lnk:hover { color: var(--ink); background: var(--sunken); }
@@ -141,7 +142,7 @@ input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-col
 .hero { padding-block: clamp(2.5rem, 6vw, 4.5rem) 3rem; border-bottom: 1px solid var(--line); background: var(--surface); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
 .hero h1 { font-size: var(--s-2xl); font-weight: 780; font-stretch: 116%; max-width: 17ch; }
-.hero h1 em { font-style: normal; color: var(--accent); }
+.hero h1 em { font-style: normal; color: var(--brand-point); }
 .hero .lead { margin-top: 1.1rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
 .hero-facts { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1.4rem; font: 400 var(--s-xs)/1.4 var(--f-mono); color: var(--muted); }
@@ -159,7 +160,7 @@ input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-col
 .phone-hud span { background: rgb(0 0 0 / 55%); padding: .3rem .4rem; border-radius: 4px; }
 .shots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
 .shots i { height: 6px; border-radius: 2px; background: var(--line); transition: background .3s; }
-.shots i.on { background: var(--accent); }
+.shots i.on { background: var(--brand-point); }
 .chat { display: grid; gap: .5rem; font-size: var(--s-xs); }
 .bubble { padding: .6rem .7rem; border-radius: 8px; max-width: 95%; }
 .bubble.me { background: var(--ink); color: var(--paper); justify-self: end; }
