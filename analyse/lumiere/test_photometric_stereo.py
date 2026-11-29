@@ -12,7 +12,7 @@ import photometric_stereo as PS
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 SOURCES = os.path.join(ICI, "..", "..", "hardware", "lumiere", "sources", "sources_M.json")
-CENTRE = np.array([148.5, 105.0, 5.0])   # centre du plateau tournant en repère boîte (dessus à 5 mm du fond)
+CENTRE = np.array([120.0, 120.0, 5.0])   # centre du plateau tournant en repère boîte (dessus à 5 mm du fond)
 
 
 def sources_hautes(variation_flux=True):

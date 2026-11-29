@@ -4,8 +4,8 @@ Usage :
   python cadquery/lumiere.py              # STEP (pièces + assemblage avec la boîte) et sources/*.json
   python cadquery/lumiere.py --verif      # tableau : spots visibles dans l'image / dans l'axe de la caméra
 
-Le modèle s'appuie sur hardware/turntable (taille M). Les fichiers de sources S et L sont mis à l'échelle
-à partir des cotes de la boîte ; leur CAO sera dérivée quand les tailles S et L seront dessinées.
+Le modèle s'appuie sur hardware/turntable et se calcule pour les trois tailles (S, M, L) :
+  python cadquery/lumiere.py --verif --taille S
 """
 import argparse
 import json
@@ -185,22 +185,17 @@ def build(elevation=T.ELEVATION_DEG, accessoire="magsafe", avec_scanner=True):
 
 
 # ---------- fichiers de sources (repère boîte) ----------
-def _echelle(p, taille):
-    """Met à l'échelle une position CAO (taille M) vers la taille S ou L, en restant en repère CAO."""
-    ref = L.TAILLES["M"]["boite"]
-    b = L.TAILLES[taille]["boite"]
-    sx, sy, sz = b[0] / ref[0], b[1] / ref[1], b[2] / ref[2]
-    return (p[0] * sx, p[1] * sy, L.FLOOR_TOP + (p[2] - L.FLOOR_TOP) * sz), (b[0], b[1])
+def set_size(taille):
+    """Taille courante pour le module lumière et pour le modèle de la boîte."""
+    L.select(taille)
+    M.set_size(taille)
 
 
 def fichier_sources(taille="M"):
+    set_size(taille)
     srcs = []
     for s in L.sources():
-        pos = s["pos"]
-        floor = (T.FLOOR_X, T.FLOOR_Y)
-        if taille != "M":
-            pos, floor = _echelle(pos, taille)
-        pb = (round(pos[1] + floor[1] / 2, 1), round(floor[0] / 2 - pos[0], 1), round(pos[2] - L.FLOOR_TOP, 1))
+        pb = L.cao_vers_boite(s["pos"])
         e = {
             "id": s["id"],
             "type": s["type"],
@@ -212,12 +207,12 @@ def fichier_sources(taille="M"):
         if s["type"] == "spot":
             e.update({
                 "led": "3535 IRC 95, 5000 K, étoile 20 mm",
-                "demi_angle_deg": L.SPOT_DEMI_ANGLE,
+                "demi_angle_deg": s["demi_angle"],
                 "profil": {"modele": "cos_n", "n": 1.0},
                 "niveaux": {"500": "350 mA", "1000": "700 mA"},
             })
         else:
-            e.update({"led": "ruban COB IRC 95, 5000 K", "longueur_mm": round(s.get("longueur", 0) * (1 if taille == "M" else 1), 1),
+            e.update({"led": "ruban COB IRC 95, 5000 K", "longueur_mm": round(s.get("longueur", 0), 1),
                       "niveaux": "0 à 1000, variation analogique"})
         if s["support"] == "bras":
             x, _, z = s["pos"]
@@ -228,32 +223,38 @@ def fichier_sources(taille="M"):
         "format": "photo-to-cad/lumiere-sources@1",
         "taille": taille,
         "repere": "boite : origine coin intérieur avant-gauche du fond, X droite, Y arrière, Z haut (mm)",
-        "statut": "nominal CAO, à remplacer par la calibration de chaque appareil" if taille == "M"
-        else "nominal mis à l'échelle depuis la taille M, CAO à faire",
+        "boite_mm": [T.FLOOR_X, T.FLOOR_Y, T.WALL_H],
+        "statut": "nominal CAO, à remplacer par la calibration de chaque appareil",
         "sources": srcs,
     }
 
 
 def export():
-    step_dir = os.path.join(ROOT, "step")
-    os.makedirs(step_dir, exist_ok=True)
-    for f in os.listdir(step_dir):
-        if f.endswith(".step"):
-            os.remove(os.path.join(step_dir, f))
-    assy = cq.Assembly(name="scanner_module_lumiere")
-    for name, (wp, color) in build().items():
-        assy.add(wp, name=name, color=cq.Color(*color))
-    assy.export(os.path.join(step_dir, "assemblage_lumiere_el%02d.step" % int(T.ELEVATION_DEG)))
-    for name, (fn, _) in {**PIECES, **PIECES_BRAS}.items():
-        if name in ("leds", "rubans_cob"):
-            continue
-        cq.exporters.export(fn(), os.path.join(step_dir, name + ".step"))
+    """STEP par taille dans step/<taille>/ et sources/sources_<taille>.json."""
     src_dir = os.path.join(ROOT, "sources")
     os.makedirs(src_dir, exist_ok=True)
+    for f in os.listdir(os.path.join(ROOT, "step")) if os.path.isdir(os.path.join(ROOT, "step")) else []:
+        if f.endswith(".step"):
+            os.remove(os.path.join(ROOT, "step", f))      # ancienne arborescence à plat
     for t in ("S", "M", "L"):
         with open(os.path.join(src_dir, "sources_%s.json" % t), "w", encoding="utf-8") as f:
             json.dump(fichier_sources(t), f, ensure_ascii=False, indent=2)
             f.write("\n")
+        set_size(t)
+        step_dir = os.path.join(ROOT, "step", t)
+        os.makedirs(step_dir, exist_ok=True)
+        for f in os.listdir(step_dir):
+            if f.endswith(".step"):
+                os.remove(os.path.join(step_dir, f))
+        assy = cq.Assembly(name="scanner_module_lumiere_%s" % t)
+        for name, (wp, color) in build().items():
+            assy.add(wp, name=name, color=cq.Color(*color))
+        assy.export(os.path.join(step_dir, "assemblage_lumiere_el%02d.step" % int(T.ELEVATION_DEG)))
+        for name, (fn, _) in {**PIECES, **PIECES_BRAS}.items():
+            if name in ("leds", "rubans_cob"):
+                continue
+            cq.exporters.export(fn(), os.path.join(step_dir, name + ".step"))
+    set_size("M")
 
 
 # ---------- contrôle : spots dans l'image et éblouissement ----------
@@ -307,7 +308,7 @@ def verif(elevations=(0, 15, 30, 45, 60, 75, 90)):
             dans_image = fwd > 0 and abs(ah) < FOV_H / 2 and abs(av) < FOV_V / 2 and not cache_par_levre(s, c)
             # angle entre l'axe du spot et la direction spot -> caméra
             ang = math.degrees(math.acos(max(-1, min(1, -_dot(d, s["axe"])))))
-            ebloui = ang < L.SPOT_DEMI_ANGLE
+            ebloui = ang < s["demi_angle"]
             row.append(("image" if dans_image else "-") + ("/FAISCEAU" if ebloui else "") + " %d°" % round(ang))
         lignes.append(row)
     return elevations, lignes
@@ -331,8 +332,10 @@ def geometrie():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--verif", action="store_true")
+    ap.add_argument("--taille", choices=["S", "M", "L"], default="M")
     a = ap.parse_args()
     if a.verif:
+        set_size(a.taille)
         print("| Spot | rangée | position boîte (mm) | distance à la cible | élévation | azimut |")
         print("| --- | --- | --- | --- | --- | --- |")
         for g in geometrie():

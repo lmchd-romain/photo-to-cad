@@ -48,7 +48,7 @@ struct Source { const char *id; TypeSource type; int8_t canal; uint16_t imax_mA;
 
 // Index = numéro de source dans les trames. D3 est sur la carte du module bras (DEPORTE).
 static const Source SOURCES[] = {
-  {"D1", DIFFUS, PIN_D1, 250}, {"D2", DIFFUS, PIN_D2, 180}, {"D3", DEPORTE, -1, 150},
+  {"D1", DIFFUS, PIN_D1, 200}, {"D2", DIFFUS, PIN_D2, 200}, {"D3", DEPORTE, -1, 150},
   {"B1", SPOT, 0, 700}, {"B2", SPOT, 1, 700}, {"B3", SPOT, 2, 700}, {"C1", SPOT, 3, 700},
   {"C2", SPOT, 4, 700}, {"M1", SPOT, 5, 700}, {"R1", SPOT, 6, 700}, {"R2", SPOT, 7, 700},
   {"R3", SPOT, 8, 700}, {"R4", SPOT, 9, 700},

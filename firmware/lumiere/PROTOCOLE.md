@@ -13,8 +13,8 @@ Implémentation de référence et tests : [`protocole/lumiere_proto.py`](protoco
 
 | Index | Id | Type | Courant max |
 | --- | --- | --- | --- |
-| 0 | D1 | diffus, corniche arrière | 250 mA (ruban 12 V) |
-| 1 | D2 | diffus, corniche de côté | 180 mA (ruban 12 V) |
+| 0 | D1 | diffus, corniche arrière | 200 mA (ruban 12 V) |
+| 1 | D2 | diffus, corniche de côté | 200 mA (ruban 12 V) |
 | 2 | D3 | diffus d'appoint sur le bras (option, câblé sur la carte du bras) | 150 mA |
 | 3 à 5 | B1, B2, B3 | spots hauts, corniche arrière | 700 mA |
 | 6, 7 | C1, C2 | spots hauts, corniche de côté | 700 mA |

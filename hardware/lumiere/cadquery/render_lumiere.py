@@ -36,6 +36,7 @@ def carte_azimuts(path):
 
 
 if __name__ == "__main__":
+    LU.set_size("M")
     out = os.path.join(LU.ROOT, "renders")
     os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
@@ -55,4 +56,17 @@ if __name__ == "__main__":
     s = {k: v for k, v in LU.build(30).items() if k in garde}
     R.render(s, os.path.join(out, "corniche.png"), focal=(-75, -95, 255), position=(160, 60, 150), view_angle=42, size=(1100, 850))
     carte_azimuts(os.path.join(out, "azimuts.png"))
+    # gamme S, M, L : même vue intérieure, à l'échelle de chaque taille
+    vues = []
+    for t in ("S", "M", "L"):
+        LU.set_size(t)
+        k = T.FLOOR_X / 240.0
+        sh = {n: v for n, v in LU.build(30).items() if n not in ("bras", "telephone", "ecran", "objectif", "accessoire_magsafe", "bandeau_bras")}
+        p = os.path.join(out, "gamme_%s.png" % t)
+        R.render(sh, p, focal=(-20 * k, -10 * k, 150 * k), position=(560 * k, 360 * k, 560 * k), view_angle=48, size=(900, 800))
+        vues.append(p)
+    R.planche(vues, os.path.join(out, "gamme_S_M_L.png"))
+    for p in vues:
+        os.remove(p)
+    LU.set_size("M")
     print("ok")

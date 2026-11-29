@@ -2,7 +2,12 @@
   "format": "photo-to-cad/lumiere-sources@1",
   "taille": "S",
   "repere": "boite : origine coin intérieur avant-gauche du fond, X droite, Y arrière, Z haut (mm)",
-  "statut": "nominal mis à l'échelle depuis la taille M, CAO à faire",
+  "boite_mm": [
+    160.0,
+    160.0,
+    160.0
+  ],
+  "statut": "nominal CAO, à remplacer par la calibration de chaque appareil",
   "sources": [
     {
       "id": "B1",
@@ -10,14 +15,14 @@
       "rangee": "haute",
       "support": "corniche_arriere",
       "position_mm": [
-        34.3,
-        134.0,
-        152.2
+        25.6,
+        140.2,
+        166.0
       ],
       "axe": [
-        0.4637,
-        -0.3951,
-        -0.793
+        0.3466,
+        -0.3836,
+        -0.856
       ],
       "led": "3535 IRC 95, 5000 K, étoile 20 mm",
       "demi_angle_deg": 32.0,
@@ -36,14 +41,14 @@
       "rangee": "haute",
       "support": "corniche_arriere",
       "position_mm": [
-        105.0,
-        134.0,
-        152.2
+        80.0,
+        140.2,
+        166.0
       ],
       "axe": [
         0.0,
-        -0.446,
-        -0.8951
+        -0.409,
+        -0.9126
       ],
       "led": "3535 IRC 95, 5000 K, étoile 20 mm",
       "demi_angle_deg": 32.0,
@@ -62,14 +67,14 @@
       "rangee": "haute",
       "support": "corniche_arriere",
       "position_mm": [
-        175.7,
-        134.0,
-        152.2
+        134.4,
+        140.2,
+        166.0
       ],
       "axe": [
-        -0.4637,
-        -0.3951,
-        -0.793
+        -0.3466,
+        -0.3836,
+        -0.856
       ],
       "led": "3535 IRC 95, 5000 K, étoile 20 mm",
       "demi_angle_deg": 32.0,
@@ -88,14 +93,14 @@
       "rangee": "haute",
       "support": "corniche_cote",
       "position_mm": [
-        14.0,
-        95.1,
-        152.2
+        19.8,
+        99.2,
+        166.0
       ],
       "axe": [
-        0.5955,
-        -0.1388,
-        -0.7913
+        0.4055,
+        -0.1293,
+        -0.9049
       ],
       "led": "3535 IRC 95, 5000 K, étoile 20 mm",
       "demi_angle_deg": 32.0,
@@ -114,14 +119,14 @@
       "rangee": "haute",
       "support": "corniche_cote",
       "position_mm": [
-        14.0,
-        24.7,
-        152.2
+        19.8,
+        27.2,
+        166.0
       ],
       "axe": [
-        0.5716,
-        0.3109,
-        -0.7594
+        0.3849,
+        0.3376,
+        -0.859
       ],
       "led": "3535 IRC 95, 5000 K, étoile 20 mm",
       "demi_angle_deg": 32.0,
@@ -140,14 +145,14 @@
       "rangee": "haute",
       "support": "mat",
       "position_mm": [
-        208.2,
-        -0.7,
-        149.4
+        161.0,
+        -1.0,
+        162.0
       ],
       "axe": [
-        -0.5939,
-        0.4312,
-        -0.6793
+        -0.4668,
+        0.4668,
+        -0.7511
       ],
       "led": "3535 IRC 95, 5000 K, étoile 20 mm",
       "demi_angle_deg": 32.0,
@@ -166,17 +171,17 @@
       "rangee": "rasante",
       "support": "palet",
       "position_mm": [
-        9.2,
-        138.8,
-        17.6
+        13.0,
+        147.0,
+        18.3
       ],
       "axe": [
-        0.8212,
-        -0.5576,
-        -0.1212
+        0.7002,
+        -0.7002,
+        -0.1393
       ],
       "led": "3535 IRC 95, 5000 K, étoile 20 mm",
-      "demi_angle_deg": 32.0,
+      "demi_angle_deg": 28.0,
       "profil": {
         "modele": "cos_n",
         "n": 1.0
@@ -192,17 +197,17 @@
       "rangee": "rasante",
       "support": "palet",
       "position_mm": [
-        200.8,
-        138.8,
-        17.6
+        147.0,
+        147.0,
+        18.3
       ],
       "axe": [
-        -0.8212,
-        -0.5576,
-        -0.1212
+        -0.7002,
+        -0.7002,
+        -0.1393
       ],
       "led": "3535 IRC 95, 5000 K, étoile 20 mm",
-      "demi_angle_deg": 32.0,
+      "demi_angle_deg": 28.0,
       "profil": {
         "modele": "cos_n",
         "n": 1.0
@@ -218,17 +223,17 @@
       "rangee": "rasante",
       "support": "palet",
       "position_mm": [
-        9.2,
-        9.2,
-        17.6
+        13.0,
+        13.0,
+        18.3
       ],
       "axe": [
-        0.8212,
-        0.5576,
-        -0.1212
+        0.7002,
+        0.7002,
+        -0.1393
       ],
       "led": "3535 IRC 95, 5000 K, étoile 20 mm",
-      "demi_angle_deg": 32.0,
+      "demi_angle_deg": 28.0,
       "profil": {
         "modele": "cos_n",
         "n": 1.0
@@ -244,17 +249,17 @@
       "rangee": "rasante",
       "support": "mat",
       "position_mm": [
-        208.2,
-        -0.7,
-        17.6
+        161.0,
+        -1.0,
+        18.3
       ],
       "axe": [
-        -0.8043,
-        0.5839,
-        -0.1102
+        -0.7024,
+        0.7024,
+        -0.1156
       ],
       "led": "3535 IRC 95, 5000 K, étoile 20 mm",
-      "demi_angle_deg": 32.0,
+      "demi_angle_deg": 28.0,
       "profil": {
         "modele": "cos_n",
         "n": 1.0
@@ -270,9 +275,9 @@
       "rangee": "diffus",
       "support": "corniche_arriere",
       "position_mm": [
-        105.0,
-        134.0,
-        152.2
+        80.0,
+        140.2,
+        166.0
       ],
       "axe": [
         0.0,
@@ -280,7 +285,7 @@
         -0.866
       ],
       "led": "ruban COB IRC 95, 5000 K",
-      "longueur_mm": 277.0,
+      "longueur_mm": 140.0,
       "niveaux": "0 à 1000, variation analogique"
     },
     {
@@ -289,9 +294,9 @@
       "rangee": "diffus",
       "support": "corniche_cote",
       "position_mm": [
-        14.0,
-        74.0,
-        152.2
+        19.8,
+        80.0,
+        166.0
       ],
       "axe": [
         0.5,
@@ -299,7 +304,7 @@
         -0.866
       ],
       "led": "ruban COB IRC 95, 5000 K",
-      "longueur_mm": 190.0,
+      "longueur_mm": 140.0,
       "niveaux": "0 à 1000, variation analogique"
     },
     {
@@ -313,7 +318,7 @@
       "longueur_mm": 110.0,
       "niveaux": "0 à 1000, variation analogique",
       "position_bras_mm": {
-        "radial_mm": 270.0,
+        "radial_mm": 170.0,
         "sous_axe_mm": 80.0,
         "note": "position à 0° dans le repère du bras ; la position réelle suit l'angle mesuré du bras"
       }

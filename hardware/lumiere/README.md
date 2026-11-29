@@ -8,8 +8,8 @@ Le module lumière éclaire l'objet de façon **connue et reproductible** : un �
 
 - **Trois groupes de sources**, tous à IRC ≥ 95 et 5000 K :
   - **diffus** : deux corniches à ruban COB posées sur le haut des murs arrière (D1) et de côté (D2), plus un bandeau d'appoint optionnel sous le téléphone, sur le bras (D3) ;
-  - **6 spots hauts** (élévation 43 à 64°) pour la stéréo photométrique : B1-B3 dans la corniche arrière, C1-C2 dans la corniche de côté, M1 en haut d'un mât au coin avant droit ;
-  - **4 spots rasants** (élévation 6 à 7° sur le plateau) pour les ombres et le relief fin : R1-R3 dans des palets posés aux coins du plateau fixe, R4 en bas du mât.
+  - **6 spots hauts** (élévation 49 à 66°) pour la stéréo photométrique : B1-B3 dans la corniche arrière, C1-C2 dans la corniche de côté, M1 en haut d'un mât au coin avant droit ;
+  - **4 spots rasants** (élévation 7 à 8° sur le plateau) pour les ombres et le relief fin : R1-R3 dans des palets posés aux coins du plateau fixe, R4 en bas du mât.
 - **Aucune LED n'est hachée** : tous les canaux sont à courant constant, avec une consigne analogique. Pas de bandes sur les photos, quelle que soit la vitesse d'obturation.
 - **Un seul spot allumé à la fois**, servi par un driver commun et aiguillé par des MOSFET. C'est le besoin de la stéréo photométrique, et ça divise le coût des drivers par dix.
 - **Une petite carte lumière à ESP32-C3** sur le port 2 du bus d'accessoires de la base (V+ 15 V nominal, série 115 200 bauds). Sans base (kit Starter), la même carte parle directement en BLE à l'appli.
@@ -28,11 +28,15 @@ Le module lumière éclaire l'objet de façon **connue et reproductible** : un �
 
 **Corniches.** Profilé imprimé posé à cheval sur le haut du mur (agrafes intérieure et extérieure), en porte-à-faux de 36 mm vers l'intérieur. Le ruban COB est collé sous le capot, la lumière sort par une plaque opale horizontale. Une **lèvre** descend à 10 mm sous le haut du mur, côté intérieur : elle cache les LED à la caméra pour les vues basses (bras < 20°), qui regardent le haut du mur arrière de face. Les spots B et C sont logés dans la corniche, inclinés vers la cible, et passent par des trous de la plaque opale.
 
-**Mât.** Tube alu Ø 10 mm fixé par les deux inserts M4 de la face +X du socle, en x = +110, y = +150 (taille M), hauteur 275 mm. Il reste à y ≤ 155 mm, hors du plan balayé par le bras (y de 170,5 à 190,5 mm), et sous la limite de 350 mm donnée par le fil du plateau. Il apporte les seules directions côté caméra (azimut +54°), sans lesquelles les spots se concentreraient dans le demi-espace arrière.
+**Mât.** Tube alu Ø 10 mm fixé au coin avant droit du socle carré, à 5 mm des faces +X et +Y (x = y = +125 mm en taille M), hauteur 305 mm en M. Il reste hors du plan balayé par le bras (y de 142 à 162 mm en M ; le script de CAO vérifie cette condition pour chaque taille) et sous la limite de 350 mm donnée par le fil du plateau. Il apporte les seules directions côté caméra (azimut +45°), sans lesquelles les spots se concentreraient dans le demi-espace arrière.
 
-**Palets rasants.** Cylindres Ø 26 × 32 mm posés dans trois coins du plateau fixe, hors du plateau tournant (LED à 20 mm au-dessus du plateau tournant). Ils masquent une case de mire chacun, à une position connue.
+**Palets rasants.** Cylindres Ø 26 × 32 mm posés dans trois coins du plateau fixe, hors du plateau tournant (LED à 1/12 de la hauteur des murs au-dessus du plateau tournant, 20 mm en M). Ils masquent une case de mire chacun, à une position connue.
 
-**Cible des spots.** Tous les spots hauts visent le point situé à 40 mm au-dessus du centre du plateau tournant (centre d'un objet de 80 mm) ; les rasants visent le centre du plateau tournant. Le pare-soleil de chaque spot coupe le faisceau à un demi-angle de 32° : cela couvre un objet de 15 cm et garde la caméra hors du faisceau à toutes les élévations du bras.
+**Cible des spots.** Les spots hauts visent le point situé à 1/6 de la hauteur des murs au-dessus du centre du plateau tournant (40 mm en M) ; les rasants visent le centre du plateau tournant. Le pare-soleil coupe le faisceau à un demi-angle de 32° pour les spots hauts (couvre l'objet) et de 28° pour les rasants (couvre juste le plateau tournant) : la caméra reste hors de tous les faisceaux à toutes les élévations du bras.
+
+**Gamme carrée.** Toutes les positions découlent des cotes de la gamme (`hardware/turntable/params.py`) : boîte de 160, 240 ou 360 mm de côté. STEP et fichiers de sources existent pour les trois tailles.
+
+![Gamme S, M, L](renders/gamme_S_M_L.png)
 
 ### Positions nominales (taille M, repère boîte)
 
@@ -40,37 +44,37 @@ Repère boîte = celui des mires : origine au coin intérieur avant-gauche du fo
 
 | Spot | Rangée | Position (mm) | Distance à la cible | Élévation | Azimut |
 | --- | --- | --- | --- | --- | --- |
-| B1 | haute | (48, 190, 216) | 216 mm | 52° | -130° |
-| B2 | haute | (148, 190, 216) | 191 mm | 64° | 180° |
-| B3 | haute | (248, 190, 216) | 216 mm | 52° | 130° |
-| C1 | haute | (20, 135, 216) | 216 mm | 52° | -103° |
-| C2 | haute | (20, 35, 216) | 225 mm | 49° | -61° |
-| M1 | haute | (294, -1, 212) | 246 mm | 43° | 54° |
-| R1 | rasante | (13, 197, 25) | 165 mm | 7° | -124° |
-| R2 | rasante | (284, 197, 25) | 165 mm | 7° | 124° |
-| R3 | rasante | (13, 13, 25) | 165 mm | 7° | -56° |
-| R4 | rasante | (294, -1, 25) | 182 mm | 6° | 54° |
+| B1 | haute | (38, 220, 246) | 239 mm | 57° | -141° |
+| B2 | haute | (120, 220, 246) | 225 mm | 64° | 180° |
+| B3 | haute | (202, 220, 246) | 239 mm | 57° | 141° |
+| C1 | haute | (20, 149, 246) | 226 mm | 63° | -106° |
+| C2 | haute | (20, 41, 246) | 238 mm | 58° | -52° |
+| M1 | haute | (241, -1, 242) | 261 mm | 49° | 45° |
+| R1 | rasante | (13, 227, 25) | 153 mm | 8° | -135° |
+| R2 | rasante | (227, 227, 25) | 153 mm | 8° | 135° |
+| R3 | rasante | (13, 13, 25) | 153 mm | 8° | -45° |
+| R4 | rasante | (241, -1, 25) | 172 mm | 7° | 45° |
 
-Fichiers complets (positions, axes, profils) : [`sources/sources_M.json`](sources/sources_M.json), et les versions S et L mises à l'échelle depuis la taille M en attendant leur CAO.
+Fichiers complets (positions, axes, profils) : [`sources/sources_S.json`](sources/sources_S.json), [`sources_M.json`](sources/sources_M.json), [`sources_L.json`](sources/sources_L.json). Tableaux des tailles S et L : `python cadquery/lumiere.py --verif --taille S`.
 
 ### Contrôle d'éblouissement
 
-`python cadquery/lumiere.py --verif` calcule, pour chaque spot et chaque élévation du bras, si la LED est dans l'image (objectif 26 mm équivalent, 4:3 paysage, lèvre des corniches prise en compte) et l'angle entre l'axe du spot et la caméra. Aucun spot n'a la caméra dans son faisceau (angle toujours > 32°).
+`python cadquery/lumiere.py --verif` calcule, pour chaque spot et chaque élévation du bras, si la LED est dans l'image (objectif 26 mm équivalent, 4:3 paysage, lèvre des corniches prise en compte) et l'angle entre l'axe du spot et la caméra. Aucun spot n'a la caméra dans son faisceau, dans les trois tailles (angle toujours supérieur au demi-angle du spot : 32° hauts, 28° rasants).
 
 | Spot | bras 0° | bras 15° | bras 30° | bras 45° | bras 60° | bras 75° | bras 90° |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B1 | - 42° | - 50° | - 59° | - 69° | - 79° | - 90° | - 101° |
-| B2 | - 42° | - 52° | - 63° | - 75° | - 88° | - 104° | - 124° |
-| B3 | - 42° | - 50° | - 59° | - 69° | - 79° | - 90° | - 101° |
-| C1 | image 51° | - 59° | - 68° | - 77° | - 86° | - 95° | - 101° |
-| C2 | - 67° | - 77° | - 86° | - 95° | - 100° | - 100° | - 95° |
-| M1 | - 69° | - 77° | - 85° | - 91° | - 93° | - 89° | - 83° |
-| R1 | image 39° | image 43° | image 48° | image 53° | image 59° | image 65° | image 71° |
-| R2 | image 39° | image 43° | image 48° | image 53° | image 59° | image 65° | image 71° |
-| R3 | image 92° | image 93° | image 91° | image 87° | image 83° | image 77° | image 71° |
-| R4 | - 90° | - 91° | image 89° | image 85° | image 80° | image 74° | image 68° |
+| B1 | - 39° | - 47° | - 56° | - 66° | - 76° | - 87° | - 100° |
+| B2 | - 39° | - 49° | - 59° | - 69° | - 81° | - 95° | - 113° |
+| B3 | - 39° | - 47° | - 56° | - 66° | - 76° | - 87° | - 100° |
+| C1 | - 51° | - 60° | - 69° | - 80° | - 91° | - 102° | - 111° |
+| C2 | - 66° | - 77° | - 88° | - 100° | - 109° | - 109° | - 101° |
+| M1 | - 68° | - 77° | - 86° | - 95° | - 98° | - 93° | - 85° |
+| R1 | image 33° | image 38° | image 44° | image 51° | image 58° | image 66° | image 74° |
+| R2 | image 33° | image 38° | image 44° | image 51° | image 58° | image 66° | image 74° |
+| R3 | image 107° | image 106° | image 102° | image 96° | image 89° | image 81° | image 74° |
+| R4 | - 102° | image 101° | image 98° | image 92° | image 85° | image 77° | image 70° |
 
-« image » = la LED est dans le champ ; le nombre = angle entre l'axe du spot et la direction de la caméra. R1 et R2 sont dans l'image aux vues basses avec 7 à 11° de marge sur le faisceau : l'appli les écarte en dessous de 15° d'élévation si des reflets apparaissent sur les essais.
+« image » = la LED est dans le champ ; le nombre = angle entre l'axe du spot et la direction de la caméra. R1 et R2 sont dans l'image aux vues basses avec 5° de marge sur le faisceau à 0° : l'appli les écarte en dessous de 15° d'élévation si des reflets apparaissent sur les essais.
 
 ## Choix des LED
 
@@ -86,8 +90,8 @@ Fichiers complets (positions, axes, profils) : [`sources/sources_M.json`](source
 Aucune variation par PWM sur les LED : un capteur de téléphone en obturation rapide (1/1000 s) verrait des bandes. Chaque canal est un **driver abaisseur à courant constant** (AL8860, ou PT4115 sur les modules du commerce), commandé par une tension sur sa broche CTRL. La consigne vient d'une PWM 20 kHz de l'ESP32-C3, filtrée par deux cellules RC (2 × 1 ms) : c'est le driver qui régule le courant, la LED ne voit qu'un courant continu (ondulation du driver à plusieurs centaines de kHz, invisible).
 
 ```
-V+ 15 V (bus, port 2) ─┬─ AL8860 #1 ── ruban COB D1 (corniche arrière, 250 mA max)
-                       ├─ AL8860 #2 ── ruban COB D2 (corniche de côté, 180 mA max)
+V+ 15 V (bus, port 2) ─┬─ AL8860 #1 ── ruban COB D1 (corniche arrière, 200 mA max)
+                       ├─ AL8860 #2 ── ruban COB D2 (corniche de côté, 200 mA max)
                        ├─ AL8860 #3 ── anode commune des spots (700 mA max)
                        │                 └─ B1 … R4 ── 10 MOSFET côté masse (AO3400) ← PCA9555 (I²C)
                        └─ abaisseur 3,3 V ── ESP32-C3 SuperMini, PCA9555, NTC
@@ -96,12 +100,12 @@ ESP32-C3 : PWM 20 kHz → RC → CTRL des 3 AL8860 ; UART ↔ bus ; I²C ↔ PCA
 
 | Poste | Puissance |
 | --- | --- |
-| D1 (277 mm de ruban à 10 W/m) | 2,8 W |
-| D2 (190 mm) | 1,9 W |
+| D1 (220 mm de ruban à 10 W/m) | 2,2 W |
+| D2 (220 mm) | 2,2 W |
 | Un spot à 700 mA (rendement du driver 90 %) | 2,4 W |
 | D3 sur le bras (alimenté par la carte du bras) | 1,5 W |
 | Électronique | 0,5 W |
-| **Total crête** | **9,1 W, arrondi à 12 W demandés sur le port 2** |
+| **Total crête** | **8,8 W, 12 W demandés sur le port 2 pour la marge (taille L : 3,4 W par corniche, 10,4 W)** |
 
 Le bus passe en 15 V nominal (plage 9 à 20 V) : USB PD 12 V est optionnel et absent de nombreux chargeurs. En 15 V, les AL8860 alimentent le ruban 12 V à son courant nominal.
 
@@ -156,7 +160,7 @@ Code : [`analyse/lumiere/photometric_stereo.py`](../../analyse/lumiere/photometr
 1. Photos linéaires : DNG/ProRAW de préférence ; à défaut, JPEG linéarisé et validé sur une charte de gris.
 2. Soustraction de la photo « noir » (tous spots éteints) : la boîte est ouverte sur deux côtés, la lumière de la pièce n'est pas négligeable.
 3. Points 3D de départ : le plan du plateau, ou le maillage grossier de la photogrammétrie.
-4. **Champ proche** : les spots sont à 16-25 cm d'un objet qui peut faire 15 cm, la direction et l'atténuation 1/d² changent d'un pixel à l'autre. Pour chaque pixel, on calcule direction et éclairement de chaque spot, on résout les normales et l'albédo par moindres carrés pondérés, en écartant les mesures dans l'ombre, saturées ou spéculaires, puis on intègre les normales en hauteur (Frankot-Chellappa) et on recommence 2 à 3 fois.
+4. **Champ proche** : les spots sont à 15-26 cm (taille M) d'un objet qui peut faire 15 cm, la direction et l'atténuation 1/d² changent d'un pixel à l'autre. Pour chaque pixel, on calcule direction et éclairement de chaque spot, on résout les normales et l'albédo par moindres carrés pondérés, en écartant les mesures dans l'ombre, saturées ou spéculaires, puis on intègre les normales en hauteur (Frankot-Chellappa) et on recommence 2 à 3 fois.
 5. Le relief fin vient de la stéréo photométrique, la forme d'ensemble de la photogrammétrie : on garde les hautes fréquences de l'une et les basses de l'autre.
 
 **Ombres** (spots rasants) : un point d'une arête est à l'intersection du rayon caméra vers l'arête et de la droite spot → bord de l'ombre sur une surface connue (plateau, mire). Sur une surface plane, une marche de hauteur h projette une ombre de longueur h / tan(élévation) : à 7°, 1 mm de haut donne 8 mm d'ombre, ce qui amplifie les petites hauteurs.
@@ -201,7 +205,7 @@ Prix unitaires indicatifs, approximatifs, à confirmer sur devis (petites quanti
 | Module PCA9555 (16 E/S I²C) | 1 | Aiguillage des spots | ~3 € |
 | MOSFET AO3400 + résistances | 10 | Aiguillage côté masse | ~2 € le lot |
 | LED 3535 IRC 95, 5000 K, sur étoile 20 mm | 10 | Spots | ~3,5 € pièce |
-| Ruban COB 12 V IRC 95, 5000 K, 1 m | 1 | D1 + D2 (0,47 m utiles) | ~12 € |
+| Ruban COB 12 V IRC 95, 5000 K, 1 m | 1 | D1 + D2 (0,44 m utiles en M) | ~12 € |
 | Plaque opale PMMA 2 mm, 2 bandes | 1 lot | Diffuseurs | ~4 € |
 | Corniches, palets, pare-soleil imprimés PETG (~150 g) | 1 lot | Mécanique | ~4 € |
 | Tube alu Ø 10 × 300 mm + collier | 1 | Mât | ~4 € |
@@ -231,10 +235,10 @@ But : un nuage de points dense et absolu sur les surfaces sans texture, en compl
 | Chemin | Contenu |
 | --- | --- |
 | `params_lumiere.py` | Cotes et positions des sources, passage repère CAO ↔ repère boîte |
-| `cadquery/lumiere.py` | Modèle CadQuery (s'appuie sur `hardware/turntable`), STEP, fichiers de sources, contrôle d'éblouissement |
+| `cadquery/lumiere.py` | Modèle CadQuery (s'appuie sur `hardware/turntable`), STEP et sources des trois tailles, contrôle d'éblouissement (`--verif --taille S`, `M` ou `L`) |
 | `cadquery/render_lumiere.py` | Rendus PNG et carte des directions |
-| `step/` | Une pièce par fichier + `assemblage_lumiere_el30.step` (boîte, bras et module lumière) |
-| `sources/sources_{S,M,L}.json` | Sources nominales en repère boîte |
+| `step/S`, `step/M`, `step/L` | Une pièce par fichier + `assemblage_lumiere_el30.step` (boîte, bras et module lumière), par taille |
+| `sources/sources_{S,M,L}.json` | Sources nominales en repère boîte, par taille |
 | `../../firmware/lumiere/` | Protocole, implémentation de référence, firmware ESP32-C3 |
 | `../../analyse/lumiere/` | Stéréo photométrique et ombres |
 | `../../schemas/` | Schéma des métadonnées d'éclairage et exemples |
@@ -252,5 +256,4 @@ python -m pytest analyse/lumiere firmware/lumiere/protocole schemas -q
 1. **Mires** : la lèvre des corniches masque les 10 mm du haut des murs, et chaque palet rasant une case du fond. À intégrer dans le dessin des mires (fil « système visuel ») : pas de marqueur dans la bande haute des murs, coins du fond sans marqueur.
 2. **Inter-réflexions** sur les murs blancs : à mesurer sur pièce réelle. Si elles faussent trop la stéréo photométrique, prévoir un fond gris neutre amovible pour les séries PS.
 3. **Échantillons de LED** : confirmer le modèle (IRC, R9, lot) et le flux à 700 mA sur trois références avant de commander.
-4. **Tailles S et L** : positions mises à l'échelle seulement ; refaire le contrôle d'éblouissement quand leur CAO existera (bras de 200 et 450 mm).
-5. **Firmware** : compiler pour l'ESP32-C3 et l'essayer sur carte ; relier le relais BLE ↔ bus dans le firmware de la base.
+4. **Firmware** : compiler pour l'ESP32-C3 et l'essayer sur carte ; relier le relais BLE ↔ bus dans le firmware de la base.
