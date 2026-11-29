@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Mire Capture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+/* Layout : appli plein écran façon viseur. Bandeau vue en haut, viseur au centre, lectures + déclencheur en bas, tiroir du lot. */
+:root {
+  --ground: #101315;      /* fond graphite */
+  --panel: #191d20;
+  --line: #2b3236;
+  --ink: #e9ecea;
+  --muted: #8b9599;
+  --target: #f2b33d;      /* ambre : cibles et repères */
+  --ok: #4fd18b;
+  --warn: #f08a3c;
+  --bad: #e5544b;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Barlow", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body {
+  background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 15px;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--target); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Bandeau */
+.top { display: flex; align-items: center; gap: 10px; padding: 10px max(16px, env(safe-area-inset-left, 0px)) 8px; }
+.top .step { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+.top h1 { font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1; margin: 0; letter-spacing: .01em; text-transform: uppercase; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top .icon-btn { width: 38px; height: 38px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); display: grid; place-items: center; }
+.hint { padding: 0 16px 8px; color: var(--muted); font-size: 13px; line-height: 1.35; min-height: 2.7em; }
+
+/* Viseur */
+.finder { position: relative; flex: 1; min-height: 0; margin: 0 10px; border-radius: 14px; overflow: hidden; background: #000; border: 3px solid var(--line); transition: border-color .15s; }
+.finder.ok { border-color: var(--ok); }
+.finder.warn { border-color: var(--warn); }
+.finder video, .finder canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.finder video { object-fit: cover; }
+.finder .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.finder .flash.on { opacity: .8; transition: none; }
+.rec { position: absolute; top: 10px; left: 10px; background: var(--bad); color: #fff; font-family: var(--mono); font-size: 12px; padding: 3px 8px; border-radius: 6px; }
+.badge-state { position: absolute; top: 10px; right: 10px; font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .08em; padding: 4px 10px; border-radius: 6px; background: rgba(0,0,0,.55); }
+.badge-state.ok { color: var(--ok); } .badge-state.warn { color: var(--warn); } .badge-state.bad { color: var(--bad); }
+
+.start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; background: radial-gradient(circle at 50% 40%, #1d2326, #0b0d0e); }
+.start p { margin: 0; color: var(--muted); max-width: 34ch; line-height: 1.45; }
+.start .big { background: var(--target); color: #1a1405; font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: .04em; text-transform: uppercase; padding: 14px 22px; border-radius: 12px; }
+.start .alt { border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; background: var(--panel); }
+.fallback-note { font-size: 13px; color: var(--warn) !important; }
+
+/* Lectures */
+.readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 10px 4px; }
+.ro { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; min-width: 0; }
+.ro .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.ro .v { font-family: var(--mono); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.ro .t { font-family: var(--mono); font-size: 11px; color: var(--target); }
+.ro.ok .v { color: var(--ok); } .ro.warn .v { color: var(--warn); } .ro.bad .v { color: var(--bad); }
+
+/* Pellicule des vues */
+.views { display: flex; gap: 6px; overflow-x: auto; padding: 6px 10px; scrollbar-width: none; }
+.views::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 5px 9px 5px 5px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; }
+.chip .th { width: 28px; height: 28px; border-radius: 6px; background: #000 center/cover; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.chip.cur { border-color: var(--target); }
+.chip.done .th { color: transparent; }
+.chip .ck { color: var(--ok); font-weight: 700; }
+
+/* Commandes */
+.controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px max(16px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+.seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; justify-self: start; }
+.seg button { padding: 7px 11px; border-radius: 7px; font-family: var(--display); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--line); color: var(--ink); }
+.shutter { width: 74px; height: 74px; border-radius: 50%; border: 4px solid var(--ink); display: grid; place-items: center; }
+.shutter span { width: 58px; height: 58px; border-radius: 50%; background: var(--ink); transition: all .15s; }
+.shutter.ok { border-color: var(--ok); } .shutter.ok span { background: var(--ok); }
+.shutter.video span { background: var(--bad); }
+.shutter.video.recording span { width: 28px; height: 28px; border-radius: 6px; }
+.shutter:disabled { opacity: .35; }
+.right { justify-self: end; display: flex; gap: 8px; }
+.pill { padding: 9px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-family: var(--display); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.pill .n { font-family: var(--mono); color: var(--target); }
+
+/* Tiroir */
+.sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 20; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 86%; overflow-y: auto; z-index: 21; background: var(--panel); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0;
+  padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 14px; user-select: text; }
+.sheet h2 { font-family: var(--display); font-size: 22px; text-transform: uppercase; margin: 0; letter-spacing: .02em; }
+.sheet h3 { font-family: var(--display); font-size: 16px; text-transform: uppercase; color: var(--muted); letter-spacing: .08em; margin: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sheet label { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+.sheet input[type=text], .sheet select { background: var(--ground); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; }
+.check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--ink) !important; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.shot { background: var(--ground); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 12px; }
+.shot .img { aspect-ratio: 4/3; background: #000 center/cover; }
+.shot .meta { padding: 5px 6px; display: flex; flex-direction: column; gap: 2px; }
+.shot .meta b { font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .03em; }
+.shot .meta .mono { font-size: 11px; color: var(--muted); }
+.shot .meta .del { align-self: flex-start; color: var(--bad); font-size: 12px; padding: 2px 0; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+.primary { background: var(--target); color: #1a1405; font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; padding: 12px 16px; border-radius: 10px; }
+.ghost { border: 1px solid var(--line); padding: 10px 14px; border-radius: 10px; }
+.status { font-size: 13px; color: var(--muted); min-height: 1.2em; }
+.empty { color: var(--muted); font-size: 14px; }
+.cloud { position: absolute; bottom: 10px; left: 10px; font-family: var(--mono); font-size: 12px; padding: 3px 8px; border-radius: 6px; background: rgba(0,0,0,.6); color: var(--muted); }
+.cloud.ok { color: var(--ok); } .cloud.warn { color: var(--warn); }
+.shot .sync { font-family: var(--mono); font-size: 11px; }
+.card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--ground); }
+.card.attn { border-color: var(--target); }
+.card p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.card p b { color: var(--ink); }
+.sheet input.code { font-family: var(--mono); letter-spacing: .12em; text-transform: uppercase; max-width: 12ch; }
+.legend { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="top">
+  <div style="min-width:0;flex:1">
+    <div class="step" id="step">VUE 1 / 9</div>
+    <h1 id="viewTitle">Face</h1>
+  </div>
+  <button class="icon-btn" id="prevBtn" aria-label="Vue précédente">‹</button>
+  <button class="icon-btn" id="nextBtn" aria-label="Vue suivante">›</button>
+</header>
+<p class="hint" id="hint"></p>
+
+<section class="finder" id="finder">
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="overlay"></canvas>
+  <div class="flash" id="flash"></div>
+  <div class="rec" id="rec" hidden>● REC 00:00</div>
+  <div class="badge-state" id="badge" hidden>—</div>
+  <div class="cloud" id="cloudBadge" hidden>☁ —</div>
+  <div class="start" id="start">
+    <p><strong style="color:var(--ink)">Posez l'objet au centre de la mire.</strong><br>L'appli guide 9 prises de vue et mesure l'angle du téléphone en direct.</p>
+    <button class="big" id="startBtn">Démarrer la caméra</button>
+    <p class="fallback-note" id="fallbackNote" hidden></p>
+    <button class="alt" id="nativeBtn" hidden>Prendre la photo avec l'appareil du téléphone</button>
+  </div>
+</section>
+
+<div class="readouts" id="readouts">
+  <div class="ro" id="roTilt"><div class="k">Inclinaison</div><div class="v">—</div><div class="t">cible —</div></div>
+  <div class="ro" id="roRoll"><div class="k">Roulis</div><div class="v">—</div><div class="t">cible 0°</div></div>
+  <div class="ro" id="roAz"><div class="k">Azimut rel.</div><div class="v">—</div><div class="t">cible —</div></div>
+</div>
+
+<nav class="views" id="views" aria-label="Séquence de vues"></nav>
+
+<div class="controls">
+  <div class="seg" role="group" aria-label="Mode">
+    <button id="modePhoto" aria-pressed="true">Photo</button>
+    <button id="modeVideo" aria-pressed="false">Vidéo</button>
+  </div>
+  <button class="shutter" id="shutter" aria-label="Déclencher" disabled><span></span></button>
+  <div class="right"><button class="pill" id="lotBtn">Lot <span class="n" id="lotCount">0</span></button></div>
+</div>
+
+<input type="file" id="nativePhoto" accept="image/*" capture="environment" hidden>
+<input type="file" id="nativeVideo" accept="video/*" capture="environment" hidden>
+
+<div class="sheet-bg" id="sheetBg" hidden></div>
+<section class="sheet" id="sheet" hidden aria-label="Lot de prises de vue">
+  <div class="row" style="justify-content:space-between"><h2>Lot de prises de vue</h2><button class="ghost" id="closeSheet">Fermer</button></div>
+  <div class="row">
+    <label>Nom de l'objet<input type="text" id="objName" placeholder="ex. support-etagere" value=""></label>
+    <label>Mire utilisée<select id="board">
+      <option value="box-a4-30mm">Boîte 3 faces A4, cases 30 mm</option>
+      <option value="sheet-a4-30mm">Feuille A4 seule, cases 30 mm</option>
+      <option value="sheet-a3-40mm">Feuille A3, cases 40 mm</option>
+      <option value="none">Aucune</option>
+    </select></label>
+    <label>Éclairage<select id="lighting">
+      <option value="ambient">Lumière ambiante</option>
+      <option value="box-led">Éclairage de la boîte</option>
+      <option value="flash">Flash du téléphone</option>
+      <option value="mixed">Mixte</option>
+    </select></label>
+  </div>
+  <div class="card attn" id="pairCard" hidden>
+    <h3 style="color:var(--target)">Connecter Claude</h3>
+    <p id="pairText">Autoriser Claude à lire vos projets ?</p>
+    <div class="row"><button class="primary" id="pairOk">Autoriser</button><button class="ghost" id="pairNo">Refuser</button></div>
+  </div>
+  <div class="card" id="cloudCard">
+    <h3>Envoi automatique vers votre PC</h3>
+    <p id="cloudText">Chaque photo part dès qu'elle est prise. Sur l'ordinateur, demandez simplement à Claude de modéliser l'objet : il retrouve les photos tout seul.</p>
+    <div class="row">
+      <button class="primary" id="cloudOn">Activer l'envoi automatique</button>
+      <button class="ghost" id="cloudOff" hidden>Se déconnecter</button>
+    </div>
+    <div class="row" id="pairRow" hidden>
+      <label>Code affiché par Claude<input type="text" class="code" id="pairCode" placeholder="ABCD-1234" maxlength="9" autocomplete="off"></label>
+      <button class="ghost" id="pairGo" style="align-self:flex-end">Connecter Claude</button>
+    </div>
+  </div>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="autoShot"> Déclenchement auto quand l'angle est bon pendant 1 s</label>
+  </div>
+  <div class="row">
+    <button class="ghost" id="setRef">Recaler l'azimut sur la position actuelle</button>
+  </div>
+  <h3>Photos et vidéos</h3>
+  <div class="grid" id="shots"></div>
+  <p class="empty" id="emptyShots">Aucune prise pour l'instant. Commencez par la vue de face, elle sert de référence d'azimut.</p>
+  <div class="row">
+    <button class="primary" id="exportZip">Exporter le projet (.zip)</button>
+    <button class="ghost" id="newProject">Nouveau projet</button>
+    <button class="ghost" id="exportJson">Métadonnées seules (.json)</button>
+    <button class="ghost" id="shareBtn" hidden>Partager…</button>
+  </div>
+  <div class="status" id="status"></div>
+  <h3>Lecture des angles</h3>
+  <p class="legend"><b style="color:var(--ink)">Inclinaison</b> : angle de l'axe de l'objectif sous l'horizontale (0° = visée horizontale, 90° = visée vers le bas). <b style="color:var(--ink)">Roulis</b> : rotation autour de l'axe de l'objectif, à garder à 0°. <b style="color:var(--ink)">Azimut rel.</b> : rotation autour de l'objet par rapport à la vue de face, mesurée par la boussole, donc indicative à ±5°. La pose exacte sera recalculée à partir de la mire.</p>
+  <p class="legend"><span class="dot" style="background:var(--ok)"></span>écart ≤ 3°&nbsp;&nbsp;<span class="dot" style="background:var(--warn)"></span>≤ 8°&nbsp;&nbsp;<span class="dot" style="background:var(--bad)"></span>au-delà</p>
+  <button class="ghost" id="clearAll" style="align-self:flex-start;color:var(--bad)">Vider le lot</button>
+</section>
+
+<script>
+(() => {
+"use strict";
+// ---------- Séquence de vues ----------
+// tilt : inclinaison cible (0 = horizontal, 90 = vers le bas) ; az : azimut cible relatif à la face (degrés, sens horaire vu de dessus)
+const VIEWS = [
+  { id: "face",    label: "Face",    tilt: 0,  az: 0,    hint: "Face avant de l'objet. Téléphone vertical, objectif à hauteur du centre de l'objet. Cette vue fixe la référence d'azimut." },
+  { id: "droite",  label: "Droite",  tilt: 0,  az: -90,  hint: "Tournez d'un quart de tour vers la droite de l'objet (vue de droite, côté droit quand on regarde la face)." },
+  { id: "arriere", label: "Arrière", tilt: 0,  az: 180,  hint: "Continuez jusqu'à l'arrière de l'objet, téléphone toujours vertical." },
+  { id: "gauche",  label: "Gauche",  tilt: 0,  az: 90,   hint: "Côté gauche de l'objet, téléphone vertical, à hauteur du centre." },
+  { id: "dessus",  label: "Dessus",  tilt: 90, az: 0,    hint: "Téléphone à plat au-dessus de l'objet, le haut du téléphone pointé vers l'arrière de l'objet." },
+  { id: "dessous", label: "Dessous", tilt: 90, az: 0,    flipped: true, hint: "Retournez l'objet sur la mire (bascule avant-arrière), puis visez comme pour le dessus." },
+  { id: "iso-ad",  label: "45° avant droit",   tilt: 45, az: -45,  hint: "Entre la face et la droite, téléphone incliné de 45° vers le bas." },
+  { id: "iso-ag",  label: "45° avant gauche",  tilt: 45, az: 45,   hint: "Entre la face et la gauche, incliné de 45° vers le bas." },
+  { id: "iso-arg", label: "45° arrière gauche", tilt: 45, az: 135, hint: "Entre l'arrière et la gauche, incliné de 45° vers le bas." },
+];
+const TOL_OK = 3, TOL_WARN = 8, TOL_AZ_OK = 5, TOL_AZ_WARN = 12;
+
+// ---------- État ----------
+const state = {
+  cur: 0, mode: "photo", stream: null, track: null, camera: false,
+  sensors: false, lastSensor: 0, raw: null, s: null, refHeading: null,
+  shots: [], // {uid, kind:'photo'|'video', view, blob, url, meta}
+  recorder: null, recChunks: [], recStart: 0, recSamples: [], recTimer: null,
+  alignedSince: 0, auto: false, downloads: null,
+  projectId: null, createdAt: null,
+  cloud: { base: null, token: null, plan: null, busy: false, last: "" },
+};
+const APP_VERSION = "2.0.0";
+// Jeux de mires : copie de boards/boards.json, régénérée par capture/build_standalone.py (le zip est ainsi autonome)
+/* RIG:BEGIN */ const RIGS = {"box-a4-30mm":{"board_set":"box-a4-30mm","label":"Boîte 3 faces A4, cases 30 mm","type":"box-3-faces","dictionary":"DICT_5X5_100","legacy_pattern":false,"units":"mm","world_frame":"origine coin intérieur avant-gauche du fond ; X droite, Y arrière, Z haut","boards":[{"id":"fond","label":"Fond","page":"A4","orientation":"landscape","squares_x":9,"squares_y":6,"square_mm":30.0,"marker_mm":22.0,"offset_mm":[13.5,15.0],"placement":"À plat dans le fond, bord haut de la feuille contre la paroi arrière.","ids":[0,26],"pose_in_world":{"R":[[1,0,0],[0,-1,0],[0,0,-1]],"t_mm":[13.5,195.0,0.0]},"first_id":0},{"id":"arriere","label":"Arrière","page":"A4","orientation":"landscape","squares_x":9,"squares_y":6,"square_mm":30.0,"marker_mm":22.0,"offset_mm":[13.5,15.0],"placement":"Sur la paroi arrière, bord bas de la feuille au ras du fond.","ids":[27,53],"pose_in_world":{"R":[[1,0,0],[0,0,1],[0,-1,0]],"t_mm":[13.5,210.0,195.0]},"first_id":27},{"id":"cote","label":"Côté gauche","page":"A4","orientation":"portrait","squares_x":6,"squares_y":6,"square_mm":30.0,"marker_mm":22.0,"offset_mm":[15.0,15.0],"placement":"Sur la paroi gauche (vue de face), feuille coupée à 210 x 210, bord bas au ras du fond, bord droit contre l'arrière.","ids":[54,71],"pose_in_world":{"R":[[0,0,-1],[1,0,0],[0,-1,0]],"t_mm":[0.0,15.0,195.0]},"first_id":54}],"box_inner_mm":[297,210,210]},"sheet-a4-30mm":{"board_set":"sheet-a4-30mm","label":"Feuille A4 seule, cases 30 mm","type":"sheet","dictionary":"DICT_5X5_100","legacy_pattern":false,"units":"mm","world_frame":"origine coin avant-gauche de la mire ; X droite, Y arrière, Z haut","boards":[{"id":"fond","label":"Fond","page":"A4","orientation":"landscape","squares_x":9,"squares_y":6,"square_mm":30.0,"marker_mm":22.0,"offset_mm":[13.5,15.0],"placement":"À plat dans le fond, bord haut de la feuille contre la paroi arrière.","ids":[0,26],"pose_in_world":{"R":[[1,0,0],[0,-1,0],[0,0,-1]],"t_mm":[0.0,180.0,0.0]},"first_id":0}]},"sheet-a3-40mm":{"board_set":"sheet-a3-40mm","label":"Feuille A3, cases 40 mm","type":"sheet","dictionary":"DICT_5X5_100","legacy_pattern":false,"units":"mm","world_frame":"origine coin avant-gauche de la mire ; X droite, Y arrière, Z haut","boards":[{"id":"sheet-a3-40mm","label":"Mire A3","page":"A3","orientation":"landscape","squares_x":9,"squares_y":6,"square_mm":40.0,"marker_mm":30.0,"offset_mm":[30.0,28.5],"placement":"Mire simple à poser à plat. Partage les identifiants du fond : ne pas mélanger les deux sur une même photo.","ids":[0,26],"pose_in_world":{"R":[[1,0,0],[0,-1,0],[0,0,-1]],"t_mm":[0.0,240.0,0.0]},"first_id":0}]},"none":{"board_set":"none","label":"Sans mire","type":"none","dictionary":"DICT_5X5_100","legacy_pattern":false,"units":"mm","world_frame":"origine coin avant-gauche de la mire ; X droite, Y arrière, Z haut","boards":[]}}; /* RIG:END */
+const $ = (id) => document.getElementById(id);
+const deg = (r) => r * 180 / Math.PI, rad = (d) => d * Math.PI / 180;
+const wrap180 = (a) => ((a + 540) % 360) - 180;
+
+// ---------- Capteurs d'orientation ----------
+// Repère W3C : R = Rz(alpha)·Rx(beta)·Ry(gamma), repère appareil -> repère terrestre (x est, y nord, z haut).
+function derive(a, b, g) {
+  const A = rad(a || 0), B = rad(b), G = rad(g);
+  const cb = Math.cos(B), sb = Math.sin(B), cg = Math.cos(G), sg = Math.sin(G), ca = Math.cos(A), sa = Math.sin(A);
+  // vecteur "haut" exprimé dans le repère appareil
+  const ux = -sg * cb, uy = sb, uz = cb * cg;
+  const tilt = deg(Math.asin(Math.max(-1, Math.min(1, uz))));      // plongée de l'objectif arrière
+  let roll = deg(Math.atan2(ux, uy));                                // rotation autour de l'axe optique
+  const landscape = Math.abs(roll) > 45 && Math.abs(roll) < 135;
+  const rollN = roll - Math.round(roll / 90) * 90;
+  // cap de l'objectif arrière (0,0,-1) et du haut de l'appareil (0,1,0), dans le plan horizontal
+  const ex = -ca * sg - sa * sb * cg, ey = -sa * sg + ca * sb * cg;
+  const tx = -sa * cb, ty = ca * cb;
+  const camHeading = (deg(Math.atan2(ex, ey)) + 360) % 360;
+  const topHeading = (deg(Math.atan2(tx, ty)) + 360) % 360;
+  const heading = tilt > 65 ? topHeading : camHeading;
+  return { tilt, roll: rollN, landscape, heading, bubbleX: deg(Math.asin(ux)), bubbleY: deg(Math.asin(uy)), alpha: a, beta: b, gamma: g };
+}
+function onOrient(e) {
+  if (e.beta == null || e.gamma == null) return;
+  let a = e.alpha;
+  if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) a = 360 - e.webkitCompassHeading;
+  state.raw = { alpha: a, beta: e.beta, gamma: e.gamma, absolute: !!e.absolute || typeof e.webkitCompassHeading === "number" };
+  const d = derive(a, e.beta, e.gamma);
+  // lissage exponentiel (le cap passe par sin/cos)
+  if (!state.s) state.s = { ...d, hx: Math.sin(rad(d.heading)), hy: Math.cos(rad(d.heading)) };
+  const k = 0.25, s = state.s;
+  s.tilt += k * (d.tilt - s.tilt); s.roll += k * (d.roll - s.roll);
+  s.bubbleX += k * (d.bubbleX - s.bubbleX); s.bubbleY += k * (d.bubbleY - s.bubbleY);
+  s.hx += k * (Math.sin(rad(d.heading)) - s.hx); s.hy += k * (Math.cos(rad(d.heading)) - s.hy);
+  s.heading = (deg(Math.atan2(s.hx, s.hy)) + 360) % 360;
+  s.landscape = d.landscape; s.alpha = a; s.beta = e.beta; s.gamma = e.gamma;
+  state.sensors = true; state.lastSensor = performance.now();
+}
+let sensorsOn = false;
+async function startSensors() {
+  if (!sensorsOn) {
+    sensorsOn = true;
+    const absEvt = "ondeviceorientationabsolute" in window;
+    window.addEventListener(absEvt ? "deviceorientationabsolute" : "deviceorientation", onOrient);
+    if (absEvt) window.addEventListener("deviceorientation", (e) => { if (performance.now() - state.lastSensor > 500) onOrient(e); });
+  }
+  // iOS : l'autorisation doit être demandée depuis un geste de l'utilisateur
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      return (await DeviceOrientationEvent.requestPermission()) === "granted";
+    }
+  } catch (e) { /* refus ou indisponible */ }
+  return true;
+}
+
+// ---------- Mesures relatives à la vue courante ----------
+function measure() {
+  const s = state.s, v = VIEWS[state.cur];
+  if (!s || !state.sensors || performance.now() - state.lastSensor > 1500) return null;
+  const azRel = state.refHeading == null ? null : wrap180(s.heading - state.refHeading);
+  const dTilt = s.tilt - v.tilt;
+  const dRoll = v.tilt >= 65 ? 0 : s.roll;
+  const dAz = azRel == null ? null : wrap180(azRel - v.az);
+  const angDev = v.tilt >= 65 ? Math.hypot(s.bubbleX, s.bubbleY) : Math.max(Math.abs(dTilt), Math.abs(dRoll));
+  const azOk = dAz == null ? (v.az === 0 && state.cur === 0) || state.refHeading == null : Math.abs(dAz) <= TOL_AZ_OK;
+  const azWarn = dAz == null ? true : Math.abs(dAz) <= TOL_AZ_WARN;
+  let level = angDev <= TOL_OK && azOk ? "ok" : angDev <= TOL_WARN && azWarn ? "warn" : "bad";
+  return { tilt: s.tilt, roll: s.roll, azRel, dTilt, dRoll, dAz, angDev, level, landscape: s.landscape,
+    heading: s.heading, alpha: s.alpha, beta: s.beta, gamma: s.gamma, bubbleX: s.bubbleX, bubbleY: s.bubbleY };
+}
+const cls = (x, ok, warn) => x == null ? "" : Math.abs(x) <= ok ? "ok" : Math.abs(x) <= warn ? "warn" : "bad";
+const fmt = (x, sign) => x == null ? "—" : (sign && x > 0 ? "+" : "") + x.toFixed(1) + "°";
+
+function renderReadouts(m) {
+  const v = VIEWS[state.cur];
+  const set = (id, val, target, c) => { const el = $(id); el.className = "ro " + (c || ""); el.querySelector(".v").textContent = val; el.querySelector(".t").textContent = target; };
+  if (!m) {
+    set("roTilt", "—", "cible " + v.tilt + "°"); set("roRoll", "—", v.tilt >= 65 ? "à plat" : "cible 0°"); set("roAz", "—", "cible " + fmt(v.az, true));
+    return;
+  }
+  set("roTilt", fmt(m.tilt), "cible " + v.tilt + "°", v.tilt >= 65 ? cls(m.angDev, TOL_OK, TOL_WARN) : cls(m.dTilt, TOL_OK, TOL_WARN));
+  if (v.tilt >= 65) set("roRoll", fmt(m.angDev), "écart à la verticale", cls(m.angDev, TOL_OK, TOL_WARN));
+  else set("roRoll", fmt(m.roll, true), "cible 0°", cls(m.dRoll, TOL_OK, TOL_WARN));
+  if (m.azRel == null) set("roAz", "—", state.cur === 0 ? "référence au déclenchement" : "faire la face d'abord");
+  else set("roAz", fmt(m.azRel, true), "cible " + fmt(v.az, true), cls(m.dAz, TOL_AZ_OK, TOL_AZ_WARN));
+}
+
+// ---------- Viseur et surimpression ----------
+const cv = $("overlay"), ctx = cv.getContext("2d");
+function drawOverlay(m) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+  if (!state.camera) return;
+  const W = r.width, H = r.height, cx = W / 2, cy = H / 2, v = VIEWS[state.cur];
+  const col = m ? (m.level === "ok" ? "#4fd18b" : m.level === "warn" ? "#f08a3c" : "#e5544b") : "rgba(255,255,255,.6)";
+  // grille des tiers
+  ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 1; ctx.beginPath();
+  for (const f of [1/3, 2/3]) { ctx.moveTo(W*f, 0); ctx.lineTo(W*f, H); ctx.moveTo(0, H*f); ctx.lineTo(W, H*f); }
+  ctx.stroke();
+  // réticule fixe (ambre)
+  ctx.strokeStyle = "#f2b33d"; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(cx - 22, cy); ctx.lineTo(cx - 6, cy); ctx.moveTo(cx + 6, cy); ctx.lineTo(cx + 22, cy);
+  ctx.moveTo(cx, cy - 22); ctx.lineTo(cx, cy - 6); ctx.moveTo(cx, cy + 6); ctx.lineTo(cx, cy + 22); ctx.stroke();
+  if (!m) return;
+  const pxPerDeg = Math.min(W, H) / 40;
+  if (v.tilt >= 65) {
+    // niveau à bulle pour les vues de dessus
+    const R = Math.min(W, H) * 0.32;
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.5;
+    for (const k of [TOL_OK, TOL_WARN, 16]) { ctx.beginPath(); ctx.arc(cx, cy, k / 16 * R, 0, Math.PI * 2); ctx.stroke(); }
+    const bx = Math.max(-16, Math.min(16, m.bubbleX)) / 16 * R, by = Math.max(-16, Math.min(16, m.bubbleY)) / 16 * R;
+    ctx.fillStyle = col; ctx.globalAlpha = .85; ctx.beginPath(); ctx.arc(cx + bx, cy - by, 14, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+  } else {
+    // horizon artificiel : ligne tournée du roulis, décalée de l'écart d'inclinaison
+    ctx.save(); ctx.translate(cx, cy - Math.max(-H/2.5, Math.min(H/2.5, m.dTilt * pxPerDeg))); ctx.rotate(rad(m.roll));
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-W * 0.42, 0); ctx.lineTo(-30, 0); ctx.moveTo(30, 0); ctx.lineTo(W * 0.42, 0); ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-W*0.42, 0); ctx.lineTo(-W*0.42, 10); ctx.moveTo(W*0.42, 0); ctx.lineTo(W*0.42, 10); ctx.stroke();
+    ctx.restore();
+  }
+  // flèche d'azimut
+  if (m.dAz != null && Math.abs(m.dAz) > TOL_AZ_OK) {
+    // cap trop horaire (dAz>0) : se déplacer vers la droite autour de l'objet, ou tourner le téléphone dans le sens antihoraire en vue de dessus
+    ctx.fillStyle = "#f2b33d"; ctx.font = "600 15px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+    const ay = H - 26, n = Math.abs(m.dAz).toFixed(0) + "°";
+    let txt;
+    if (v.tilt >= 65) txt = (m.dAz > 0 ? "↺ tourner " : "↻ tourner ") + n;
+    else txt = m.dAz > 0 ? "se décaler à droite " + n + " ▶" : "◀ " + n + " se décaler à gauche";
+    ctx.fillStyle = "rgba(0,0,0,.55)"; const tw = ctx.measureText(txt).width + 20; ctx.fillRect(cx - tw / 2, ay - 16, tw, 26);
+    ctx.fillStyle = "#f2b33d"; ctx.fillText(txt, cx, ay + 2);
+  }
+}
+function tick() {
+  const m = measure();
+  renderReadouts(m);
+  drawOverlay(m);
+  const finder = $("finder"), badge = $("badge"), sh = $("shutter");
+  finder.classList.remove("ok", "warn"); sh.classList.remove("ok");
+  if (m && state.camera) {
+    finder.classList.add(m.level === "ok" ? "ok" : m.level === "warn" ? "warn" : "x");
+    badge.hidden = false; badge.className = "badge-state " + m.level;
+    badge.textContent = m.level === "ok" ? "ALIGNÉ" : m.level === "warn" ? "PRESQUE" : "AJUSTER";
+    if (m.level === "ok") sh.classList.add("ok");
+    if (m.landscape) badge.textContent += " · PAYSAGE";
+    // déclenchement automatique
+    if (state.auto && state.mode === "photo" && m.level === "ok") {
+      if (!state.alignedSince) state.alignedSince = performance.now();
+      else if (performance.now() - state.alignedSince > 1000 && !state.busy) { state.alignedSince = 0; takePhoto(); }
+    } else state.alignedSince = 0;
+  } else if (state.camera) { badge.hidden = false; badge.className = "badge-state warn"; badge.textContent = "SANS CAPTEUR"; }
+  if (state.recorder && state.recorder.state === "recording" && m) {
+    const t = (performance.now() - state.recStart) / 1000;
+    const last = state.recSamples[state.recSamples.length - 1];
+    if (!last || t - last.t >= 0.1) state.recSamples.push({ t: +t.toFixed(2), tilt_deg: r1(m.tilt), roll_deg: r1(m.roll), azimuth_rel_deg: m.azRel == null ? null : r1(m.azRel), alpha: r1(m.alpha), beta: r1(m.beta), gamma: r1(m.gamma) });
+  }
+  requestAnimationFrame(tick);
+}
+const r1 = (x) => x == null ? null : Math.round(x * 10) / 10;
+
+// ---------- Caméra ----------
+async function startCamera() {
+  $("startBtn").disabled = true;
+  const sensorsP = startSensors();
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no-gum");
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+    state.stream = stream; state.track = stream.getVideoTracks()[0];
+    $("video").srcObject = stream; await $("video").play().catch(() => {});
+    state.camera = true; $("start").hidden = true; $("shutter").disabled = false;
+  } catch (e) {
+    showFallback();
+  }
+  await sensorsP;
+  setTimeout(() => { if (!state.sensors && state.camera) setStatus("Capteurs d'orientation indisponibles : les photos seront prises sans angle mesuré."); }, 2500);
+  try { await navigator.wakeLock?.request("screen"); } catch (e) {}
+}
+function showFallback() {
+  $("startBtn").hidden = true;
+  const n = $("fallbackNote"); n.hidden = false;
+  n.textContent = "La caméra en direct n'est pas accessible ici. Vous pouvez quand même prendre chaque vue avec l'appareil photo du téléphone : la photo sera étiquetée, avec les angles si les capteurs répondent.";
+  $("nativeBtn").hidden = false;
+  $("shutter").disabled = false;
+  state.native = true;
+}
+
+// ---------- Prise de vue ----------
+function snapshotMeta(source, w, h) {
+  const v = VIEWS[state.cur], m = measure();
+  if (v.id === "face" && m && state.refHeading == null) { state.refHeading = m.heading; if (m) { m.azRel = 0; m.dAz = 0; } }
+  const settings = state.track?.getSettings ? state.track.getSettings() : {};
+  return {
+    view: v.id, label: v.label, flipped: !!v.flipped,
+    target: { tilt_deg: v.tilt, azimuth_rel_deg: v.az, roll_deg: 0 },
+    measured: m ? { tilt_deg: r1(m.tilt), roll_deg: v.tilt >= 65 ? null : r1(m.roll), azimuth_rel_deg: m.azRel == null ? null : r1(m.azRel),
+      deviation_from_vertical_deg: v.tilt >= 65 ? r1(m.angDev) : null, heading_deg: r1(m.heading),
+      raw: { alpha: r1(m.alpha), beta: r1(m.beta), gamma: r1(m.gamma), absolute: !!state.raw?.absolute } } : null,
+    alignment: m ? m.level : "unknown",
+    orientation: m ? (m.landscape ? "paysage" : "portrait") : null,
+    source, width: w, height: h,
+    camera: { facingMode: settings.facingMode || null, width: settings.width || null, height: settings.height || null, zoom: settings.zoom || null, deviceLabel: state.track?.label || null },
+    captured_at: new Date().toISOString(),
+  };
+}
+function flash() { const f = $("flash"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 60); try { navigator.vibrate?.(30); } catch (e) {} }
+async function takePhoto() {
+  if (state.busy) return; state.busy = true;
+  try {
+    const meta0 = snapshotMeta("camera", 0, 0);
+    let blob = null;
+    flash();
+    if (typeof ImageCapture !== "undefined" && state.track) {
+      try { blob = await new ImageCapture(state.track).takePhoto(); } catch (e) { blob = null; }
+    }
+    if (!blob) {
+      const vid = $("video"), c = document.createElement("canvas");
+      c.width = vid.videoWidth; c.height = vid.videoHeight; c.getContext("2d").drawImage(vid, 0, 0);
+      blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.95));
+    }
+    const dims = await imgDims(blob);
+    meta0.width = dims.w; meta0.height = dims.h;
+    addShot("photo", blob, meta0);
+    advance();
+  } finally { state.busy = false; }
+}
+function imgDims(blob) {
+  return new Promise((res) => { const u = URL.createObjectURL(blob), i = new Image(); i.onload = () => { res({ w: i.naturalWidth, h: i.naturalHeight }); URL.revokeObjectURL(u); }; i.onerror = () => res({ w: null, h: null }); i.src = u; });
+}
+async function onNative(e, kind) {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  const meta = snapshotMeta("appareil-photo-natif", null, null);
+  meta.note = "Angles relevés au retour de l'appareil photo natif, pas à l'instant exact du déclenchement.";
+  if (kind === "photo") { const d = await imgDims(f); meta.width = d.w; meta.height = d.h; addShot("photo", f, meta); advance(); }
+  else { meta.mime = f.type; addShot("video", f, meta); }
+}
+
+// ---------- Vidéo ----------
+function pickMime() {
+  const c = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+  for (const t of c) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t;
+  return "";
+}
+function toggleRecord() {
+  if (state.native) { $("nativeVideo").click(); return; }
+  const sh = $("shutter");
+  if (state.recorder && state.recorder.state === "recording") { state.recorder.stop(); return; }
+  if (!window.MediaRecorder) { setStatus("L'enregistrement vidéo n'est pas pris en charge par ce navigateur."); return; }
+  const mime = pickMime();
+  const rec = new MediaRecorder(state.stream, mime ? { mimeType: mime, videoBitsPerSecond: 12e6 } : undefined);
+  state.recChunks = []; state.recSamples = []; state.recStart = performance.now();
+  const startedAt = new Date().toISOString();
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) state.recChunks.push(e.data); };
+  rec.onstop = () => {
+    clearInterval(state.recTimer); $("rec").hidden = true; sh.classList.remove("recording");
+    const type = rec.mimeType || mime || "video/webm";
+    const blob = new Blob(state.recChunks, { type });
+    const dur = (performance.now() - state.recStart) / 1000;
+    const settings = state.track?.getSettings ? state.track.getSettings() : {};
+    addShot("video", blob, { kind: "orbite", mime: type, started_at: startedAt, duration_s: r1(dur), reference_heading_deg: r1(state.refHeading),
+      camera: { width: settings.width || null, height: settings.height || null, frameRate: settings.frameRate || null },
+      samples_hz: 10, samples: state.recSamples.slice() });
+    state.recorder = null;
+  };
+  rec.start(1000); state.recorder = rec; sh.classList.add("recording"); $("rec").hidden = false;
+  state.recTimer = setInterval(() => { const t = Math.floor((performance.now() - state.recStart) / 1000); $("rec").textContent = "● REC " + String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }, 250);
+}
+
+// ---------- Lot ----------
+let uidN = 0;
+function addShot(kind, blob, meta) {
+  if (kind === "photo") { // une seule photo par vue : la nouvelle remplace l'ancienne
+    const old = state.shots.findIndex((s) => s.kind === "photo" && s.meta.view === meta.view);
+    if (old >= 0) { URL.revokeObjectURL(state.shots[old].url); idbDel(state.shots[old].uid); state.shots.splice(old, 1); }
+  }
+  const shot = { uid: Date.now() + "-" + (uidN++), kind, blob, url: URL.createObjectURL(blob), meta };
+  state.shots.push(shot); idbPut(shot);
+  renderViews(); renderShots();
+  ensureProject();
+  sha256Hex(blob).then((h) => { shot.sha256 = h; idbPut(shot); cloudSync(); });
+}
+async function sha256Hex(blob) {
+  try { const d = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()); return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join(""); }
+  catch (e) { return null; }
+}
+function advance() {
+  const next = VIEWS.findIndex((v, i) => i > state.cur && !hasPhoto(v.id));
+  const any = VIEWS.findIndex((v) => !hasPhoto(v.id));
+  const to = next >= 0 ? next : any;
+  if (to >= 0) setView(to); else { setStatus(state.cloud.token ? "Les 9 vues sont prises et envoyées. Sur l'ordinateur, demandez à Claude de modéliser l'objet." : "Les 9 vues sont prises. Ouvrez le lot pour exporter le projet."); renderViews(); }
+}
+const hasPhoto = (id) => state.shots.some((s) => s.kind === "photo" && s.meta.view === id);
+function setView(i) {
+  state.cur = (i + VIEWS.length) % VIEWS.length; const v = VIEWS[state.cur];
+  $("step").textContent = "VUE " + (state.cur + 1) + " / " + VIEWS.length + (hasPhoto(v.id) ? " · PRISE" : "");
+  $("viewTitle").textContent = v.label; $("hint").textContent = v.hint;
+  state.alignedSince = 0; renderViews();
+}
+function renderViews() {
+  const nav = $("views"); nav.textContent = "";
+  VIEWS.forEach((v, i) => {
+    const b = document.createElement("button"); b.className = "chip" + (i === state.cur ? " cur" : "");
+    const shot = state.shots.find((s) => s.kind === "photo" && s.meta.view === v.id);
+    const th = document.createElement("span"); th.className = "th"; th.textContent = String(i + 1);
+    if (shot) { b.classList.add("done"); th.style.backgroundImage = "url(" + shot.url + ")"; }
+    b.append(th, document.createTextNode(v.label));
+    if (shot) { const ck = document.createElement("span"); ck.className = "ck"; ck.textContent = "✓"; b.append(ck); }
+    b.onclick = () => setView(i);
+    nav.append(b);
+    if (i === state.cur) setTimeout(() => b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }), 0);
+  });
+  $("lotCount").textContent = state.shots.length;
+  if (typeof renderCloud === "function" && state.cloud) try { renderCloud(); } catch (e) {}
+  const v = VIEWS[state.cur];
+  $("step").textContent = "VUE " + (state.cur + 1) + " / " + VIEWS.length + (hasPhoto(v.id) ? " · PRISE" : "");
+}
+function renderShots() {
+  const g = $("shots"); g.textContent = "";
+  $("emptyShots").hidden = state.shots.length > 0;
+  for (const s of orderedShots()) {
+    const d = document.createElement("div"); d.className = "shot";
+    const im = document.createElement("div"); im.className = "img";
+    if (s.kind === "photo") im.style.backgroundImage = "url(" + s.url + ")";
+    else { im.style.display = "grid"; im.style.placeItems = "center"; im.textContent = "▶ vidéo"; im.style.color = "var(--muted)"; }
+    const meta = document.createElement("div"); meta.className = "meta";
+    const b = document.createElement("b"); b.textContent = s.kind === "photo" ? s.meta.label : "Vidéo " + (s.meta.duration_s ? s.meta.duration_s + " s" : "");
+    const m = document.createElement("span"); m.className = "mono";
+    const mm = s.meta.measured;
+    if (s.kind === "photo") m.textContent = mm ? "inc " + fmt(mm.tilt_deg) + " · az " + fmt(mm.azimuth_rel_deg, true) : "angles non mesurés";
+    else m.textContent = (s.meta.samples ? s.meta.samples.length + " mesures d'angle" : "sans angles");
+    const dot = document.createElement("span"); dot.className = "dot";
+    dot.style.background = s.meta.alignment === "ok" ? "var(--ok)" : s.meta.alignment === "warn" ? "var(--warn)" : s.meta.alignment === "bad" ? "var(--bad)" : "var(--muted)";
+    b.prepend(dot);
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "Supprimer";
+    del.onclick = () => { URL.revokeObjectURL(s.url); idbDel(s.uid); state.shots = state.shots.filter((x) => x !== s); renderShots(); renderViews(); cloudSync(); };
+    const sy = document.createElement("span"); sy.className = "sync";
+    if (state.cloud.token) { sy.textContent = s.sync === "ok" ? "☁ envoyée" : s.sync === "error" ? "☁ échec, nouvel essai" : "☁ en attente"; sy.style.color = s.sync === "ok" ? "var(--ok)" : s.sync === "error" ? "var(--warn)" : "var(--muted)"; }
+    meta.append(b, m, sy, del); d.append(im, meta); g.append(d);
+  }
+}
+function orderedShots() {
+  const idx = (s) => s.kind === "photo" ? VIEWS.findIndex((v) => v.id === s.meta.view) : 100;
+  return state.shots.slice().sort((a, b) => idx(a) - idx(b) || a.uid.localeCompare(b.uid));
+}
+function slug(s) { return (s || "objet").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "objet"; }
+function ext(blob) { const t = blob.type || ""; return t.includes("png") ? "png" : t.includes("heic") ? "heic" : t.includes("mp4") ? "mp4" : t.includes("quicktime") ? "mov" : t.includes("webm") ? "webm" : t.startsWith("video") ? "mp4" : "jpg"; }
+function buildManifest() {
+  const name = $("objName").value.trim();
+  const photos = [], videos = [];
+  let vi = 0;
+  for (const s of orderedShots()) {
+    if (s.kind === "photo") {
+      const n = VIEWS.findIndex((v) => v.id === s.meta.view) + 1;
+      s.file = "photos/" + String(n).padStart(2, "0") + "_" + s.meta.view + "." + ext(s.blob);
+      const { flipped, ...meta } = s.meta;
+      photos.push({ id: s.file.slice(7).replace(/\.[a-z0-9]+$/, ""), file: s.file, ...meta, object_pose: flipped ? "flipped" : "upright",
+        bytes: s.blob.size, mime: s.blob.type || "image/jpeg", sha256: s.sha256 || null });
+    } else {
+      vi++; s.file = "videos/video_" + String(vi).padStart(2, "0") + "." + ext(s.blob);
+      videos.push({ file: s.file, ...s.meta, bytes: s.blob.size, sha256: s.sha256 || null });
+    }
+  }
+  const board = $("board").value;
+  const done = VIEWS.every((v) => hasPhoto(v.id));
+  return {
+    schema: "photo-to-cad/project@2",
+    project_id: ensureProject(),
+    object: { name: name || null, notes: null },
+    created_at: state.createdAt || new Date().toISOString(), updated_at: new Date().toISOString(),
+    status: done ? "complete" : "capturing",
+    app: { name: "mire-capture", version: APP_VERSION, user_agent: navigator.userAgent },
+    rig: RIGS[board] || RIGS["none"] || { board_set: board, type: "none", boards: [] },
+    lighting: { mode: $("lighting").value, notes: null },
+    camera: { device_label: state.track?.label || null, intrinsics: null },
+    conventions: {
+      tilt_deg: "angle de l'axe optique sous l'horizontale ; 0 = visée horizontale, 90 = visée verticale vers le bas",
+      roll_deg: "rotation autour de l'axe optique, 0 = téléphone droit",
+      azimuth_rel_deg: "rotation autour de l'objet vue de dessus, sens horaire, 0 = vue de face (boussole, indicatif)",
+      views: "projection européenne : gauche = observateur à gauche de la face",
+    },
+    reference_heading_deg: r1(state.refHeading),
+    device: { screen: { w: screen.width, h: screen.height, dpr: window.devicePixelRatio } },
+    sequence: VIEWS.map((v) => ({ view: v.id, label: v.label, target_tilt_deg: v.tilt, target_azimuth_rel_deg: v.az, object_pose: v.flipped ? "flipped" : "upright", taken: hasPhoto(v.id) })),
+    photos, videos,
+  };
+}
+async function saveFile(filename, blob) {
+  if (state.downloads) {
+    try { await state.downloads.save({ filename, data: blob }); setStatus("Fichier proposé : " + filename); return; }
+    catch (e) {
+      if (e && e.code === "declined") { setStatus("Téléchargement annulé."); return; }
+      if (e && e.code === "host_unavailable") { setStatus("Cette appli ne peut pas enregistrer de fichier. Ouvrez la page dans un navigateur."); return; }
+      if (e && e.code === "rate_limited") { setStatus("Une demande est déjà ouverte, réessayez dans un instant."); return; }
+      if (e && e.code === "too_large") { setStatus("Lot trop lourd pour cette destination. Téléchargez les vidéos à part ou exportez le .json."); return; }
+    }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  setStatus("Téléchargement lancé : " + filename);
+}
+async function buildZip() {
+  if (!window.JSZip) throw new Error("JSZip non chargé");
+  const man = buildManifest(), zip = new JSZip(), base = slug(man.object.name) + "_" + man.created_at.slice(0, 10);
+  for (const s of state.shots) zip.file(base + "/" + s.file, s.blob);
+  zip.file(base + "/projet.json", JSON.stringify(man, null, 2));
+  setStatus("Compression…");
+  const blob = await zip.generateAsync({ type: "blob", compression: "STORE" }, (p) => setStatus("Préparation du zip… " + Math.round(p.percent) + " %"));
+  return { blob, name: base + ".zip" };
+}
+async function exportZip() {
+  if (!state.shots.length) { setStatus("Le lot est vide."); return; }
+  try { const z = await buildZip(); await saveFile(z.name, z.blob); } catch (e) { setStatus("Échec de l'export : " + (e.message || e)); }
+}
+async function exportJson() {
+  const man = buildManifest();
+  await saveFile(slug(man.object.name) + "_projet.json", new Blob([JSON.stringify(man, null, 2)], { type: "application/json" }));
+}
+async function share() {
+  try { const z = await buildZip(); const f = new File([z.blob], z.name, { type: "application/zip" });
+    await navigator.share({ files: [f], title: z.name }); setStatus("Partagé."); }
+  catch (e) { if (e && e.name !== "AbortError") setStatus("Partage impossible : " + (e.message || e)); }
+}
+function setStatus(t) { $("status").textContent = t; }
+
+// ---------- Sauvegarde locale (IndexedDB, pour survivre à un rechargement) ----------
+let dbP = null;
+function idb() {
+  if (dbP) return dbP;
+  dbP = new Promise((res) => { try { const r = indexedDB.open("mire-capture", 1); r.onupgradeneeded = () => r.result.createObjectStore("shots", { keyPath: "uid" }); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } });
+  return dbP;
+}
+async function idbPut(s) { try { const db = await idb(); if (!db) return; db.transaction("shots", "readwrite").objectStore("shots").put({ uid: s.uid, kind: s.kind, blob: s.blob, meta: s.meta, sync: s.sync || null, syncedFile: s.syncedFile || null, sha256: s.sha256 || null }); } catch (e) {} }
+async function idbDel(uid) { try { const db = await idb(); if (!db) return; db.transaction("shots", "readwrite").objectStore("shots").delete(uid); } catch (e) {} }
+async function idbLoad() {
+  try { const db = await idb(); if (!db) return;
+    const all = await new Promise((res) => { const q = db.transaction("shots").objectStore("shots").getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); });
+    for (const r of all) state.shots.push({ ...r, url: URL.createObjectURL(r.blob) });
+    if (all.length) setTimeout(() => cloudSync(), 500);
+    try { const ref = localStorage.getItem("mire-ref"); if (ref != null) state.refHeading = +ref; $("objName").value = localStorage.getItem("mire-obj") || ""; $("board").value = localStorage.getItem("mire-board") || "box-a4-30mm"; $("lighting").value = localStorage.getItem("mire-light") || "ambient"; } catch (e) {}
+    if (all.length) { renderShots(); renderViews(); advance(); setStatus(all.length + " prise(s) retrouvée(s) de la session précédente."); }
+  } catch (e) {}
+}
+function ensureProject() {
+  if (!state.projectId) {
+    try { state.projectId = localStorage.getItem("p2c-project"); state.createdAt = localStorage.getItem("p2c-created"); } catch (e) {}
+  }
+  if (!state.projectId) {
+    state.projectId = (crypto.randomUUID ? crypto.randomUUID() : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+    state.createdAt = new Date().toISOString();
+    try { localStorage.setItem("p2c-project", state.projectId); localStorage.setItem("p2c-created", state.createdAt); } catch (e) {}
+  }
+  return state.projectId;
+}
+function remember() { try { localStorage.setItem("mire-light", $("lighting").value); localStorage.setItem("mire-obj", $("objName").value); localStorage.setItem("mire-board", $("board").value); if (state.refHeading != null) localStorage.setItem("mire-ref", String(state.refHeading)); else localStorage.removeItem("mire-ref"); } catch (e) {} }
+
+// ---------- Interface ----------
+function setMode(m) {
+  if (state.recorder) return;
+  state.mode = m; $("modePhoto").setAttribute("aria-pressed", m === "photo"); $("modeVideo").setAttribute("aria-pressed", m === "video");
+  $("shutter").classList.toggle("video", m === "video");
+  if (m === "video") $("hint").textContent = "Mode vidéo : tournez lentement autour de l'objet en gardant la mire dans le cadre. Les angles sont enregistrés 10 fois par seconde.";
+  else setView(state.cur);
+}
+function openSheet(o) { $("sheet").hidden = !o; $("sheetBg").hidden = !o; if (o) renderShots(); }
+$("startBtn").onclick = startCamera;
+$("nativeBtn").onclick = () => { startSensors(); (state.mode === "video" ? $("nativeVideo") : $("nativePhoto")).click(); };
+$("nativePhoto").onchange = (e) => onNative(e, "photo");
+$("nativeVideo").onchange = (e) => onNative(e, "video");
+$("shutter").onclick = () => { if (state.mode === "video") toggleRecord(); else if (state.native) $("nativePhoto").click(); else takePhoto(); };
+$("prevBtn").onclick = () => setView(state.cur - 1);
+$("nextBtn").onclick = () => setView(state.cur + 1);
+$("modePhoto").onclick = () => setMode("photo");
+$("modeVideo").onclick = () => setMode("video");
+$("lotBtn").onclick = () => openSheet(true);
+$("closeSheet").onclick = () => openSheet(false);
+$("sheetBg").onclick = () => openSheet(false);
+$("exportZip").onclick = exportZip;
+$("exportJson").onclick = exportJson;
+$("shareBtn").onclick = share;
+$("autoShot").onchange = (e) => { state.auto = e.target.checked; };
+$("setRef").onclick = () => { const s = state.s; if (!s) { setStatus("Aucun capteur d'orientation actif."); return; } state.refHeading = (s.heading - VIEWS[state.cur].az + 360) % 360; remember(); setStatus("Azimut recalé : la position actuelle correspond à la vue « " + VIEWS[state.cur].label + " »."); };
+$("clearAll").onclick = () => {
+  const b = $("clearAll");
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmer : tout supprimer"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Vider le lot"; }, 4000); return; }
+  b.dataset.armed = ""; b.textContent = "Vider le lot";
+  for (const s of state.shots) { URL.revokeObjectURL(s.url); idbDel(s.uid); }
+  state.shots = []; state.refHeading = null; newProjectId(); remember(); renderShots(); setView(0); setStatus("Lot vidé.");
+};
+$("objName").oninput = remember; $("board").onchange = remember;
+try { if (navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.zip", { type: "application/zip" })] })) $("shareBtn").hidden = false; } catch (e) {}
+setInterval(remember, 5000);
+
+// ---------- Compte et envoi automatique ----------
+function newProjectId() {
+  state.projectId = null; state.createdAt = null;
+  try { localStorage.removeItem("p2c-project"); localStorage.removeItem("p2c-created"); } catch (e) {}
+}
+function cloudBase() {
+  const q = new URLSearchParams(location.search).get("serveur");
+  if (q) { try { localStorage.setItem("p2c-base", q); } catch (e) {} return q.replace(/\/$/, ""); }
+  try { const b = localStorage.getItem("p2c-base"); if (b) return b; } catch (e) {}
+  if (/^https?:$/.test(location.protocol) && location.pathname.startsWith("/capture")) return location.origin;
+  return null;
+}
+function loadCloud() {
+  state.cloud.base = cloudBase();
+  try { state.cloud.token = localStorage.getItem("p2c-token"); state.cloud.plan = localStorage.getItem("p2c-plan"); } catch (e) {}
+  renderCloud();
+}
+async function api(method, path, body, type) {
+  const h = {}; if (state.cloud.token) h.authorization = "Bearer " + state.cloud.token;
+  if (type) h["content-type"] = type;
+  const r = await fetch(state.cloud.base + "/api/v1" + path, { method, headers: h, body });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error((j && (j.detail || j.error)) || ("HTTP " + r.status)); e.status = r.status; e.code = j && j.error; throw e; }
+  return j;
+}
+async function cloudOn() {
+  if (!state.cloud.base) { setStatus("Serveur non configuré : ouvrez l'appli depuis le site photo-to-cad."); return; }
+  try {
+    const j = await api("POST", "/accounts", JSON.stringify({ device: navigator.userAgent.slice(0, 100) }), "application/json");
+    state.cloud.token = j.token; state.cloud.plan = j.plan;
+    try { localStorage.setItem("p2c-token", j.token); localStorage.setItem("p2c-plan", j.plan); } catch (e) {}
+    setStatus("Envoi automatique activé (offre " + j.plan + ")."); renderCloud(); cloudSync();
+  } catch (e) { setStatus("Activation impossible : " + e.message); }
+}
+function cloudOff() {
+  state.cloud.token = null; try { localStorage.removeItem("p2c-token"); localStorage.removeItem("p2c-plan"); } catch (e) {}
+  renderCloud(); renderShots();
+}
+function renderCloud() {
+  const on = !!state.cloud.token, base = state.cloud.base;
+  $("cloudCard").hidden = !base;
+  $("cloudOn").hidden = on; $("cloudOff").hidden = !on; $("pairRow").hidden = !on;
+  $("cloudText").textContent = on
+    ? "Envoi automatique activé. Sur l'ordinateur, ajoutez le connecteur photo-to-cad dans Claude (une seule fois), puis demandez « modélise l'objet de mon dernier projet »."
+    : "Chaque photo part dès qu'elle est prise. Sur l'ordinateur, demandez simplement à Claude de modéliser l'objet : il retrouve les photos tout seul.";
+  const photos = state.shots.filter((s) => s.kind === "photo");
+  const sent = photos.filter((s) => s.sync === "ok").length;
+  const badge = $("cloudBadge"); badge.hidden = !on;
+  badge.textContent = "☁ " + sent + "/" + photos.length + (state.cloud.last ? " · " + state.cloud.last : "");
+  badge.className = "cloud " + (photos.length && sent === photos.length ? "ok" : state.cloud.last ? "warn" : "");
+}
+let syncAgain = false, retryTimer = null;
+async function cloudSync() {
+  if (!state.cloud.token || !state.cloud.base) return;
+  if (state.cloud.busy) { syncAgain = true; return; }
+  state.cloud.busy = true; state.cloud.last = "";
+  try {
+    const man = buildManifest(); // fixe aussi s.file pour chaque prise
+    for (const s of orderedShots()) {
+      if (s.sync === "ok" && s.syncedFile === s.file) continue;
+      try {
+        await api("PUT", "/projects/" + man.project_id + "/files/" + s.file, s.blob, s.blob.type || "application/octet-stream");
+        s.sync = "ok"; s.syncedFile = s.file;
+      } catch (e) {
+        s.sync = "error";
+        if (e.status === 402) { state.cloud.last = "offre requise"; setStatus("Envoi automatique réservé à l'offre payante. Exportez le zip en attendant."); break; }
+        if (e.status === 401) { state.cloud.last = "reconnexion"; cloudOff(); break; }
+        state.cloud.last = "hors ligne";
+      }
+      idbPut(s); renderCloud();
+    }
+    if (!state.cloud.last) await api("PUT", "/projects/" + man.project_id + "/files/projet.json", JSON.stringify(buildManifest()), "application/json");
+  } catch (e) { state.cloud.last = "hors ligne"; }
+  finally {
+    state.cloud.busy = false; renderCloud(); if (!$("sheet").hidden) renderShots();
+    if (syncAgain) { syncAgain = false; cloudSync(); }
+    else if (state.cloud.last === "hors ligne") { clearTimeout(retryTimer); retryTimer = setTimeout(cloudSync, 15000); }
+  }
+}
+window.addEventListener("online", () => cloudSync());
+
+// Appairage : QR code de la page de connexion de Claude (#lier=CODE) ou code saisi à la main
+let pending = null;
+async function showPair(code) {
+  code = (code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (code.length !== 8) { setStatus("Code incomplet : 8 caractères, par exemple ABCD-1234."); return; }
+  if (!state.cloud.token) { await cloudOn(); if (!state.cloud.token) return; }
+  try {
+    const j = await api("GET", "/pair/" + code);
+    if (j.status !== "pending") { setStatus("Ce code a expiré : relancez la connexion depuis l'ordinateur."); return; }
+    pending = code;
+    $("pairText").innerHTML = "";
+    const b = document.createElement("b"); b.textContent = j.client_name || "Claude";
+    $("pairText").append("Autoriser ", b, j.kind === "web" ? " à ouvrir votre espace sur cet ordinateur ?" : " à lire vos projets et leurs photos ?");
+    $("pairCard").hidden = false; openSheet(true);
+  } catch (e) { setStatus("Code inconnu ou expiré : " + e.message); }
+}
+async function approvePair() {
+  if (!pending) return;
+  try { await api("POST", "/pair/" + pending + "/approve"); setStatus("C'est fait : revenez sur l'ordinateur."); }
+  catch (e) { setStatus("Échec de la connexion : " + e.message); }
+  pending = null; $("pairCard").hidden = true; $("pairCode").value = "";
+}
+function checkHash() {
+  const m = location.hash.match(/lier=([A-Za-z0-9-]+)/);
+  if (m) { history.replaceState(null, "", location.pathname + location.search); showPair(m[1]); }
+}
+$("cloudOn").onclick = cloudOn;
+$("cloudOff").onclick = cloudOff;
+$("pairGo").onclick = () => showPair($("pairCode").value);
+$("pairOk").onclick = approvePair;
+$("pairNo").onclick = () => { pending = null; $("pairCard").hidden = true; };
+$("lighting").onchange = remember;
+$("newProject").onclick = () => {
+  if (state.shots.length && state.cloud.token && state.shots.some((s) => s.sync !== "ok")) { setStatus("Des photos ne sont pas encore envoyées : patientez ou exportez le zip."); return; }
+  for (const s of state.shots) { URL.revokeObjectURL(s.url); idbDel(s.uid); }
+  state.shots = []; state.refHeading = null; newProjectId(); $("objName").value = ""; remember(); renderShots(); setView(0); renderCloud();
+  setStatus("Nouveau projet prêt.");
+};
+window.addEventListener("hashchange", checkHash);
+loadCloud(); checkHash();
+
+setView(0); renderViews(); idbLoad(); requestAnimationFrame(tick);
+// Capacité de téléchargement quand la page tourne dans un artefact claude.ai
+let dlTries = 0;
+(function tryDl() { if (window.claude && typeof window.claude.use === "function") window.claude.use("downloads").then((d) => { state.downloads = d; }).catch(() => {}); else if (++dlTries < 20) setTimeout(tryDl, 250); })();
+})();
+</script>
+
+</body></html>

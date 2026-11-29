@@ -1,0 +1,25 @@
+// Déploiement Cloudflare : un Worker frontal + le conteneur Python (OpenCV) qui s'endort après 10 min sans requête.
+// Prérequis : offre Workers Paid (5 $/mois), un bucket R2 en juridiction UE, des clés API R2 (S3).
+//   npx wrangler r2 bucket create photo-to-cad --jurisdiction eu
+//   npx wrangler r2 bucket lifecycle add photo-to-cad purge-essais --prefix accounts/ --expire-days 400 --jurisdiction eu
+//   npx wrangler secret put AWS_ACCESS_KEY_ID ; npx wrangler secret put AWS_SECRET_ACCESS_KEY
+//   npx wrangler deploy
+// Vérifier la syntaxe sur https://developers.cloudflare.com/containers/ au moment du déploiement (produit qui évolue vite).
+{
+  "name": "photo-to-cad",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "containers": [
+    { "class_name": "P2CServer", "image": "../../Dockerfile", "max_instances": 5, "instance_type": "standard-1" }
+  ],
+  "durable_objects": { "bindings": [{ "name": "P2C", "class_name": "P2CServer" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["P2CServer"] }],
+  "vars": {
+    "P2C_BASE_URL": "https://app.photo-to-cad.fr",
+    "P2C_S3_BUCKET": "photo-to-cad",
+    "P2C_S3_ENDPOINT": "https://<ACCOUNT_ID>.eu.r2.cloudflarestorage.com",
+    "P2C_TRIAL_DAYS": "14",
+    "P2C_RETENTION_DAYS_TRIAL": "30",
+    "P2C_RETENTION_DAYS_PRO": "365"
+  }
+}

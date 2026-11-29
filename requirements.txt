@@ -1,0 +1,12 @@
+# Analyse, MCP local et génération des mires
+opencv-contrib-python-headless>=4.8
+numpy
+mcp>=1.10
+anyio
+reportlab>=4.0
+# Serveur cloud
+starlette>=0.37
+uvicorn>=0.29
+qrcode>=7
+python-multipart
+boto3
