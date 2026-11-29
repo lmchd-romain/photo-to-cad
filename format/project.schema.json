@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://photo-to-cad/format/project@2",
+  "title": "photo-to-cad/project@2 - manifeste projet.json",
+  "type": "object",
+  "required": ["schema", "project_id", "created_at", "status", "rig", "photos"],
+  "properties": {
+    "schema": {"const": "photo-to-cad/project@2"},
+    "project_id": {"type": "string", "pattern": "^[A-Za-z0-9-]{8,64}$", "description": "UUID créé par l'appli au début du projet"},
+    "object": {
+      "type": "object",
+      "properties": {"name": {"type": ["string", "null"]}, "notes": {"type": ["string", "null"]}}
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["capturing", "complete"]},
+    "app": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "user_agent": {"type": ["string", "null"]}}
+    },
+    "rig": {
+      "type": "object",
+      "required": ["board_set", "type", "dictionary", "boards"],
+      "description": "Géométrie complète des mires : le projet est analysable sans autre fichier",
+      "properties": {
+        "board_set": {"type": "string", "examples": ["box-a4-30mm", "sheet-a4-30mm", "sheet-a3-40mm", "none"]},
+        "type": {"enum": ["box-3-faces", "sheet", "none"]},
+        "dictionary": {"type": "string", "examples": ["DICT_5X5_100"]},
+        "legacy_pattern": {"type": "boolean"},
+        "units": {"const": "mm"},
+        "world_frame": {"type": "string"},
+        "box_inner_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "boards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "squares_x", "squares_y", "square_mm", "marker_mm", "ids", "pose_in_world"],
+            "properties": {
+              "id": {"type": "string"},
+              "squares_x": {"type": "integer"}, "squares_y": {"type": "integer"},
+              "square_mm": {"type": "number"}, "marker_mm": {"type": "number"},
+              "ids": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+              "first_id": {"type": "integer"},
+              "pose_in_world": {
+                "type": "object", "required": ["R", "t_mm"],
+                "description": "X_monde = R · X_mire + t ; repère mire OpenCV (u droite, v bas sur le papier)",
+                "properties": {"R": {"type": "array"}, "t_mm": {"type": "array"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "properties": {"mode": {"enum": ["ambient", "box-led", "flash", "mixed", "unknown"]}, "notes": {"type": ["string", "null"]}}
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "device_label": {"type": ["string", "null"]},
+        "intrinsics": {
+          "type": ["object", "null"],
+          "description": "Calibration connue de l'objectif ; sinon calculée à partir des photos du projet",
+          "properties": {"K": {"type": "array"}, "dist": {"type": "array"}, "image_size": {"type": "array"}}
+        }
+      }
+    },
+    "sequence": {"type": "array"},
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "file"],
+        "properties": {
+          "id": {"type": "string", "examples": ["01_face"]},
+          "file": {"type": "string", "pattern": "^photos/[A-Za-z0-9._-]{1,80}$"},
+          "view": {"type": "string"},
+          "label": {"type": "string"},
+          "object_pose": {"enum": ["upright", "flipped"]},
+          "width": {"type": ["integer", "null"]}, "height": {"type": ["integer", "null"]},
+          "bytes": {"type": "integer"}, "mime": {"type": "string"}, "sha256": {"type": ["string", "null"]},
+          "captured_at": {"type": "string"},
+          "source": {"type": "string"},
+          "target": {"type": ["object", "null"]},
+          "measured": {
+            "type": ["object", "null"],
+            "properties": {
+              "tilt_deg": {"type": ["number", "null"]}, "roll_deg": {"type": ["number", "null"]},
+              "azimuth_rel_deg": {"type": ["number", "null"]}, "heading_deg": {"type": ["number", "null"]}
+            }
+          },
+          "alignment": {"enum": ["ok", "warn", "bad", "unknown"]}
+        }
+      }
+    },
+    "videos": {"type": "array"}
+  }
+}

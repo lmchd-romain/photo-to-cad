@@ -1,0 +1,9 @@
+.git
+**/__pycache__
+demo
+tests
+hardware
+boards/pdf
+deploy
+skills
+*.zip

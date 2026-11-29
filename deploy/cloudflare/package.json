@@ -1,0 +1,7 @@
+{
+  "name": "photo-to-cad-cloudflare",
+  "private": true,
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "dependencies": { "@cloudflare/containers": "^0.0.28" },
+  "devDependencies": { "wrangler": "^4.40.0", "typescript": "^5.6.0", "@cloudflare/workers-types": "^4.20251101.0" }
+}

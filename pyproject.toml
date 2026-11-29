@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "photo-to-cad"
+version = "0.2.0"
+description = "Mesurer un objet sur des photos prises dans une boîte à mires ChArUco et le modéliser en CAO avec Claude"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "opencv-contrib-python-headless>=4.8",
+    "numpy",
+    "mcp>=1.10",
+    "anyio",
+]
+
+[project.optional-dependencies]
+server = ["starlette>=0.37", "uvicorn>=0.29", "qrcode>=7", "python-multipart", "boto3"]
+boards = ["reportlab>=4.0"]
+dev = ["pytest", "jsonschema", "playwright"]
+
+[project.scripts]
+p2c-mcp = "p2c.local:main"
+p2c-server = "p2c.server:main"
+
+[tool.setuptools]
+packages = ["p2c"]
+
+[tool.setuptools.package-data]
+p2c = ["modeling_guide.md", "boards.json"]
