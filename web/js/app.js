@@ -422,7 +422,7 @@
   }
 
   /* ---------- Connecteur Claude ---------- */
-  const MCP_URL = (window.MIRE_CONFIG && window.MIRE_CONFIG.mcpUrl) || "https://mcp.exemple.invalid/mcp";
+  const mcpUrl = () => (window.MIRE_CONFIG && window.MIRE_CONFIG.mcpUrl) || (api.MOCK ? "https://mcp.exemple.invalid/mcp" : new URL("mcp", api.base.replace(/api\/v1\/?$/, "")).href);
   async function viewConnector() {
     loading();
     const { connections } = paid() ? await api.connections() : { connections: [] };
@@ -445,7 +445,7 @@
           <h3 id="add-h" style="margin-bottom:1rem">Relier un nouveau Claude</h3>
           <ol class="howto">
             <li>Dans Claude, ouvrez <b>Paramètres › Connecteurs</b> et choisissez <b>Ajouter un connecteur personnalisé</b>.</li>
-            <li>Collez cette adresse :<div class="copyrow"><code id="mcp-url">${esc(MCP_URL)}</code><button class="btn btn-sm" type="button" id="copy-mcp">Copier</button></div></li>
+            <li>Collez cette adresse :<div class="copyrow"><code id="mcp-url">${esc(mcpUrl())}</code><button class="btn btn-sm" type="button" id="copy-mcp">Copier</button></div></li>
             <li>Claude ouvre une page de connexion. Si vous êtes déjà connecté ici, il suffit de cliquer sur <b>Autoriser</b>. Sinon, scannez le QR code avec l'app.</li>
             <li>Demandez à Claude : « Modélise mon dernier projet dans Fusion 360 ».</li>
           </ol>
@@ -467,7 +467,7 @@
         <section class="panel panel-pad"><h3 style="margin-bottom:.8rem">Avec le zip</h3><p class="muted">Dans l'app, touchez <b>Exporter le zip</b>, envoyez-le sur votre PC, puis glissez-le dans une conversation Claude. Le zip contient les photos, projet.json et la description des mires.</p></section>
         <section class="panel panel-pad"><h3 style="margin-bottom:.8rem">Avec le serveur local</h3><p class="muted">Le serveur MCP local lit les zips d'un dossier de votre PC. Rien ne passe par le cloud. Instructions d'installation dans la documentation du dépôt.</p></section>
       </div>`}`);
-    const cm = $("#copy-mcp"); if (cm) cm.addEventListener("click", () => copy(MCP_URL, $("#mcp-url")));
+    const cm = $("#copy-mcp"); if (cm) cm.addEventListener("click", () => copy(mcpUrl(), $("#mcp-url")));
     appRoot.querySelectorAll("[data-revoke]").forEach((b) => b.addEventListener("click", () => {
       const c = connections.find((x) => x.id === b.dataset.revoke), box = $("#revoke-confirm");
       box.hidden = false;
