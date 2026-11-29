@@ -76,7 +76,7 @@
     me: { account_id: "acc_7Q2K9", email: "vous@exemple.fr", plan: "pro", trial_ends_at: null,
       quota: { retention_days: 90, max_projects: 200, storage_bytes_used: 1.31e9, storage_bytes_max: 20e9 },
       billing: { interval: "month", renews_at: iso(now + 17 * DAY), amount_label: "— € / mois (tarif à définir)" },
-      credits: { balance: 7, included_monthly: 10, renews_at: iso(now + 17 * DAY), pack_balance: 0 },
+      credits: { balance: 14, included_monthly: 20, included_left: 14, pack_balance: 0, renews_at: iso(now + 17 * DAY), costs: { full: 2, edit: 1 } },
       devices: [{ name: "iPhone de démonstration", app: "Capture 0.4", last_seen_at: iso(now - 2 * 3600e3) }] },
     projects: [
       project("support-etagere", "Support d'étagère", "bracket", "box_M", 0.2, plan12(), 12, "Module lumière", true),
@@ -94,10 +94,10 @@
       { id: "F-2026-010", date: iso(now - 43 * DAY), amount: "— €", status: "Payée" },
     ],
     generations: [
-      { id: "gen_105", project_id: "support-etagere", object: "Support d'étagère", kind: "edit", instruction: "Ajoute deux trous Ø 4,5 mm dans la patte verticale", created_at: iso(now - 0.1 * DAY), status: "done", credits: 0.5, deviation_mm: 0.12, via: "app", files: ["model.step", "model.stl"] },
-      { id: "gen_104", project_id: "support-etagere", object: "Support d'étagère", kind: "full", instruction: null, created_at: iso(now - 0.15 * DAY), status: "done", credits: 1, deviation_mm: 0.14, via: "app", files: ["model.step", "model.stl"] },
+      { id: "gen_105", project_id: "support-etagere", object: "Support d'étagère", kind: "edit", instruction: "Ajoute deux trous Ø 4,5 mm dans la patte verticale", created_at: iso(now - 0.1 * DAY), status: "done", credits: 1, deviation_mm: 0.12, via: "app", files: ["model.step", "model.stl"] },
+      { id: "gen_104", project_id: "support-etagere", object: "Support d'étagère", kind: "full", instruction: null, created_at: iso(now - 0.15 * DAY), status: "done", credits: 2, deviation_mm: 0.14, via: "app", files: ["model.step", "model.stl"] },
       { id: "gen_103", project_id: "boitier-esp32", object: "Boîtier capteur ESP32", kind: "full", instruction: null, created_at: iso(now - 1.9 * DAY), status: "done", credits: 0, deviation_mm: 0.21, via: "claude", files: [] },
-      { id: "gen_102", project_id: "equerre-fixation", object: "Équerre de fixation", kind: "full", instruction: null, created_at: iso(now - 5.8 * DAY), status: "done", credits: 1, deviation_mm: 0.33, via: "app", files: ["model.step", "model.stl"] },
+      { id: "gen_102", project_id: "equerre-fixation", object: "Équerre de fixation", kind: "full", instruction: null, created_at: iso(now - 5.8 * DAY), status: "done", credits: 2, deviation_mm: 0.33, via: "app", files: ["model.step", "model.stl"] },
       { id: "gen_101", project_id: "equerre-fixation", object: "Équerre de fixation", kind: "full", instruction: null, created_at: iso(now - 5.9 * DAY), status: "failed", credits: 0, deviation_mm: null, via: "app", files: [], error: "Vue de dessous manquante : reprenez une photo à 30° côté gauche." },
     ],
     measurements: {
@@ -146,10 +146,10 @@
     async generations(projectId) { await wait(); need(); return { generations: db.generations.filter((g) => !projectId || g.project_id === projectId) }; },
     async generate(projectId, kind, instruction) {
       await wait(500); need();
-      const cost = kind === "edit" ? 0.5 : 1, c = db.me.credits;
-      if (c.balance + c.pack_balance < cost) throw new ApiError(402, "no_credits", "Il ne reste plus assez de crédits. Ajoutez un pack ou attendez le renouvellement.");
+      const c = db.me.credits, cost = c.costs[kind === "edit" ? "edit" : "full"];
+      if (c.balance < cost) throw new ApiError(402, "insufficient_credits", "Il ne reste plus assez de crédits. Ajoutez un pack ou attendez le renouvellement.");
       const p = db.projects.find((x) => x.project_id === projectId);
-      if (c.balance >= cost) c.balance -= cost; else c.pack_balance -= cost;
+      c.balance -= cost; if (c.included_left >= cost) c.included_left -= cost; else c.pack_balance -= cost;
       const g = { id: "gen_" + Date.now(), project_id: projectId, object: p.object, kind, instruction: instruction || null, created_at: iso(Date.now()), status: "running", credits: cost, deviation_mm: null, via: "app", files: [] };
       db.generations.unshift(g);
       setTimeout(() => { g.status = "done"; g.deviation_mm = 0.1 + Math.round(Math.random() * 15) / 100; g.files = ["model.step", "model.stl"]; }, 4000);
@@ -163,7 +163,7 @@
     async joinWaitlist(entry) { await wait(300); db.waitlist.push(entry); return { ok: true }; },
     // Réservé à la maquette : bascule d'offre pour voir l'espace client en Gratuit / Essai / Pro.
     async generation(id) { await wait(150); return db.generations.find((g) => g.id === id); },
-    demoSetPlan(plan) { db.me.plan = plan; db.me.credits.balance = plan === "free" ? 0 : plan === "trial" ? 3 : 7; db.me.trial_ends_at = plan === "trial" ? iso(Date.now() + 9 * DAY) : null; },
+    demoSetPlan(plan) { db.me.plan = plan; Object.assign(db.me.credits, plan === "free" ? { balance: 0, included_left: 0, included_monthly: 0 } : plan === "trial" ? { balance: 4, included_left: 4, included_monthly: 4 } : { balance: 14, included_left: 14, included_monthly: 20 }); db.me.credits.pack_balance = 0; db.me.trial_ends_at = plan === "trial" ? iso(Date.now() + 9 * DAY) : null; },
   };
 
   const real = {

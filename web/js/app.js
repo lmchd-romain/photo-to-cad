@@ -24,7 +24,9 @@
   const deg = (v) => (v == null ? "—" : v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "°");
   const PLAN = { free: "Gratuit", trial: "Essai Pro", pro: "Pro" };
   const fmtCred = (n) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-  const credTotal = () => (me && me.credits ? me.credits.balance + (me.credits.pack_balance || 0) : 0);
+  const credTotal = () => (me && me.credits ? me.credits.balance : 0);
+  const cost = (k) => (me && me.credits && me.credits.costs ? me.credits.costs[k] : k === "edit" ? 1 : 2);
+  const crLabel = (n) => `${fmtCred(n)} crédit${n > 1 ? "s" : ""}`;
   const mm = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
   const paid = () => me && (me.plan === "pro" || me.plan === "trial");
 
@@ -244,9 +246,9 @@
         <section class="panel" aria-labelledby="gen-h">
           <div class="panel-head"><h3 id="gen-h">Modèle 3D</h3><span class="muted num" style="font-size:.8rem">${fmtCred(credTotal())} crédit${credTotal() > 1 ? "s" : ""} disponible${credTotal() > 1 ? "s" : ""}</span></div>
           <div class="panel-pad" style="display:grid;gap:.9rem">
-            <div class="actions"><button class="btn btn-primary" id="gen-full" type="button" ${p.status === "capturing" ? "disabled" : ""}>Générer STEP et STL · 1 crédit</button></div>
+            <div class="actions"><button class="btn btn-primary" id="gen-full" type="button" ${p.status === "capturing" ? "disabled" : ""}>Générer STEP et STL · ${crLabel(cost("full"))}</button></div>
             <form id="gen-edit" class="field" novalidate>
-              <label for="gen-instr">Retoucher le dernier modèle · 0,5 crédit</label>
+              <label for="gen-instr">Retoucher le dernier modèle · ${crLabel(cost("edit"))}</label>
               <div style="display:flex;gap:.5rem"><input id="gen-instr" type="text" placeholder="Par exemple : allonge la patte de 5 mm" ${p.status === "capturing" ? "disabled" : ""}><button class="btn" type="submit" ${p.status === "capturing" ? "disabled" : ""}>Retoucher</button></div>
             </form>
             <p id="gen-msg" class="muted" style="font-size:.8rem" role="status" hidden></p>
@@ -304,10 +306,10 @@
       m.textContent = kind === "edit" ? "Retouche demandée…" : "Génération demandée…";
       try {
         await api.generate(p.project_id, kind, instruction);
-        me = await api.me(); $("#gen-h").nextElementSibling.textContent = `${fmtCred(credTotal())} crédit${credTotal() > 1 ? "s" : ""} disponible${credTotal() > 1 ? "s" : ""}`;
+        me = await api.me(); me.credits = await api.credits().catch(() => me.credits); $("#gen-h").nextElementSibling.textContent = `${fmtCred(credTotal())} crédit${credTotal() > 1 ? "s" : ""} disponible${credTotal() > 1 ? "s" : ""}`;
         m.textContent = "En cours : mesure, construction du modèle, puis vérification sur les photos. Comptez une à deux minutes.";
         renderGens();
-      } catch (ex) { m.style.color = "var(--danger)"; m.innerHTML = esc(ex.message) + (ex.status === 402 ? ' <a href="#modeles">Ajouter des crédits</a>' : ""); }
+      } catch (ex) { m.style.color = "var(--danger)"; m.innerHTML = (ex.status === 501 ? "La génération STEP et STL arrive bientôt. Aucun crédit n'a été débité. En attendant, demandez le modèle à Claude par le connecteur." : esc(ex.message)) + (ex.status === 402 ? ' <a href="#modeles">Ajouter des crédits</a>' : ""); }
     };
     $("#gen-full").addEventListener("click", () => runGen("full"));
     $("#gen-edit").addEventListener("submit", (e) => {
@@ -386,17 +388,17 @@
     const [cr, { generations }] = await Promise.all([api.credits(), api.generations()]);
     const PACKS = [[10, "Pack 10"], [30, "Pack 30"], [100, "Pack 100"]];
     appRoot.innerHTML = shell("modeles", `
-      <div class="page-head"><div><h1>Modèles et crédits</h1><p class="sub">Un crédit = une génération STEP et STL. Une retouche coûte 0,5 crédit. Ce que Claude construit par le connecteur ne consomme pas de crédit.</p></div></div>
+      <div class="page-head"><div><h1>Modèles et crédits</h1><p class="sub">Un modèle STEP et STL complet coûte ${crLabel(cr.costs ? cr.costs.full : 2)}, une retouche ${crLabel(cr.costs ? cr.costs.edit : 1)}. Ce que Claude construit par le connecteur ne consomme pas de crédit.</p></div></div>
       <div class="two">
         <section class="panel panel-pad" style="display:grid;gap:1rem">
           <p class="eyebrow">Solde</p>
-          <p class="big num">${fmtCred(cr.balance + (cr.pack_balance || 0))} <span class="muted" style="font:400 var(--s-sm) var(--f-body)">crédits</span></p>
+          <p class="big num">${fmtCred(cr.balance)} <span class="muted" style="font:400 var(--s-sm) var(--f-body)">crédits</span></p>
           <dl class="kv">
-            <dt>Inclus dans l'offre</dt><dd>${paid() ? `${fmtCred(cr.balance)} sur ${cr.included_monthly} ce mois-ci` : "aucun en Gratuit"}</dd>
+            <dt>Inclus dans l'offre</dt><dd>${paid() ? `${fmtCred(cr.included_left ?? cr.balance)} sur ${cr.included_monthly} ce mois-ci` : "aucun en Gratuit"}</dd>
             <dt>Renouvellement</dt><dd>${paid() ? fmtDate(cr.renews_at) : "—"}</dd>
             <dt>Crédits de packs</dt><dd>${fmtCred(cr.pack_balance || 0)} · valables 12 mois</dd>
           </dl>
-          ${paid() ? `<div class="meter"><div class="bar"><i style="width:${Math.min(100, (cr.balance / cr.included_monthly) * 100)}%"></i></div></div>` : `<a class="btn btn-primary" href="#abonnement">Passer à Pro : 10 modèles par mois</a>`}
+          ${paid() ? `<div class="meter"><div class="bar"><i style="width:${Math.min(100, ((cr.included_left ?? cr.balance) / (cr.included_monthly || 1)) * 100)}%"></i></div></div>` : `<a class="btn btn-primary" href="#abonnement">Passer à Pro : 10 modèles par mois</a>`}
         </section>
         <section class="panel panel-pad" style="display:grid;gap:1rem">
           <h3>Ajouter des crédits</h3>
@@ -575,6 +577,7 @@
     if (h === "connexion") return viewLogin();
     try {
       me = await api.me();
+      try { me.credits = await api.credits(); } catch (_) { /* crédits indisponibles */ }
     } catch (ex) {
       if (ex.status === 401) { sessionStorageSet("mire-after-login", h); location.hash = "connexion"; return; }
       return failure(ex);
