@@ -28,6 +28,7 @@
   const cost = (k) => (me && me.credits && me.credits.costs ? me.credits.costs[k] : k === "edit" ? 1 : 2);
   const crLabel = (n) => `${fmtCred(n)} crédit${n > 1 ? "s" : ""}`;
   const mm = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  const rigName = (r) => !r ? "—" : typeof r === "string" ? api.RIG[r] || r : api.RIG[r.id] || r.name || r.label || r.id || "—";
   const paid = () => me && (me.plan === "pro" || me.plan === "trial");
 
   /* ---------- Toast et presse-papiers ---------- */
@@ -174,7 +175,7 @@
   function thumbFor(p, ph) {
     if (ph && ph.thumb_url) return `<img src="${esc(ph.thumb_url)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">`;
     if (!ph && p.thumb_url) return `<img src="${esc(p.thumb_url)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">`;
-    const az = ph ? (ph.measured || ph.target).azimuth_rel_deg : 35, t = ph ? (ph.measured || ph.target).tilt_deg : 32;
+    const a = ph && (ph.measured || ph.target), az = a ? a.azimuth_rel_deg : 35, t = a ? a.tilt_deg : 32;
     return draw.photo(p.shape || "case", az, t);
   }
   function statusPill(p) {
@@ -195,7 +196,7 @@
           <div class="proj-thumb">${thumbFor(p)}${statusPill(p)}</div>
           <div class="proj-body">
             <h3>${esc(p.object)}</h3>
-            <div class="proj-meta"><span>${fmtDate(p.created_at)}</span><span class="num">${p.photos_received} photo${p.photos_received > 1 ? "s" : ""}</span><span>${esc(api.RIG[p.rig && p.rig.id || p.rig] || p.rig)}</span></div>
+            <div class="proj-meta"><span>${fmtDate(p.created_at)}</span><span class="num">${p.photos_received} photo${p.photos_received > 1 ? "s" : ""}</span><span>${esc(rigName(p.rig))}</span></div>
             ${p.status === "capturing" ? `<div class="progress" aria-label="Photos reçues"><i style="width:${Math.round((p.photos_received / p.photos) * 100)}%"></i></div>` : ""}
           </div>
         </a>`).join("") : `<div class="panel empty" style="grid-column:1/-1">${list.length ? "<p>Aucun projet ne correspond à ce filtre.</p>" : `<h3>Aucun projet dans le cloud</h3><p>Les projets pris avec l'app apparaissent ici dès la première photo, avec l'offre Pro. En Gratuit, exportez le zip depuis l'app et glissez-le dans Claude.</p>`}</div>`;
@@ -224,7 +225,7 @@
     const nTotal = p.photos.length;
     let sel = (p.photos.find((x) => x.received !== false) || p.photos[0] || {}).id;
     const prompt = `Modélise dans Fusion 360 l'objet du projet « ${p.object} » (${p.project_id}) à partir de ses photos et des mesures sur la mire.`;
-    const rig = api.RIG[p.rig && p.rig.id || p.rig] || p.rig;
+    const rig = rigName(p.rig);
     appRoot.innerHTML = shell("projets", `
       <p><a href="#projets" class="muted" style="text-decoration:none">← Projets</a></p>
       <div class="page-head">
@@ -258,7 +259,7 @@
       </div>
       <div class="detail">
         <section class="panel" aria-labelledby="ph-h">
-          <div class="panel-head"><h3 id="ph-h">Photos et angles</h3><span class="muted num" style="font-size:.8rem">${p.photos_received}/${nTotal} reçues · 4032 × 3024 px</span></div>
+          <div class="panel-head"><h3 id="ph-h">Photos et angles</h3><span class="muted num" style="font-size:.8rem">${p.photos_received}/${nTotal} reçues${p.photos[0] && p.photos[0].width ? ` · ${p.photos[0].width} × ${p.photos[0].height} px` : ""}</span></div>
           <div class="photos" id="photos"></div>
         </section>
         <aside style="display:grid;gap:1.2rem">
@@ -287,7 +288,7 @@
         const a = ph.measured || ph.target;
         return `<button type="button" class="photo" data-photo="${esc(ph.id)}" aria-pressed="${ph.id === sel}" ${ph.received === false ? "disabled" : ""}>
           <div class="ph">${ph.received === false ? `<svg viewBox="0 0 320 240"><rect class="t-bg" width="320" height="240"/></svg>` : thumbFor(p, ph)}</div>
-          <div class="cap"><span>${ph.received === false ? "en attente" : `az ${deg(a.azimuth_rel_deg)}`}</span><span>incl. ${deg(a.tilt_deg)}</span></div>
+          <div class="cap">${ph.received === false ? "<span>en attente</span>" : a ? `<span>az ${deg(a.azimuth_rel_deg)}</span><span>incl. ${deg(a.tilt_deg)}</span>` : `<span>${esc(ph.label || ph.view || ph.file)}</span>`}</div>
         </button>`;
       }).join("");
       $("#polar").innerHTML = draw.polar(p.photos, sel);
@@ -346,9 +347,9 @@
         <div style="display:flex;justify-content:space-between;gap:1rem;align-items:start"><div><p class="eyebrow">${esc(ph.file)}</p><h3 style="margin-top:.4rem">${esc(ph.label)}</h3></div><button class="btn btn-sm" type="button" data-close>Fermer</button></div>
         <dl class="kv">
           <dt>Vue</dt><dd>${ph.view === "top" ? "dessus" : "orbite"}</dd>
-          <dt>Azimut demandé</dt><dd>${deg(ph.target.azimuth_rel_deg)}</dd>
+          <dt>Azimut demandé</dt><dd>${deg(ph.target && ph.target.azimuth_rel_deg)}</dd>
           <dt>Azimut mesuré</dt><dd>${deg(m && m.azimuth_rel_deg)}</dd>
-          <dt>Inclinaison demandée</dt><dd>${deg(ph.target.tilt_deg)}</dd>
+          <dt>Inclinaison demandée</dt><dd>${deg(ph.target && ph.target.tilt_deg)}</dd>
           <dt>Inclinaison mesurée</dt><dd>${deg(m && m.tilt_deg)}</dd>
           <dt>Roulis</dt><dd>${deg(m && m.roll_deg)}</dd>
           ${ph.markers_seen != null ? `<dt>Marqueurs vus</dt><dd class="num">${ph.markers_seen}</dd>` : ""}
@@ -600,5 +601,5 @@
   });
   window.addEventListener("hashchange", route);
   initLanding();
-  route();
+  api.init().then(route);
 })();

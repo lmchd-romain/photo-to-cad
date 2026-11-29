@@ -76,6 +76,7 @@
     const lab = [[0, "0°"], [90, "90°"], [180, "180°"], [270, "270°"]];
     for (const [a, l] of lab) { const p = pos(a, -14); o += `<text class="lbl" x="${p[0]}" y="${p[1] + 3}" text-anchor="middle">${l}</text>`; }
     for (const ph of photos) {
+      if (!ph.target) continue;
       const p = pos(ph.target.azimuth_rel_deg, ph.target.tilt_deg);
       o += `<circle class="pt target" cx="${p[0]}" cy="${p[1]}" r="7"/>`;
     }

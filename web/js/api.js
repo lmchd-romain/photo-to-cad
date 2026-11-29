@@ -1,10 +1,10 @@
 /* Client de l'API photo-to-cad (contrat du dossier server/, préfixe /api/v1).
    - Production : window.MIRE_CONFIG = { apiBase: "https://…/api/v1" } avant ce script. Session web par cookie p2c_session.
-   - Sans apiBase : mode maquette, données de démonstration en mémoire (rien ne quitte le navigateur). */
+   - Sans apiBase : si la page est servie par le serveur p2c (GET healthz répond {ok: true}), l'API du même domaine est utilisée ;
+     sinon (artefact, hébergement statique, ou MIRE_CONFIG.mock = true) : mode maquette, données de démonstration en mémoire. */
 (function () {
   const cfg = window.MIRE_CONFIG || {};
-  const base = cfg.apiBase ? cfg.apiBase.replace(/\/$/, "") : null;
-  const MOCK = !base;
+  let base = cfg.apiBase ? cfg.apiBase.replace(/\/$/, "") : null;
 
   class ApiError extends Error {
     constructor(status, error, detail) { super(detail || error || "Erreur " + status); this.status = status; this.code = error; }
@@ -192,5 +192,18 @@
     demoSetPlan() {},
   };
 
-  window.MireAPI = Object.assign(MOCK ? mock : real, { MOCK, ApiError, RIG, base });
+  async function detect() {
+    if (base || cfg.mock) return;
+    try {
+      const r = await fetch("healthz", { cache: "no-store" });
+      const j = r.ok && (r.headers.get("content-type") || "").includes("json") ? await r.json() : null;
+      if (j && j.ok) base = new URL("api/v1", location.href.replace(/[#?].*$/, "").replace(/[^/]*$/, "")).href;
+    } catch (_) { /* pas de serveur : maquette */ }
+  }
+  const API = (window.MireAPI = { ApiError, RIG, MOCK: true, base: null });
+  API.init = async () => {
+    await detect();
+    Object.assign(API, base ? real : mock, { MOCK: !base, base });
+    return API;
+  };
 })();

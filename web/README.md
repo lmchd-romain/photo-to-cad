@@ -15,7 +15,7 @@ python3 -m http.server 8000
 # puis http://localhost:8000/
 ```
 
-Sans configuration, la page tourne en **mode maquette** : données de démonstration en mémoire, aucune requête réseau. Une barre en haut de l'espace client permet de basculer l'offre (Gratuit, Essai, Pro).
+Servie par le serveur (`python -m p2c.server`, qui sert `web/` sur `/`), la page détecte l'API du même domaine grâce à `GET /healthz` et l'utilise sans configuration. Ailleurs (artefact, hébergement statique, ou `MIRE_CONFIG.mock = true`), elle tourne en **mode maquette** : données de démonstration en mémoire, aucune requête réseau. Une barre en haut de l'espace client permet de basculer l'offre (Gratuit, Essai, Pro).
 
 ## Brancher le serveur
 
