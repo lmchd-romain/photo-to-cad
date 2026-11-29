@@ -1,15 +1,41 @@
-# Prototype MVP : scanner à plateau tournant
+# Scanner à plateau tournant : gamme S, M, L et module bras
 
-Premières modélisations du prototype motorisé décrit dans le cahier des charges. Ce sont des volumes d'encombrement pour valider l'architecture et les dégagements, pas encore des pièces prêtes à imprimer.
+Premières modélisations de la gamme décrite dans le cahier des charges. Ce sont des volumes d'encombrement pour valider l'architecture et les dégagements, pas encore des pièces prêtes à imprimer.
 
-![Bras à 0°, 45° et 90°](renders/planche.png)
+![Taille M, bras à 0°, 45° et 90°](renders/planche.png)
 
-## Principe
+## Gamme
 
-- **Deux plateaux** : un **plateau fixe** (le dessous de la boîte, damier ChArUco) percé au centre, dans lequel tourne le **plateau tournant** Ø 200 mm (son propre damier). Le plateau fixe donne une référence immobile sur toutes les photos, le plateau tournant donne l'angle de rotation.
+| Taille | Boîte 3 faces | Plateau tournant | Objet max | Case de mire | Rayon du bras | Axe au-dessus du plateau |
+| --- | --- | --- | --- | --- | --- | --- |
+| S | A5 : 148 × 210 × 148 mm | Ø 100 mm | ~8 cm | 20 mm | 200 mm | 40 mm |
+| M (lancement) | A4 : 210 × 297 × 210 mm | Ø 160 mm | ~15 cm | 30 mm | 300 mm | 60 mm |
+| L | A3 : 297 × 420 × 297 mm | Ø 250 mm | ~25 cm | 40 mm | 450 mm | 100 mm |
+
+![Gamme S, M, L à la même échelle](renders/gamme_S_M_L.png)
+
+## Bras en module optionnel
+
+La base motorisée (socle, plateau, boîte) fonctionne seule. Le module bras (tour, motoréducteur, bras, attache téléphone) se fixe sur la face +Y du socle par un **rail en queue d'aronde**, avec **deux goupilles de centrage**, une **vis à molette** et un **connecteur à 4 contacts** (12 V, masse, liaison série). Le module embarque sa propre petite carte (driver, capteur d'angle, microcontrôleur).
+
+![Base seule, puis avec le module bras](renders/modulaire.png)
+
+![Interface rail et connecteur, sans puis avec le module](renders/interface_module.png)
+
+## Plateau tournant détaillé
+
+Le même plateau sert aux versions manuelle et motorisée. Il est guidé par un axe acier tenu par deux roulements (608, ou 6001 en L), entraîné par une courroie GT2 fermée (1:3, 1:5 et 1:6). Son angle absolu est lu par un AS5600 sur la carte, sous l'aimant au bout de l'axe. En version manuelle, une bille à ressort donne un clic tous les 10°. Le logement du dessus reçoit l'anneau codé et le disque de mire amovible (avec détrompeur et 3 aimants). La justification complète est dans la note de conception du plateau. Le code est dans `cadquery/plateau.py`.
+
+![Coupes motorisée et manuelle (taille M)](renders/plateau_coupes.png)
+
+![Dessous du plateau et entraînement](renders/plateau_dessous_entrainement.png)
+
+## Principe (taille M)
+
+- **Deux plateaux** : un **plateau fixe** (le dessous de la boîte, damier ChArUco) percé au centre, dans lequel tourne le **plateau tournant** Ø 160 mm (son propre damier). Le plateau fixe donne une référence immobile sur toutes les photos, le plateau tournant donne l'angle de rotation.
 - **Boîte 3 faces** : dessous, arrière et côté, au format 297 × 210 × 210 mm, comme le kit Starter manuel. La caméra est toujours du côté ouvert (+X) : les murs restent derrière l'objet sur chaque photo, quel que soit l'angle du bras.
-- **Socle** de 230 × 317 × 50 mm sous la boîte, qui loge le moteur du plateau (courroie GT2, réduction environ 1:5) et l'électronique.
-- **Bras pivotant** en profilé alu 20 × 20 autour d'un axe horizontal passant par le centre de l'objet, à 60 mm au-dessus du plateau tournant. L'objectif décrit un arc de rayon 300 mm, de 0° (côté) à 90° (dessus). La tour et le motoréducteur à vis sans fin sont hors de la boîte, côté +Y.
+- **Socle** de 230 × 317 × 50 mm sous la boîte (10 mm de débord autour de la boîte), qui loge le moteur du plateau (courroie GT2, réduction environ 1:5) et l'électronique.
+- **Bras pivotant** en profilé alu 20 × 20 autour d'un axe horizontal passant par le centre de l'objet, à 60 mm au-dessus du plateau tournant. L'objectif décrit un arc de rayon 300 mm, de 0° (côté) à 90° (dessus). La tour et le motoréducteur à vis sans fin sont hors de la boîte, côté +Y, sur le rail.
 - **Téléphone en paysage, écran vers l'utilisateur**, objectif vers l'objet et placé sur l'axe. Le cadre du bras passe sous le téléphone pour laisser l'écran et l'objectif dégagés. En portrait, le téléphone descendrait sous le sol à 0°.
 - **Deux accessoires** sur une attache rapide commune : un **palet MagSafe** (Ø 56 mm) et une **pince classique** qui tient les grands bords.
 
@@ -23,17 +49,18 @@ Sur chaque image : à gauche le côté utilisateur (écran), à droite le côté
 
 | Chemin | Contenu |
 | --- | --- |
-| `params.py` | Toutes les cotes (mm) |
-| `cadquery/model.py` | Modèle CadQuery, exporte les STEP |
+| `params.py` | Toutes les cotes (mm), par taille : `select("S" | "M" | "L")` |
+| `cadquery/model.py` | Modèle CadQuery de l'ensemble, exporte les STEP |
+| `cadquery/plateau.py` | Plateau tournant détaillé (manuel et motorisé) |
 | `cadquery/render_vtk.py` | Rendus PNG |
-| `step/` | Un STEP par pièce + `assemblage_el30_magsafe.step` (s'importent dans Fusion 360) |
-| `fusion360/TurntableScanner/` | Script Fusion 360 paramétrique (paramètres utilisateur + un composant par pièce) |
+| `step/S`, `step/M`, `step/L` | Un STEP par pièce, l'assemblage motorisé avec bras et l'assemblage Starter manuel de chaque taille (s'importent dans Fusion 360) |
+| `fusion360/TurntableScanner/` | Script Fusion 360 paramétrique, taille M par défaut (plateau simplifié : pour le plateau détaillé, importer les STEP) |
 
 ## Utilisation
 
 ```bash
 pip install cadquery
-python cadquery/model.py --elevation 30 --accessoire magsafe   # STEP
+python cadquery/model.py --taille toutes --elevation 30 --accessoire magsafe   # STEP
 python cadquery/render_vtk.py             # rendus (VTK hors écran)
 ```
 
