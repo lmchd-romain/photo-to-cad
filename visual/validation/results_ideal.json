@@ -1,0 +1,1688 @@
+{
+ "resolution": [
+  2000,
+  1500
+ ],
+ "mode": "ideal",
+ "summary": {
+  "S": {
+   "vues": 16,
+   "taille_identifiee": 16,
+   "serie_lue": 16,
+   "A_moy_deg": 0.0193,
+   "A_max_deg": 0.1039,
+   "B_moy_deg": 0.0073,
+   "B_max_deg": 0.0373,
+   "B_vues": 16,
+   "reproj_rms_px_moy": 0.403,
+   "seg_iou_moy": 0.9897,
+   "seg_iou_min": 0.9742
+  },
+  "M": {
+   "vues": 16,
+   "taille_identifiee": 16,
+   "serie_lue": 16,
+   "A_moy_deg": 0.0097,
+   "A_max_deg": 0.0448,
+   "B_moy_deg": 0.0064,
+   "B_max_deg": 0.0287,
+   "B_vues": 16,
+   "reproj_rms_px_moy": 0.486,
+   "seg_iou_moy": 0.9909,
+   "seg_iou_min": 0.9761
+  },
+  "L": {
+   "vues": 16,
+   "taille_identifiee": 16,
+   "serie_lue": 16,
+   "A_moy_deg": 0.0124,
+   "A_max_deg": 0.0664,
+   "B_moy_deg": 0.0057,
+   "B_max_deg": 0.0335,
+   "B_vues": 16,
+   "reproj_rms_px_moy": 0.549,
+   "seg_iou_moy": 0.9909,
+   "seg_iou_min": 0.9772
+  }
+ },
+ "views": {
+  "S": [
+   {
+    "el": 12,
+    "az": 19.2,
+    "theta": 157.996,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 62,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 11,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 21,
+      "charuco": 30
+     },
+     "cote": {
+      "markers": 20,
+      "charuco": 29
+     }
+    },
+    "reproj_rms_px": 0.462,
+    "cam_pos_err_mm": 0.05,
+    "serial_ok": true,
+    "A_err_deg": -0.0025,
+    "A_markers": 10,
+    "A_center_err_mm": 0.349,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.028,
+    "B_err_deg": -0.0028,
+    "B_code_score": 0.868,
+    "seg_iou": 0.9884
+   },
+   {
+    "el": 30,
+    "az": -22.8,
+    "theta": 289.071,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 41,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 14,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 17,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.342,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_err_deg": -0.1039,
+    "A_markers": 10,
+    "A_center_err_mm": 0.031,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.077,
+    "B_err_deg": -0.0373,
+    "B_code_score": 0.917,
+    "seg_iou": 0.9974
+   },
+   {
+    "el": 50,
+    "az": -1.9,
+    "theta": 104.141,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 52,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 12,
+      "charuco": 14
+     },
+     "cote": {
+      "markers": 15,
+      "charuco": 20
+     }
+    },
+    "reproj_rms_px": 0.362,
+    "cam_pos_err_mm": 0.04,
+    "serial_ok": true,
+    "A_err_deg": -0.0024,
+    "A_markers": 9,
+    "A_center_err_mm": 0.041,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.011,
+    "B_err_deg": 0.0014,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9944
+   },
+   {
+    "el": 70,
+    "az": 8.3,
+    "theta": 247.766,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 52,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 9,
+      "charuco": 9
+     },
+     "cote": {
+      "markers": 15,
+      "charuco": 20
+     }
+    },
+    "reproj_rms_px": 0.32,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_err_deg": 0.0039,
+    "A_markers": 12,
+    "A_center_err_mm": 0.01,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.003,
+    "B_err_deg": 0.0011,
+    "B_code_score": 0.949,
+    "seg_iou": 0.9742
+   },
+   {
+    "el": 12,
+    "az": -16.5,
+    "theta": 330.888,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 42,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 10,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 21,
+      "charuco": 30
+     },
+     "cote": {
+      "markers": 1,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.467,
+    "cam_pos_err_mm": 0.05,
+    "serial_ok": true,
+    "A_err_deg": 0.0585,
+    "A_markers": 10,
+    "A_center_err_mm": 0.031,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.027,
+    "B_err_deg": -0.0008,
+    "B_code_score": 0.868,
+    "seg_iou": 0.9915
+   },
+   {
+    "el": 30,
+    "az": -0.2,
+    "theta": 59.973,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 57,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 17,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 14,
+      "charuco": 18
+     }
+    },
+    "reproj_rms_px": 0.428,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_err_deg": 0.0084,
+    "A_markers": 10,
+    "A_center_err_mm": 0.07,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.014,
+    "B_err_deg": 0.0054,
+    "B_code_score": 0.808,
+    "seg_iou": 0.9965
+   },
+   {
+    "el": 50,
+    "az": 20.6,
+    "theta": 250.913,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 50,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 11,
+      "charuco": 12
+     },
+     "cote": {
+      "markers": 13,
+      "charuco": 16
+     }
+    },
+    "reproj_rms_px": 0.292,
+    "cam_pos_err_mm": 0.02,
+    "serial_ok": true,
+    "A_err_deg": 0.0064,
+    "A_markers": 10,
+    "A_center_err_mm": 0.035,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.06,
+    "B_err_deg": -0.0053,
+    "B_code_score": 0.944,
+    "seg_iou": 0.994
+   },
+   {
+    "el": 70,
+    "az": -32.7,
+    "theta": 181.834,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 47,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 10,
+      "charuco": 11
+     },
+     "cote": {
+      "markers": 9,
+      "charuco": 10
+     }
+    },
+    "reproj_rms_px": 0.485,
+    "cam_pos_err_mm": 0.07,
+    "serial_ok": true,
+    "A_err_deg": 0.002,
+    "A_markers": 12,
+    "A_center_err_mm": 0.008,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.021,
+    "B_err_deg": 0.0034,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9755
+   },
+   {
+    "el": 12,
+    "az": -14.2,
+    "theta": 49.173,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 47,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 10,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 20,
+      "charuco": 28
+     },
+     "cote": {
+      "markers": 7,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.545,
+    "cam_pos_err_mm": 0.05,
+    "serial_ok": true,
+    "A_err_deg": 0.0296,
+    "A_markers": 10,
+    "A_center_err_mm": 0.158,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.03,
+    "B_err_deg": -0.0106,
+    "B_code_score": 0.933,
+    "seg_iou": 0.9911
+   },
+   {
+    "el": 30,
+    "az": -33.3,
+    "theta": 115.224,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 43,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 17,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.415,
+    "cam_pos_err_mm": 0.04,
+    "serial_ok": true,
+    "A_err_deg": -0.0025,
+    "A_markers": 10,
+    "A_center_err_mm": 0.04,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.019,
+    "B_err_deg": 0.0008,
+    "B_code_score": 0.907,
+    "seg_iou": 0.9978
+   },
+   {
+    "el": 50,
+    "az": -1.6,
+    "theta": 108.817,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 54,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 13,
+      "charuco": 16
+     },
+     "cote": {
+      "markers": 15,
+      "charuco": 20
+     }
+    },
+    "reproj_rms_px": 0.354,
+    "cam_pos_err_mm": 0.04,
+    "serial_ok": true,
+    "A_err_deg": -0.0306,
+    "A_markers": 10,
+    "A_center_err_mm": 0.049,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.086,
+    "B_err_deg": -0.0155,
+    "B_code_score": 0.947,
+    "seg_iou": 0.996
+   },
+   {
+    "el": 70,
+    "az": -8.7,
+    "theta": 69.296,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 50,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 9,
+      "charuco": 9
+     },
+     "cote": {
+      "markers": 13,
+      "charuco": 17
+     }
+    },
+    "reproj_rms_px": 0.343,
+    "cam_pos_err_mm": 0.04,
+    "serial_ok": true,
+    "A_err_deg": 0.0056,
+    "A_markers": 12,
+    "A_center_err_mm": 0.01,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.018,
+    "B_err_deg": 0.0037,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9746
+   },
+   {
+    "el": 12,
+    "az": -8.6,
+    "theta": 147.473,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 57,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 10,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 21,
+      "charuco": 30
+     },
+     "cote": {
+      "markers": 16,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.593,
+    "cam_pos_err_mm": 0.06,
+    "serial_ok": true,
+    "A_err_deg": 0.0215,
+    "A_markers": 10,
+    "A_center_err_mm": 0.082,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.015,
+    "B_err_deg": 0.0085,
+    "B_code_score": 0.821,
+    "seg_iou": 0.9945
+   },
+   {
+    "el": 30,
+    "az": 20.1,
+    "theta": 100.044,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 55,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 14,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 17,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 14,
+      "charuco": 18
+     }
+    },
+    "reproj_rms_px": 0.293,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_err_deg": 0.0183,
+    "A_markers": 10,
+    "A_center_err_mm": 0.019,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.037,
+    "B_err_deg": 0.0062,
+    "B_code_score": 0.875,
+    "seg_iou": 0.9985
+   },
+   {
+    "el": 50,
+    "az": -2.2,
+    "theta": 283.087,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 51,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 11,
+      "charuco": 12
+     },
+     "cote": {
+      "markers": 15,
+      "charuco": 20
+     }
+    },
+    "reproj_rms_px": 0.369,
+    "cam_pos_err_mm": 0.05,
+    "serial_ok": true,
+    "A_err_deg": 0.0058,
+    "A_markers": 9,
+    "A_center_err_mm": 0.021,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.013,
+    "B_err_deg": 0.008,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9947
+   },
+   {
+    "el": 70,
+    "az": -16.0,
+    "theta": 191.891,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 50,
+    "size_detected": "S",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 9,
+      "charuco": 9
+     },
+     "cote": {
+      "markers": 13,
+      "charuco": 17
+     }
+    },
+    "reproj_rms_px": 0.377,
+    "cam_pos_err_mm": 0.04,
+    "serial_ok": true,
+    "A_err_deg": 0.0075,
+    "A_markers": 12,
+    "A_center_err_mm": 0.011,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.041,
+    "B_err_deg": 0.0064,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9753
+   }
+  ],
+  "M": [
+   {
+    "el": 12,
+    "az": -13.5,
+    "theta": 183.05,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 49,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 13,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 19,
+      "charuco": 26
+     },
+     "cote": {
+      "markers": 7,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.614,
+    "cam_pos_err_mm": 0.06,
+    "serial_ok": true,
+    "A_err_deg": 0.0152,
+    "A_markers": 10,
+    "A_center_err_mm": 0.037,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.007,
+    "B_err_deg": 0.0059,
+    "B_code_score": 0.889,
+    "seg_iou": 0.997
+   },
+   {
+    "el": 30,
+    "az": 16.0,
+    "theta": 326.475,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 72,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 28,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 17,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 17,
+      "charuco": 24
+     }
+    },
+    "reproj_rms_px": 0.5,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_err_deg": -0.0055,
+    "A_markers": 10,
+    "A_center_err_mm": 0.08,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.002,
+    "B_err_deg": -0.0033,
+    "B_code_score": 0.883,
+    "seg_iou": 0.997
+   },
+   {
+    "el": 50,
+    "az": 22.0,
+    "theta": 196.11,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 70,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 30,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 13,
+      "charuco": 17
+     },
+     "cote": {
+      "markers": 16,
+      "charuco": 22
+     }
+    },
+    "reproj_rms_px": 0.392,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_err_deg": 0.0006,
+    "A_markers": 10,
+    "A_center_err_mm": 0.022,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.011,
+    "B_err_deg": 0.0022,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9942
+   },
+   {
+    "el": 70,
+    "az": 33.7,
+    "theta": 165.427,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 68,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 30,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 13,
+      "charuco": 17
+     },
+     "cote": {
+      "markers": 13,
+      "charuco": 17
+     }
+    },
+    "reproj_rms_px": 0.337,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_err_deg": -0.0045,
+    "A_markers": 12,
+    "A_center_err_mm": 0.017,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.028,
+    "B_err_deg": -0.0046,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9761
+   },
+   {
+    "el": 12,
+    "az": 0.1,
+    "theta": 264.746,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 59,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 10,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 20,
+      "charuco": 28
+     },
+     "cote": {
+      "markers": 19,
+      "charuco": 27
+     }
+    },
+    "reproj_rms_px": 0.363,
+    "cam_pos_err_mm": 0.05,
+    "serial_ok": true,
+    "A_err_deg": -0.0448,
+    "A_markers": 10,
+    "A_center_err_mm": 0.085,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.057,
+    "B_err_deg": -0.0247,
+    "B_code_score": 0.932,
+    "seg_iou": 0.9932
+   },
+   {
+    "el": 30,
+    "az": -27.0,
+    "theta": 227.534,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 55,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 29,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 17,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.609,
+    "cam_pos_err_mm": 0.13,
+    "serial_ok": true,
+    "A_err_deg": 0.008,
+    "A_markers": 9,
+    "A_center_err_mm": 0.013,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.029,
+    "B_err_deg": 0.0037,
+    "B_code_score": 0.899,
+    "seg_iou": 0.9973
+   },
+   {
+    "el": 50,
+    "az": 33.3,
+    "theta": 109.85,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 68,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 30,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 14,
+      "charuco": 19
+     },
+     "cote": {
+      "markers": 15,
+      "charuco": 21
+     }
+    },
+    "reproj_rms_px": 0.415,
+    "cam_pos_err_mm": 0.05,
+    "serial_ok": true,
+    "A_err_deg": -0.0047,
+    "A_markers": 9,
+    "A_center_err_mm": 0.028,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.009,
+    "B_err_deg": -0.0049,
+    "B_code_score": 0.944,
+    "seg_iou": 0.994
+   },
+   {
+    "el": 70,
+    "az": -20.8,
+    "theta": 286.164,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 68,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 30,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 11,
+      "charuco": 13
+     },
+     "cote": {
+      "markers": 15,
+      "charuco": 20
+     }
+    },
+    "reproj_rms_px": 0.417,
+    "cam_pos_err_mm": 0.05,
+    "serial_ok": true,
+    "A_err_deg": -0.0017,
+    "A_markers": 12,
+    "A_center_err_mm": 0.012,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.021,
+    "B_err_deg": -0.0019,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9766
+   },
+   {
+    "el": 12,
+    "az": -13.0,
+    "theta": 164.902,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 51,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 12,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 19,
+      "charuco": 26
+     },
+     "cote": {
+      "markers": 10,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.632,
+    "cam_pos_err_mm": 0.09,
+    "serial_ok": true,
+    "A_err_deg": 0.0335,
+    "A_markers": 10,
+    "A_center_err_mm": 0.011,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.049,
+    "B_err_deg": 0.0287,
+    "B_code_score": 0.857,
+    "seg_iou": 0.9955
+   },
+   {
+    "el": 30,
+    "az": 26.4,
+    "theta": 104.996,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 73,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 29,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 17,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 17,
+      "charuco": 24
+     }
+    },
+    "reproj_rms_px": 0.505,
+    "cam_pos_err_mm": 0.04,
+    "serial_ok": true,
+    "A_err_deg": 0.009,
+    "A_markers": 10,
+    "A_center_err_mm": 0.045,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.004,
+    "B_err_deg": 0.0008,
+    "B_code_score": 0.847,
+    "seg_iou": 0.9969
+   },
+   {
+    "el": 50,
+    "az": -9.8,
+    "theta": 338.405,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 69,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 30,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 14,
+      "charuco": 18
+     },
+     "cote": {
+      "markers": 15,
+      "charuco": 20
+     }
+    },
+    "reproj_rms_px": 0.577,
+    "cam_pos_err_mm": 0.04,
+    "serial_ok": true,
+    "A_err_deg": -0.006,
+    "A_markers": 10,
+    "A_center_err_mm": 0.036,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.049,
+    "B_err_deg": -0.0059,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9941
+   },
+   {
+    "el": 70,
+    "az": -32.9,
+    "theta": 264.903,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 66,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 30,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 13,
+      "charuco": 17
+     },
+     "cote": {
+      "markers": 11,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.494,
+    "cam_pos_err_mm": 0.08,
+    "serial_ok": true,
+    "A_err_deg": -0.0008,
+    "A_markers": 12,
+    "A_center_err_mm": 0.012,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.009,
+    "B_err_deg": 0.003,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9766
+   },
+   {
+    "el": 12,
+    "az": -21.7,
+    "theta": 106.87,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 44,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 14,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 20,
+      "charuco": 28
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.57,
+    "cam_pos_err_mm": 0.17,
+    "serial_ok": true,
+    "A_err_deg": -0.0093,
+    "A_markers": 10,
+    "A_center_err_mm": 0.152,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.035,
+    "B_err_deg": 0.0001,
+    "B_code_score": 0.849,
+    "seg_iou": 0.9956
+   },
+   {
+    "el": 30,
+    "az": -25.4,
+    "theta": 306.613,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 55,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 28,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 17,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.582,
+    "cam_pos_err_mm": 0.06,
+    "serial_ok": true,
+    "A_err_deg": 0.0083,
+    "A_markers": 10,
+    "A_center_err_mm": 0.06,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.01,
+    "B_err_deg": 0.0083,
+    "B_code_score": 0.917,
+    "seg_iou": 0.9966
+   },
+   {
+    "el": 50,
+    "az": 17.3,
+    "theta": 107.896,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 71,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 30,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 14,
+      "charuco": 18
+     },
+     "cote": {
+      "markers": 16,
+      "charuco": 22
+     }
+    },
+    "reproj_rms_px": 0.424,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_err_deg": 0.0009,
+    "A_markers": 10,
+    "A_center_err_mm": 0.025,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.022,
+    "B_err_deg": 0.003,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9954
+   },
+   {
+    "el": 70,
+    "az": -6.8,
+    "theta": 280.792,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 69,
+    "size_detected": "M",
+    "points": {
+     "plateau_fixe": {
+      "markers": 30,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 11,
+      "charuco": 13
+     },
+     "cote": {
+      "markers": 16,
+      "charuco": 22
+     }
+    },
+    "reproj_rms_px": 0.345,
+    "cam_pos_err_mm": 0.05,
+    "serial_ok": true,
+    "A_err_deg": 0.002,
+    "A_markers": 12,
+    "A_center_err_mm": 0.002,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.019,
+    "B_err_deg": 0.0009,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9788
+   }
+  ],
+  "L": [
+   {
+    "el": 12,
+    "az": -33.9,
+    "theta": 341.772,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 56,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 19,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 26,
+      "charuco": 39
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.595,
+    "cam_pos_err_mm": 0.28,
+    "serial_ok": true,
+    "A_err_deg": -0.0203,
+    "A_markers": 11,
+    "A_center_err_mm": 0.133,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.066,
+    "B_err_deg": -0.0053,
+    "B_code_score": 0.892,
+    "seg_iou": 0.9938
+   },
+   {
+    "el": 30,
+    "az": -20.7,
+    "theta": 187.425,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 80,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 47,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 23,
+      "charuco": 34
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.598,
+    "cam_pos_err_mm": 0.1,
+    "serial_ok": true,
+    "A_err_deg": 0.0154,
+    "A_markers": 10,
+    "A_center_err_mm": 0.08,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.009,
+    "B_err_deg": 0.009,
+    "B_code_score": 0.864,
+    "seg_iou": 0.9977
+   },
+   {
+    "el": 50,
+    "az": -5.5,
+    "theta": 149.168,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 97,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 50,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 17,
+      "charuco": 22
+     },
+     "cote": {
+      "markers": 20,
+      "charuco": 29
+     }
+    },
+    "reproj_rms_px": 0.608,
+    "cam_pos_err_mm": 0.08,
+    "serial_ok": true,
+    "A_err_deg": 0.0112,
+    "A_markers": 10,
+    "A_center_err_mm": 0.013,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.013,
+    "B_err_deg": 0.0076,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9954
+   },
+   {
+    "el": 70,
+    "az": 25.4,
+    "theta": 115.554,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 96,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 50,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 16,
+      "charuco": 21
+     },
+     "cote": {
+      "markers": 18,
+      "charuco": 26
+     }
+    },
+    "reproj_rms_px": 0.392,
+    "cam_pos_err_mm": 0.04,
+    "serial_ok": true,
+    "A_err_deg": -0.0009,
+    "A_markers": 12,
+    "A_center_err_mm": 0.021,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.007,
+    "B_err_deg": -0.0002,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9772
+   },
+   {
+    "el": 12,
+    "az": -21.0,
+    "theta": 327.274,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 52,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 16,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 26,
+      "charuco": 38
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.542,
+    "cam_pos_err_mm": 0.06,
+    "serial_ok": true,
+    "A_err_deg": -0.0241,
+    "A_markers": 10,
+    "A_center_err_mm": 0.493,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.044,
+    "B_err_deg": -0.0081,
+    "B_code_score": 0.901,
+    "seg_iou": 0.9944
+   },
+   {
+    "el": 30,
+    "az": -19.8,
+    "theta": 235.928,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 78,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 45,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 23,
+      "charuco": 34
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.629,
+    "cam_pos_err_mm": 0.07,
+    "serial_ok": true,
+    "A_err_deg": 0.0664,
+    "A_markers": 10,
+    "A_center_err_mm": 0.067,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.049,
+    "B_err_deg": 0.0335,
+    "B_code_score": 0.854,
+    "seg_iou": 0.9969
+   },
+   {
+    "el": 50,
+    "az": -28.8,
+    "theta": 191.308,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 78,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 50,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 18,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.527,
+    "cam_pos_err_mm": 0.09,
+    "serial_ok": true,
+    "A_err_deg": 0.0016,
+    "A_markers": 10,
+    "A_center_err_mm": 0.052,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.006,
+    "B_err_deg": -0.0016,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9954
+   },
+   {
+    "el": 70,
+    "az": 4.8,
+    "theta": 340.351,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 97,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 50,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 16,
+      "charuco": 21
+     },
+     "cote": {
+      "markers": 19,
+      "charuco": 27
+     }
+    },
+    "reproj_rms_px": 0.454,
+    "cam_pos_err_mm": 0.09,
+    "serial_ok": true,
+    "A_err_deg": 0.0018,
+    "A_markers": 12,
+    "A_center_err_mm": 0.022,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.003,
+    "B_err_deg": -0.0007,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9773
+   },
+   {
+    "el": 12,
+    "az": 15.8,
+    "theta": 237.63,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 79,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 17,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 27,
+      "charuco": 40
+     },
+     "cote": {
+      "markers": 25,
+      "charuco": 37
+     }
+    },
+    "reproj_rms_px": 0.439,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_err_deg": 0.0278,
+    "A_markers": 10,
+    "A_center_err_mm": 0.436,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.025,
+    "B_err_deg": 0.0013,
+    "B_code_score": 0.863,
+    "seg_iou": 0.9921
+   },
+   {
+    "el": 30,
+    "az": -14.5,
+    "theta": 10.378,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 96,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 46,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 23,
+      "charuco": 34
+     },
+     "cote": {
+      "markers": 17,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.856,
+    "cam_pos_err_mm": 0.13,
+    "serial_ok": true,
+    "A_err_deg": 0.0015,
+    "A_markers": 10,
+    "A_center_err_mm": 0.106,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.01,
+    "B_err_deg": 0.0042,
+    "B_code_score": 0.835,
+    "seg_iou": 0.9976
+   },
+   {
+    "el": 50,
+    "az": -12.9,
+    "theta": 132.352,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 98,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 50,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 18,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 20,
+      "charuco": 29
+     }
+    },
+    "reproj_rms_px": 0.666,
+    "cam_pos_err_mm": 0.18,
+    "serial_ok": true,
+    "A_err_deg": -0.0018,
+    "A_markers": 10,
+    "A_center_err_mm": 0.027,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.014,
+    "B_err_deg": -0.0037,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9949
+   },
+   {
+    "el": 70,
+    "az": -24.3,
+    "theta": 251.375,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 97,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 50,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 16,
+      "charuco": 21
+     },
+     "cote": {
+      "markers": 19,
+      "charuco": 27
+     }
+    },
+    "reproj_rms_px": 0.533,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_err_deg": 0.0016,
+    "A_markers": 12,
+    "A_center_err_mm": 0.041,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.009,
+    "B_err_deg": 0.0027,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9778
+   },
+   {
+    "el": 12,
+    "az": 16.3,
+    "theta": 331.348,
+    "objet": "alu",
+    "disque": "bleu",
+    "n_markers": 80,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 17,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 27,
+      "charuco": 40
+     },
+     "cote": {
+      "markers": 25,
+      "charuco": 37
+     }
+    },
+    "reproj_rms_px": 0.454,
+    "cam_pos_err_mm": 0.08,
+    "serial_ok": true,
+    "A_err_deg": -0.0201,
+    "A_markers": 11,
+    "A_center_err_mm": 0.117,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.073,
+    "B_err_deg": -0.0062,
+    "B_code_score": 0.817,
+    "seg_iou": 0.9946
+   },
+   {
+    "el": 30,
+    "az": -6.8,
+    "theta": 349.036,
+    "objet": "blanc",
+    "disque": "bleu",
+    "n_markers": 101,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 43,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 24,
+      "charuco": 35
+     },
+     "cote": {
+      "markers": 24,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.568,
+    "cam_pos_err_mm": 0.09,
+    "serial_ok": true,
+    "A_err_deg": 0.0012,
+    "A_markers": 10,
+    "A_center_err_mm": 0.033,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.004,
+    "B_err_deg": 0.0037,
+    "B_code_score": 0.878,
+    "seg_iou": 0.9965
+   },
+   {
+    "el": 50,
+    "az": -29.2,
+    "theta": 349.889,
+    "objet": "noir",
+    "disque": "bleu",
+    "n_markers": 78,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 50,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 18,
+      "charuco": 24
+     },
+     "cote": {
+      "markers": 0,
+      "charuco": 0
+     }
+    },
+    "reproj_rms_px": 0.495,
+    "cam_pos_err_mm": 0.09,
+    "serial_ok": true,
+    "A_err_deg": -0.002,
+    "A_markers": 10,
+    "A_center_err_mm": 0.061,
+    "disk_detected": "bleu",
+    "A_tilt_deg": 0.007,
+    "B_err_deg": 0.0021,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9951
+   },
+   {
+    "el": 70,
+    "az": -4.5,
+    "theta": 66.936,
+    "objet": "bleu",
+    "disque": "vert",
+    "n_markers": 97,
+    "size_detected": "L",
+    "points": {
+     "plateau_fixe": {
+      "markers": 50,
+      "charuco": 0
+     },
+     "arriere": {
+      "markers": 15,
+      "charuco": 20
+     },
+     "cote": {
+      "markers": 20,
+      "charuco": 29
+     }
+    },
+    "reproj_rms_px": 0.427,
+    "cam_pos_err_mm": 0.07,
+    "serial_ok": true,
+    "A_err_deg": -0.0001,
+    "A_markers": 12,
+    "A_center_err_mm": 0.031,
+    "disk_detected": "vert",
+    "A_tilt_deg": 0.005,
+    "B_err_deg": 0.0008,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9774
+   }
+  ]
+ }
+}
