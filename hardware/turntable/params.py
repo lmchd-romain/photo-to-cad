@@ -1,4 +1,5 @@
-"""Paramètres de la gamme (mm, degrés). Trois tailles : S (A5), M (A4, lancement), L (A3).
+"""Paramètres de la gamme (mm, degrés). Trois tailles carrées : S 160, M 240 (lancement), L 360.
+Les formats papier A5, A4 et A3 ne servent qu'à la version Starter à imprimer soi-même.
 
 Repère : origine au centre du plateau tournant, au sol. Z vers le haut.
 La caméra est toujours du côté +X et regarde vers -X : la boîte reste derrière l'objet sur toutes les photos.
@@ -10,16 +11,16 @@ Utiliser select("S" | "M" | "L") avant de lire les valeurs (M par défaut).
 """
 
 SIZES = {
-    #        boîte (prof, larg, haut)   plateau  case  rayon bras  axe/plateau  contrepoids  socle h
-    "S": dict(FLOOR_X=148.0, FLOOR_Y=210.0, WALL_H=148.0, PLATTER_D=100.0, SQUARE=20.0,
+    #        boîte carrée (côté = hauteur des murs)   plateau rond  case  rayon bras  axe/plateau  contrepoids  socle h
+    "S": dict(FLOOR_X=160.0, FLOOR_Y=160.0, WALL_H=160.0, PLATTER_D=100.0, SQUARE=20.0,
               ARM_R=200.0, PIVOT_ABOVE_PLATTER=40.0, COUNTER_L=40.0, SOCLE_H=45.0,
               PLATTER_T=6.0, SHAFT_D=8.0, BRG=(22.0, 8.0, 7.0), BRG_SPACING=14.0, MANUAL_SPACING=10.0,
               PULLEY_T=60, MOTOR_L=23.0, BELT_L=232, MOTOR_C=74.9, RING_W=8.0, MANUAL_BASE_H=35.0, MAX_LOAD_KG=1),
-    "M": dict(FLOOR_X=210.0, FLOOR_Y=297.0, WALL_H=210.0, PLATTER_D=160.0, SQUARE=30.0,
+    "M": dict(FLOOR_X=240.0, FLOOR_Y=240.0, WALL_H=240.0, PLATTER_D=160.0, SQUARE=30.0,
               ARM_R=300.0, PIVOT_ABOVE_PLATTER=60.0, COUNTER_L=50.0, SOCLE_H=50.0,
               PLATTER_T=6.0, SHAFT_D=8.0, BRG=(22.0, 8.0, 7.0), BRG_SPACING=18.0, MANUAL_SPACING=10.0,
               PULLEY_T=100, MOTOR_L=34.0, BELT_L=400, MOTOR_C=137.6, RING_W=12.0, MANUAL_BASE_H=35.0, MAX_LOAD_KG=2),
-    "L": dict(FLOOR_X=297.0, FLOOR_Y=420.0, WALL_H=297.0, PLATTER_D=250.0, SQUARE=40.0,
+    "L": dict(FLOOR_X=360.0, FLOOR_Y=360.0, WALL_H=360.0, PLATTER_D=250.0, SQUARE=40.0,
               ARM_R=450.0, PIVOT_ABOVE_PLATTER=100.0, COUNTER_L=70.0, SOCLE_H=55.0,
               PLATTER_T=8.0, SHAFT_D=12.0, BRG=(28.0, 12.0, 8.0), BRG_SPACING=22.0, MANUAL_SPACING=12.0,
               PULLEY_T=120, MOTOR_L=34.0, BELT_L=500, MOTOR_C=177.1, RING_W=16.0, MANUAL_BASE_H=40.0, MAX_LOAD_KG=5),
