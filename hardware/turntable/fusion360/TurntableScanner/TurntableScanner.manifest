@@ -1,0 +1,8 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "script",
+  "author": "photo-to-cad",
+  "description": {"": "Prototype MVP du scanner a plateau tournant (parametrique)"},
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}
