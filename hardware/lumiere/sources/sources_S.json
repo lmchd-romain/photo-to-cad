@@ -1,0 +1,322 @@
+{
+  "format": "photo-to-cad/lumiere-sources@1",
+  "taille": "S",
+  "repere": "boite : origine coin intérieur avant-gauche du fond, X droite, Y arrière, Z haut (mm)",
+  "statut": "nominal mis à l'échelle depuis la taille M, CAO à faire",
+  "sources": [
+    {
+      "id": "B1",
+      "type": "spot",
+      "rangee": "haute",
+      "support": "corniche_arriere",
+      "position_mm": [
+        34.3,
+        134.0,
+        152.2
+      ],
+      "axe": [
+        0.4689,
+        -0.3995,
+        -0.7877
+      ],
+      "led": "3535 IRC 95, 5000 K, étoile 20 mm",
+      "demi_angle_deg": 32.0,
+      "profil": {
+        "modele": "cos_n",
+        "n": 1.0
+      },
+      "niveaux": {
+        "500": "350 mA",
+        "1000": "700 mA"
+      }
+    },
+    {
+      "id": "B2",
+      "type": "spot",
+      "rangee": "haute",
+      "support": "corniche_arriere",
+      "position_mm": [
+        105.0,
+        134.0,
+        152.2
+      ],
+      "axe": [
+        0.0,
+        -0.4523,
+        -0.8919
+      ],
+      "led": "3535 IRC 95, 5000 K, étoile 20 mm",
+      "demi_angle_deg": 32.0,
+      "profil": {
+        "modele": "cos_n",
+        "n": 1.0
+      },
+      "niveaux": {
+        "500": "350 mA",
+        "1000": "700 mA"
+      }
+    },
+    {
+      "id": "B3",
+      "type": "spot",
+      "rangee": "haute",
+      "support": "corniche_arriere",
+      "position_mm": [
+        175.7,
+        134.0,
+        152.2
+      ],
+      "axe": [
+        -0.4689,
+        -0.3995,
+        -0.7877
+      ],
+      "led": "3535 IRC 95, 5000 K, étoile 20 mm",
+      "demi_angle_deg": 32.0,
+      "profil": {
+        "modele": "cos_n",
+        "n": 1.0
+      },
+      "niveaux": {
+        "500": "350 mA",
+        "1000": "700 mA"
+      }
+    },
+    {
+      "id": "C1",
+      "type": "spot",
+      "rangee": "haute",
+      "support": "corniche_cote",
+      "position_mm": [
+        14.0,
+        95.1,
+        152.2
+      ],
+      "axe": [
+        0.6021,
+        -0.1404,
+        -0.786
+      ],
+      "led": "3535 IRC 95, 5000 K, étoile 20 mm",
+      "demi_angle_deg": 32.0,
+      "profil": {
+        "modele": "cos_n",
+        "n": 1.0
+      },
+      "niveaux": {
+        "500": "350 mA",
+        "1000": "700 mA"
+      }
+    },
+    {
+      "id": "C2",
+      "type": "spot",
+      "rangee": "haute",
+      "support": "corniche_cote",
+      "position_mm": [
+        14.0,
+        24.7,
+        152.2
+      ],
+      "axe": [
+        0.5774,
+        0.314,
+        -0.7537
+      ],
+      "led": "3535 IRC 95, 5000 K, étoile 20 mm",
+      "demi_angle_deg": 32.0,
+      "profil": {
+        "modele": "cos_n",
+        "n": 1.0
+      },
+      "niveaux": {
+        "500": "350 mA",
+        "1000": "700 mA"
+      }
+    },
+    {
+      "id": "M1",
+      "type": "spot",
+      "rangee": "haute",
+      "support": "mat",
+      "position_mm": [
+        208.2,
+        -0.7,
+        149.4
+      ],
+      "axe": [
+        -0.5988,
+        0.4347,
+        -0.6726
+      ],
+      "led": "3535 IRC 95, 5000 K, étoile 20 mm",
+      "demi_angle_deg": 32.0,
+      "profil": {
+        "modele": "cos_n",
+        "n": 1.0
+      },
+      "niveaux": {
+        "500": "350 mA",
+        "1000": "700 mA"
+      }
+    },
+    {
+      "id": "R1",
+      "type": "spot",
+      "rangee": "rasante",
+      "support": "palet",
+      "position_mm": [
+        9.2,
+        138.8,
+        17.6
+      ],
+      "axe": [
+        0.8229,
+        -0.5587,
+        -0.1032
+      ],
+      "led": "3535 IRC 95, 5000 K, étoile 20 mm",
+      "demi_angle_deg": 32.0,
+      "profil": {
+        "modele": "cos_n",
+        "n": 1.0
+      },
+      "niveaux": {
+        "500": "350 mA",
+        "1000": "700 mA"
+      }
+    },
+    {
+      "id": "R2",
+      "type": "spot",
+      "rangee": "rasante",
+      "support": "palet",
+      "position_mm": [
+        200.8,
+        138.8,
+        17.6
+      ],
+      "axe": [
+        -0.8229,
+        -0.5587,
+        -0.1032
+      ],
+      "led": "3535 IRC 95, 5000 K, étoile 20 mm",
+      "demi_angle_deg": 32.0,
+      "profil": {
+        "modele": "cos_n",
+        "n": 1.0
+      },
+      "niveaux": {
+        "500": "350 mA",
+        "1000": "700 mA"
+      }
+    },
+    {
+      "id": "R3",
+      "type": "spot",
+      "rangee": "rasante",
+      "support": "palet",
+      "position_mm": [
+        9.2,
+        9.2,
+        17.6
+      ],
+      "axe": [
+        0.8229,
+        0.5587,
+        -0.1032
+      ],
+      "led": "3535 IRC 95, 5000 K, étoile 20 mm",
+      "demi_angle_deg": 32.0,
+      "profil": {
+        "modele": "cos_n",
+        "n": 1.0
+      },
+      "niveaux": {
+        "500": "350 mA",
+        "1000": "700 mA"
+      }
+    },
+    {
+      "id": "R4",
+      "type": "spot",
+      "rangee": "rasante",
+      "support": "mat",
+      "position_mm": [
+        208.2,
+        -0.7,
+        17.6
+      ],
+      "axe": [
+        -0.8056,
+        0.5849,
+        -0.0938
+      ],
+      "led": "3535 IRC 95, 5000 K, étoile 20 mm",
+      "demi_angle_deg": 32.0,
+      "profil": {
+        "modele": "cos_n",
+        "n": 1.0
+      },
+      "niveaux": {
+        "500": "350 mA",
+        "1000": "700 mA"
+      }
+    },
+    {
+      "id": "D1",
+      "type": "diffus",
+      "rangee": "diffus",
+      "support": "corniche_arriere",
+      "position_mm": [
+        105.0,
+        134.0,
+        152.2
+      ],
+      "axe": [
+        0.0,
+        -0.5,
+        -0.866
+      ],
+      "led": "ruban COB IRC 95, 5000 K",
+      "longueur_mm": 277.0,
+      "niveaux": "0 à 1000, variation analogique"
+    },
+    {
+      "id": "D2",
+      "type": "diffus",
+      "rangee": "diffus",
+      "support": "corniche_cote",
+      "position_mm": [
+        14.0,
+        74.0,
+        152.2
+      ],
+      "axe": [
+        0.5,
+        -0.0,
+        -0.866
+      ],
+      "led": "ruban COB IRC 95, 5000 K",
+      "longueur_mm": 190.0,
+      "niveaux": "0 à 1000, variation analogique"
+    },
+    {
+      "id": "D3",
+      "type": "diffus",
+      "rangee": "diffus",
+      "support": "bras",
+      "position_mm": null,
+      "axe": null,
+      "led": "ruban COB IRC 95, 5000 K",
+      "longueur_mm": 110.0,
+      "niveaux": "0 à 1000, variation analogique",
+      "position_bras_mm": {
+        "radial_mm": 270.0,
+        "sous_axe_mm": 80.0,
+        "note": "position à 0° dans le repère du bras ; la position réelle suit l'angle mesuré du bras"
+      }
+    }
+  ]
+}

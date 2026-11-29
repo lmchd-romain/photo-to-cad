@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "photo-to-cad/eclairage@1",
+  "title": "Métadonnées d'éclairage d'une photo (champ « eclairage » de chaque ligne de poses.jsonl)",
+  "type": "object",
+  "required": ["etat_seq", "role", "sources", "stable", "ambiant"],
+  "properties": {
+    "etat_seq": {"type": "integer", "minimum": 0, "maximum": 255, "description": "numéro de scène renvoyé par le module (trame ETAT)"},
+    "role": {
+      "enum": ["diffus", "ps", "rasant", "noir", "manuel", "structure"],
+      "description": "diffus = photo de texture/photogrammétrie ; ps = un spot pour la stéréo photométrique ; rasant = spot rasant pour les ombres ; noir = tout éteint (soustraction de l'ambiant) ; manuel = variante sans pilotage ; structure = lumière structurée (V2)"
+    },
+    "groupe_ps": {"type": ["string", "null"], "description": "identifiant commun aux photos d'une même vue (caméra et plateau immobiles) prises sous des spots différents"},
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "niveau"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^(D[1-3]|B[1-3]|C[1-2]|M1|R[1-4]|S[0-9]+)$"},
+          "niveau": {"type": "number", "minimum": 0, "maximum": 1, "description": "niveau appliqué (pas la consigne), 0 à 1"},
+          "courant_mA": {"type": "number", "minimum": 0},
+          "position_mm": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3, "description": "repère boîte ; obligatoire pour une source mobile (D3 sur le bras), sinon lue dans lumiere.json"}
+        }
+      }
+    },
+    "stable": {"type": "boolean", "description": "le module a signalé l'éclairage stable avant le déclenchement"},
+    "ambiant": {
+      "type": "object",
+      "required": ["photo_noir"],
+      "properties": {
+        "photo_noir": {"type": ["string", "null"], "description": "nom de la photo « noir » de la même vue, à soustraire"},
+        "lux_estime": {"type": ["number", "null"]}
+      }
+    },
+    "camera_verrouillee": {
+      "type": "object",
+      "description": "réglages figés pour toute la série PS",
+      "properties": {
+        "exposition_s": {"type": "number"},
+        "iso": {"type": "number"},
+        "balance_blancs_k": {"type": "number"},
+        "mise_au_point": {"type": "number"},
+        "format": {"enum": ["dng", "proraw", "heic", "jpeg"]}
+      }
+    },
+    "temperature_c": {"type": ["number", "null"]},
+    "drapeaux": {"type": "array", "items": {"enum": ["limite_thermique", "chien_de_garde", "source_en_defaut"]}}
+  },
+  "additionalProperties": false
+}
