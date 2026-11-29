@@ -28,7 +28,7 @@
   const cost = (k) => (me && me.credits && me.credits.costs ? me.credits.costs[k] : k === "edit" ? 1 : 2);
   const crLabel = (n) => `${fmtCred(n)} crédit${n > 1 ? "s" : ""}`;
   const mm = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
-  const rigName = (r) => !r ? "—" : typeof r === "string" ? api.RIG[r] || r : api.RIG[r.id] || r.name || r.label || r.id || "—";
+  const rigName = (r) => !r ? "—" : typeof r === "string" ? api.RIG[r] || r : r.label || api.RIG[r.board_set || r.id] || r.name || r.board_set || r.id || "—";
   const paid = () => me && (me.plan === "pro" || me.plan === "trial");
 
   /* ---------- Toast et presse-papiers ---------- */
@@ -196,7 +196,7 @@
           <div class="proj-thumb">${thumbFor(p)}${statusPill(p)}</div>
           <div class="proj-body">
             <h3>${esc(p.object)}</h3>
-            <div class="proj-meta"><span>${fmtDate(p.created_at)}</span><span class="num">${p.photos_received} photo${p.photos_received > 1 ? "s" : ""}</span><span>${esc(rigName(p.rig))}</span></div>
+            <div class="proj-meta"><span>${fmtDate(p.created_at)}</span><span class="num">${p.photos_received} photo${p.photos_received > 1 ? "s" : ""}</span><span>${esc(p.rig_label || rigName(p.rig))}</span></div>
             ${p.status === "capturing" ? `<div class="progress" aria-label="Photos reçues"><i style="width:${Math.round((p.photos_received / p.photos) * 100)}%"></i></div>` : ""}
           </div>
         </a>`).join("") : `<div class="panel empty" style="grid-column:1/-1">${list.length ? "<p>Aucun projet ne correspond à ce filtre.</p>" : `<h3>Aucun projet dans le cloud</h3><p>Les projets pris avec l'app apparaissent ici dès la première photo, avec l'offre Pro. En Gratuit, exportez le zip depuis l'app et glissez-le dans Claude.</p>`}</div>`;
@@ -225,7 +225,7 @@
     const nTotal = p.photos.length;
     let sel = (p.photos.find((x) => x.received !== false) || p.photos[0] || {}).id;
     const prompt = `Modélise dans Fusion 360 l'objet du projet « ${p.object} » (${p.project_id}) à partir de ses photos et des mesures sur la mire.`;
-    const rig = rigName(p.rig);
+    const rig = p.rig_label || rigName(p.rig);
     appRoot.innerHTML = shell("projets", `
       <p><a href="#projets" class="muted" style="text-decoration:none">← Projets</a></p>
       <div class="page-head">
