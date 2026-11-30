@@ -33,14 +33,14 @@ CHROMA_LIGHT = "#4F9AD2"   # repère de centrage sur le bleu
 INK_2 = "#5A5A5A"          # textes secondaires (K75)
 INK_3 = "#9A9A9A"          # logo discret (K45)
 CUT = "#FF00FF"            # calque de découpe « CutContour » (ton direct, non imprimé)
-POINT = "#E2552B"          # minium de la charte (≈ RAL 2004) : index fixes uniquement, hors zones de marqueurs
+POINT = BLACK              # index fixes : la charte réserve son accent (chêne) aux zones hors champ caméra
 HERE_DIR = Path(__file__).resolve().parent
 FONTS = {   # polices de la charte (SIL OFL), vectorisées à la génération : rien à installer à l'impression
     "sans": HERE_DIR / "polices" / "IBMPlexSans-400.ttf",
     "sans-m": HERE_DIR / "polices" / "IBMPlexSans-500.ttf",
     "mono": HERE_DIR / "polices" / "IBMPlexMono-400.ttf",
     "mono-m": HERE_DIR / "polices" / "IBMPlexMono-500.ttf",
-    "titre": HERE_DIR / "polices" / "InstrumentSans-500.ttf",   # Instrument Sans 500 (chiffres cardinaux)
+    "titre": HERE_DIR / "polices" / "SchibstedGrotesk-600.ttf",   # Schibsted Grotesk SemiBold (chiffres cardinaux)
 }
 
 # Pastilles de calibration couleur : (nom, sRGB nominal, CMJN d'impression)
@@ -339,7 +339,7 @@ def scale_bar(sh, x, y, length, k=1.0):
 
 
 def badge(sh, x, y, size, letter):
-    """Pastille de taille : carré à chanfrein fin, lettre en Instrument Sans, gris N45."""
+    """Pastille de taille : carré à chanfrein fin, lettre en Schibsted Grotesk, gris N45."""
     r = size * 0.18
     sh.add("texte", f'<rect x="{x:.3f}" y="{y:.3f}" width="{size:.3f}" height="{size:.3f}" rx="{r:.3f}" '
                     f'fill="none" stroke="{INK_3}" stroke-width="{max(0.2, size * 0.035):.3f}"/>')

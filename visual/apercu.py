@@ -28,7 +28,7 @@ def plateau(sz, ppm, disk="bleu"):
     cx, cy = int((sz.W / 2 - x0) / sx), int((sz.D / 2 - y0) / sy)
     yy, xx = np.mgrid[0:floor.shape[0], 0:floor.shape[1]]
     r = np.hypot(x0 + (xx + 0.5) * sx - sz.W / 2, y0 + (yy + 0.5) * sy - sz.D / 2)
-    for rad, col in ((sz.R + sz.gap, 8), (sz.R, (25, 27, 28))):   # jour, puis corps du plateau (encre #1C1B19)
+    for rad, col in ((sz.R + sz.gap, 8), (sz.R, (27, 29, 29))):   # jour, puis corps du plateau (encre #1D1D1B)
         a = np.clip((rad - r) * ppm + 0.5, 0, 1)[..., None]
         floor[:] = (floor * (1 - a) + np.array(col, np.float32) * a).astype(np.uint8)
     for key in ("anneau", f"disque_{disk}"):

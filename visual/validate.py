@@ -62,7 +62,7 @@ def textures(sz, disk):
     yy, xx = np.mgrid[0:h, 0:w]
     r = np.hypot(x0 + (xx + 0.5) * sx, y0 + (yy + 0.5) * sy)
     base = np.zeros((h, w, 4), np.float32)
-    base[r <= sz.R] = (25, 27, 28, 255)           # corps du plateau, encre #1C1B19 (BGR)
+    base[r <= sz.R] = (27, 29, 29, 255)           # corps du plateau, encre #1D1D1B (BGR)
     for layer in (ring, dsk):
         a = layer[..., 3:4].astype(np.float32) / 255
         base[..., :3] = base[..., :3] * (1 - a) + layer[..., :3] * a

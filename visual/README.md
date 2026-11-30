@@ -193,7 +193,7 @@ Les murs restent en noir et blanc. Pour les vues de côté où l'objet se décou
 
 | Taille | Mode | Taille reconnue | N° de série lu | Angle A moy. (°) | Angle A max (°) | Angle B moy. (°) | Angle B max (°) | Reproj. RMS (px) | IoU moy. | IoU min |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S | idéal | 16/16 | 16/16 | 0,02 | 0,10 | 0,01 | 0,05 | 0,41 | 0,989 | 0,975 |
+| S | idéal | 16/16 | 16/16 | 0,02 | 0,10 | 0,01 | 0,03 | 0,41 | 0,989 | 0,975 |
 | S | réaliste | 16/16 | 16/16 | 0,04 | 0,11 | 0,03 | 0,09 | 0,58 | 0,989 | 0,975 |
 | M | idéal | 16/16 | 16/16 | 0,01 | 0,05 | 0,01 | 0,03 | 0,50 | 0,991 | 0,977 |
 | M | réaliste | 16/16 | 16/16 | 0,02 | 0,13 | 0,02 | 0,08 | 0,60 | 0,990 | 0,977 |
@@ -228,7 +228,7 @@ python visual/validate.py --n 16    # puis --realiste
 
 ## 16. Points ouverts
 
-- Charte « Papier d'atelier » intégrée (PR #6) : logotype Instrument Sans recoloré en N45 (`logotype.svg`, recadré sur l'encre), textes en IBM Plex Mono, chiffres cardinaux de l'anneau en Instrument Sans 500, index fixes en minium `#E2552B` sur la bande fixe uniquement, corps du plateau tournant en encre `#1C1B19`. Si le nom « mire » change, reprendre `brand/logo/logotype-noir.svg`, recadrer son viewBox et relancer `generate.py`.
+- Charte de la PR #6 intégrée (direction « atelier neutre ») : logotype recoloré en N45 (`logotype.svg`, recadré sur l'encre), textes en IBM Plex Mono, chiffres cardinaux de l'anneau en Schibsted Grotesk SemiBold, index fixes en noir (l'accent chêne `#A67B52` reste hors du champ caméra : molette, socle), corps du plateau tournant en encre `#1D1D1B`. Si le nom « mire » change, reprendre `brand/logo/logotype-noir.svg`, recadrer son viewBox et relancer `generate.py`.
 - Trame : faire valider le rendu imprimé (densité du noir des petits points sur PVC mat, impression d'ensemble) sur un premier tirage M.
 - Reprendre l'appli de capture et `boards/` (PR #1) pour lire `kit_<taille>.json` à la place de `boards.json`.
 - Mesurer les couleurs du premier lot imprimé et le facteur d'échelle réel.

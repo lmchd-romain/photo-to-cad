@@ -17,8 +17,8 @@ const view = P.get('view') || 'hero';
 const withObj = P.get('obj') !== '0';
 const w = parseInt(P.get('w') || '1600'), h = parseInt(P.get('h') || '1200');
 
-// charte « Papier d'atelier » : coque papier ≈ RAL 9001, détails encre, accent minium ≈ RAL 2004
-const ENCRE = 0x1C1B19, COQUE = 0xF4F0E8, ORANGE = 0xE2552B, PAPIER = 0xF4F0E8;
+// charte (PR #6) : coque blanc-gris ≈ RAL 9016 mat, plateau et détails encre ≈ RAL 9005, accent chêne (molette en chêne massif)
+const ENCRE = 0x1D1D1B, COQUE = 0xF7F7F5, CHENE = 0xA67B52, PAPIER = 0xDDDCDA;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(w, h);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -52,10 +52,10 @@ for (const [fx, fz] of [[8, -8], [W - 8, -8], [8, -D + 8], [W - 8, -D + 8]]) {
   const f = outline(new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 4, 32), mat(ENCRE, 0.7)));
   f.position.set(fx, -24 - T, fz); root.add(f);
 }
-// molette minium sur la face avant du socle (rotation manuelle du plateau) et index fixe
-const knob = outline(new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 6, 40), mat(ORANGE, 0.55)), 40);
+// molette en chêne sur la face avant du socle (rotation manuelle du plateau) et index fixe
+const knob = outline(new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 6, 40), mat(CHENE, 0.65)), 40);
 knob.rotation.x = Math.PI / 2; knob.position.set(W - 26, -11 - T, 4 + T + 3); root.add(knob);
-const idx = new THREE.Mesh(new THREE.ConeGeometry(2.4, 4.5, 3), mat(ORANGE, 0.55));
+const idx = new THREE.Mesh(new THREE.ConeGeometry(2.4, 4.5, 3), mat(CHENE, 0.6));
 idx.rotation.x = Math.PI; idx.position.set(W / 2, -T - 4, 4 + T + 0.6); root.add(idx);
 
 // plateau fixe
@@ -96,9 +96,6 @@ function cornice(len) {
   const g = new THREE.Group();
   const b = outline(new THREE.Mesh(new THREE.BoxGeometry(len + 2 * T, 14, 20), mat(ENCRE, 0.7)));
   b.position.set(len / 2, H + 7 - 10, 10 - T - 4); b.castShadow = true; g.add(b);
-  // liseré minium en haut du mur, au bas de la lèvre de la corniche
-  const lis = new THREE.Mesh(new THREE.BoxGeometry(len, 1.4, 0.4), mat(ORANGE, 0.5));
-  lis.position.set(len / 2, H - 10 + 0.7, 13.2); g.add(lis);
   const led = new THREE.Mesh(new THREE.BoxGeometry(len - 10, 1.0, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4e0, emissiveIntensity: 1.2 }));
   led.position.set(len / 2, H - 10 - 0.6, 6); g.add(led);
   return g;
@@ -128,11 +125,11 @@ if (withObj) {
 }
 
 // sol (attrape-ombre)
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: 0.08 }));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: 0.14 }));
 ground.rotation.x = -Math.PI / 2; ground.position.y = -26 - T; ground.receiveShadow = true; scene.add(ground);
 
 // lumières
-scene.add(new THREE.HemisphereLight(0xfffdf8, 0xe6dfd2, 0.55));
+scene.add(new THREE.HemisphereLight(0xffffff, 0xdddcda, 0.55));
 const key = new THREE.DirectionalLight(0xfffaf2, 0.85);
 key.position.set(W * 1.4, H * 3, D * 2.2); key.castShadow = true;
 key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.6;
