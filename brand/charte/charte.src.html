@@ -1,0 +1,668 @@
+<title>Charte de marque mire</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page « Atelier neutre » (proposition S de Tangify) : blanc-gris neutre au grain de papier, pièces blanches posées
+   avec une ombre franche, tout aligné à gauche, filets fins, un seul accent (le chêne). */
+:root {
+  --papier: #F7F7F5; --creux: #DDDCDA; --blanc: #FFFFFF; --encre: #1D1D1B; --graphite: #6B6A66;
+  --acier: #6B6A66; --trait: #D2D1CF; --point: #A67B52; --point-fonce: #7A5634; --point-pale: #EFE6DC;
+  --cote: #6B6A66; --ok: #3E6B4B; --alerte: #8A5A12; --erreur: #A8321F;
+  --f-titre: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-texte: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-mesure: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --gut-l: max(16px, env(safe-area-inset-left, 0px)); --gut-r: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --papier: #1D1D1B; --creux: #262624; --blanc: #2E2E2B; --encre: #F7F7F5; --graphite: #C9C8C3;
+  --acier: #A9A8A3; --trait: #34332F; --point-fonce: #C49A6C; --point-pale: #3A2E22; --cote: #C9C8C3;
+  --ok: #7DB68A; --alerte: #D9A54E; --erreur: #F07A66; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --papier: #1D1D1B; --creux: #262624; --blanc: #2E2E2B; --encre: #F7F7F5; --graphite: #C9C8C3;
+  --acier: #A9A8A3; --trait: #34332F; --point-fonce: #C49A6C; --point-pale: #3A2E22; --cote: #C9C8C3;
+  --ok: #7DB68A; --alerte: #D9A54E; --erreur: #F07A66; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papier) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); color: var(--encre); font: 400 17px/1.55 var(--f-texte); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--papier); }
+h1, h2, h3 { font-family: var(--f-titre); margin: 0; line-height: 1.08; text-wrap: balance; }
+h2 { font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 500; letter-spacing: -.02em; }
+h3 { font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--point-fonce); }
+code, .mono { font-family: var(--f-mesure); font-size: .86em; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: var(--gut-l); padding-right: var(--gut-r); }
+.lbl { font: 500 11px/1.3 var(--f-mesure); letter-spacing: .08em; text-transform: uppercase; color: var(--acier); }
+
+/* barre de navigation */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papier); border-bottom: 1px solid var(--trait); }
+.nav .wrap { display: flex; gap: 4px 18px; align-items: center; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+.nav a { font: 500 12px/1 var(--f-mesure); color: var(--acier); text-decoration: none; white-space: nowrap; padding: 6px 0; }
+.nav a:hover, .nav a:focus-visible { color: var(--encre); }
+.nav a b { color: var(--point-fonce); font-weight: 600; margin-right: 4px; }
+
+/* couverture */
+.cover { padding-block: 56px 40px; }
+.cover-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+.cover h1 { font-size: clamp(2.6rem, 7vw, 4.5rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.02; }
+.cover h1 em { font-style: normal; color: var(--point-fonce); }
+.cover .lede { font-size: 1.12rem; margin-top: 20px; color: var(--acier); }
+.logo-plate { background: #FFFFFF; border: 1px solid var(--trait); padding: 28px; position: relative; box-shadow: 8px 8px 0 #D2D1CF; }
+.logo-plate svg { width: 100%; height: auto; display: block; }
+.cartouche { margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--encre); }
+.cartouche div { padding: 8px 10px; border-right: 1px solid var(--encre); min-width: 0; }
+.cartouche div:last-child { border-right: 0; }
+.cartouche b { display: block; font: 600 13px/1.3 var(--f-mesure); margin-top: 2px; }
+
+/* feuilles */
+.sheet { padding-block: 64px; border-top: 1px solid var(--encre); }
+.sheet-head { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 24px; margin-bottom: 36px; }
+.sheet-no { font: 600 13px/1 var(--f-mesure); color: var(--point-fonce); padding-top: 8px; }
+.sheet-no span { display: block; color: var(--acier); font-weight: 400; margin-top: 6px; }
+.sheet-head p { margin-top: 12px; color: var(--acier); font-size: 1.02rem; }
+.body { margin-left: 144px; display: grid; gap: 40px; }
+.cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cols4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.block { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel { background: var(--blanc); border: 1px solid var(--trait); padding: 20px; min-width: 0; }
+.fig { border: 1px solid var(--trait); background: #F7F7F5; display: grid; place-items: center; padding: 24px; min-width: 0; }
+.fig.dark { background: #1D1D1B; border-color: #1D1D1B; }
+.fig.orange { background: #A67B52; border-color: #A67B52; }
+.fig svg { max-width: 100%; height: auto; display: block; }
+.cap { font: 400 12px/1.45 var(--f-mesure); color: var(--acier); margin-top: 8px; }
+.cap b { color: var(--encre); font-weight: 600; }
+ul.clean { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+ul.clean li { padding-left: 18px; position: relative; max-width: 68ch; }
+ul.clean li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; background: var(--encre); }
+ul.no li::before { background: none; border: 1.5px solid var(--erreur); transform: rotate(45deg); width: 7px; height: 7px; }
+ul.yes li::before { background: var(--ok); }
+
+/* valeurs */
+.value { border-top: 3px solid var(--encre); padding-top: 14px; display: grid; gap: 8px; align-content: start; }
+.value .k { font: 600 12px/1 var(--f-mesure); color: var(--point-fonce); }
+.value h3 { font-size: 1.3rem; }
+.promise { font-family: var(--f-titre); font-weight: 500; font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.05; letter-spacing: -.02em; max-width: 22ch; }
+.promise em { font-style: normal; color: var(--point-fonce); }
+
+/* ton */
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--trait); }
+th { font: 500 11px/1.3 var(--f-mesure); letter-spacing: .08em; text-transform: uppercase; color: var(--acier); }
+.tbl { overflow-x: auto; background: var(--blanc); border: 1px solid var(--trait); }
+td.ok { color: var(--ok); } td.ko { color: var(--erreur); }
+.pill { display: inline-block; font: 600 11px/1 var(--f-mesure); padding: 4px 7px; border: 1px solid currentColor; border-radius: 3px; white-space: nowrap; }
+.pill.ok { color: var(--ok); } .pill.ko { color: var(--erreur); } .pill.mid { color: var(--alerte); }
+.reco { background: var(--point-pale); }
+
+/* couleurs */
+.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sw { border: 1px solid var(--trait); background: var(--blanc); min-width: 0; }
+.sw .chip { height: 96px; position: relative; }
+.sw .chip i { position: absolute; left: 10px; bottom: 8px; font: 600 11px/1 var(--f-mesure); font-style: normal; }
+.sw .meta { padding: 10px 12px; display: grid; gap: 2px; font: 400 11.5px/1.45 var(--f-mesure); color: var(--acier); }
+.sw .meta b { font: 600 15px/1.2 var(--f-titre); color: var(--encre); margin-bottom: 4px; }
+.ratio { display: flex; height: 44px; border: 1px solid var(--trait); }
+.ratio span { display: grid; place-items: center; font: 600 11px/1 var(--f-mesure); }
+
+/* typo */
+.spec { border: 1px solid var(--trait); background: var(--blanc); padding: 24px; display: grid; gap: 14px; min-width: 0; overflow: hidden; }
+.spec .big { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1; overflow-wrap: anywhere; }
+.scale { display: grid; gap: 0; }
+.scale > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--trait); }
+.scale > div > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+
+/* icônes */
+.icons { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1px; background: var(--trait); border: 1px solid var(--trait); }
+.icons div { background: var(--blanc); padding: 18px 8px 12px; display: grid; justify-items: center; gap: 10px; color: var(--encre); }
+.icons svg { width: 32px; height: 32px; }
+.icons span { font: 400 11px/1 var(--f-mesure); color: var(--acier); }
+
+/* cotes (langage graphique) */
+.dim { color: var(--cote); font: 500 13px/1 var(--f-mesure); }
+.chipcote { display: inline-flex; align-items: baseline; gap: 6px; font: 600 15px/1 var(--f-mesure); font-variant-numeric: tabular-nums; padding: 7px 10px; border: 1px solid var(--cote); color: var(--cote); border-radius: 3px; background: var(--blanc); }
+.chipcote small { font-weight: 400; color: var(--acier); }
+
+/* UI */
+.ui-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn { font: 500 15px/1 var(--f-texte); min-height: 44px; padding: 12px 18px; border-radius: 6px; border: 1px solid var(--trait); background: var(--blanc); color: var(--encre); cursor: pointer; }
+.btn.primary { background: var(--encre); border-color: var(--encre); color: var(--papier); box-shadow: 4px 4px 0 var(--trait); }
+.btn:focus-visible { outline: 2px solid var(--point); outline-offset: 3px; }
+.phone { width: 260px; max-width: 100%; aspect-ratio: 9 / 19; border-radius: 34px; border: 8px solid #1D1D1B; background: #F7F7F5; color: #1D1D1B; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; margin: 0 auto; }
+.phone .top { padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: center; font: 600 11px/1 var(--f-mesure); }
+.phone .view { margin: 0 12px; border-radius: 10px; background: #6B6A66; position: relative; overflow: hidden; }
+.phone .bot { padding: 12px 16px 18px; display: grid; gap: 8px; }
+.phone .shutter { width: 58px; height: 58px; border-radius: 50%; border: 4px solid #1D1D1B; background: #FFFFFF; margin: 0 auto; display: grid; place-items: center; }
+.phone .shutter i { width: 40px; height: 40px; border-radius: 50%; background: #A67B52; display: block; }
+.prog { display: flex; gap: 3px; } .prog i { flex: 1; height: 4px; background: #D2D1CF; } .prog i.on { background: #1D1D1B; } .prog i.cur { background: #A67B52; }
+pre.tok { margin: 0; background: #1D1D1B; color: #F7F7F5; padding: 18px; overflow-x: auto; font: 400 12.5px/1.6 var(--f-mesure); border-radius: 0; }
+pre.tok .c { color: #A9A8A3; } pre.tok .v { color: #C49A6C; }
+
+/* produit */
+.mat { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; }
+.mat i { width: 28px; height: 28px; border: 1px solid var(--trait); display: block; }
+
+/* packaging */
+.box3d { aspect-ratio: 4 / 3; width: 100%; max-width: 100%; }
+
+/* kickstarter */
+.ks { aspect-ratio: 16 / 9; width: 100%; background: #F7F7F5; color: #1D1D1B; border: 1px solid var(--trait); position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; padding: 4%; gap: 4%; }
+.ks h3 { font: 500 clamp(1.2rem, 3.4vw, 2.6rem)/1.05 var(--f-titre); letter-spacing: -.03em; }
+.ks h3 em { color: #7A5634; font-style: normal; }
+.ks p { font-size: clamp(.75rem, 1.3vw, 1.05rem); color: #6B6A66; margin-top: 10px; }
+.ks .kit svg { width: 100%; height: auto; }
+.tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tier { border: 1px solid var(--trait); background: var(--blanc); padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.tier .sz { font: 500 2.4rem/1 var(--f-titre); letter-spacing: -.03em; }
+.tier .sz small { font: 500 12px/1 var(--f-mesure); color: var(--acier); margin-left: 6px; }
+.ruler { position: relative; height: 72px; border-bottom: 2px solid var(--encre); background: repeating-linear-gradient(90deg, var(--encre) 0 1px, transparent 1px 8px) bottom / 100% 8px no-repeat; }
+.ruler .goal { position: absolute; bottom: 10px; transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; font: 500 11px/1.2 var(--f-mesure); text-align: center; width: 110px; }
+.ruler .goal i { width: 2px; height: 14px; background: var(--point); display: block; }
+
+.files { columns: 2 280px; column-gap: 24px; font: 400 13px/1.9 var(--f-mesure); }
+.files div { break-inside: avoid; }
+footer { padding-block: 40px 64px; border-top: 1px solid var(--encre); color: var(--acier); font: 400 12px/1.6 var(--f-mesure); }
+
+@media (max-width: 900px) {
+  .cover-grid, .cols2, .cols3 { grid-template-columns: minmax(0, 1fr); }
+  .cols4, .tiers, .swatches, .icons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .icons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sheet-head { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .body { margin-left: 0; }
+  .ks { grid-template-columns: minmax(0, 1fr); aspect-ratio: auto; padding: 24px; }
+}
+@media (max-width: 520px) {
+  .cols4, .tiers { grid-template-columns: minmax(0, 1fr); }
+  .cartouche { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cartouche div:nth-child(2) { border-right: 0; }
+  .cartouche div:nth-child(-n+2) { border-bottom: 1px solid var(--encre); }
+  .scale > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+{{sprite}}
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a href="#plateforme"><b>01</b>Plateforme</a>
+    <a href="#nom"><b>02</b>Nom</a>
+    <a href="#logo"><b>03</b>Logo</a>
+    <a href="#couleurs"><b>04</b>Couleurs</a>
+    <a href="#typo"><b>05</b>Typographie</a>
+    <a href="#icones"><b>06</b>Icônes et images</a>
+    <a href="#marqueurs"><b>07</b>Marqueurs</a>
+    <a href="#numerique"><b>08</b>Site et app</a>
+    <a href="#produit"><b>09</b>Produit</a>
+    <a href="#packaging"><b>10</b>Packaging</a>
+    <a href="#kickstarter"><b>11</b>Kickstarter</a>
+    <a href="#fichiers"><b>12</b>Fichiers</a>
+  </div>
+</nav>
+
+<header class="cover">
+  <div class="wrap">
+    <div class="cover-grid">
+      <div>
+        <p class="lbl">Charte de marque · direction « Atelier neutre » · nom provisoire « mire »</p>
+        <h1 style="margin-top:14px">Le pied à coulisse <em>de l'IA.</em></h1>
+        <p class="lede">La direction de Tangify (sa proposition S, avec l'ombre), appliquée à un instrument de mesure : un blanc-gris neutre au grain de papier, des pièces blanches posées sous une lumière franche, un seul accent, le chêne. Tout part d'un détail technique : sur une mire, le point que l'on mesure vraiment est le coin où deux cases noires se touchent. Le logo, la couleur et le ton de la marque sont construits autour de ce point.</p>
+      </div>
+      <div class="logo-plate" aria-label="Logo principal">{{svg:logo/logo-horizontal-couleur.svg}}</div>
+    </div>
+    <div class="cartouche" role="group" aria-label="Cartouche du document">
+      <div><span class="lbl">Document</span><b>Charte graphique</b></div>
+      <div><span class="lbl">Révision</span><b>C · 30/11/2026</b></div>
+      <div><span class="lbl">Statut</span><b>Proposition</b></div>
+      <div><span class="lbl">Sources</span><b>brand/ du dépôt</b></div>
+    </div>
+  </div>
+</header>
+
+<!-- ======================================================= 01 PLATEFORME -->
+<section class="sheet" id="plateforme"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.01<span>Plateforme</span></div>
+    <div><h2>Ce que la marque promet, et comment elle parle.</h2>
+    <p>Les makers et les petits ateliers ont déjà vu passer des scanners « magiques » qui livrent des maillages approximatifs. Notre différence se dit en une ligne et se prouve par des chiffres.</p></div></div>
+  <div class="body">
+    <div class="cols2">
+      <div class="block"><span class="lbl">Promesse</span><p class="promise">Des cotes <em>mesurées</em>, pas estimées.</p></div>
+      <div class="block"><span class="lbl">Mission</span><p>Donner aux IA de conception des mesures vraies, avec leur marge d'erreur, pour que chacun puisse modéliser une pièce réelle en STEP ou STL sans pied à coulisse ni relevé à la main.</p>
+        <span class="lbl" style="margin-top:12px">Signature</span><p><b>FR</b> Le pied à coulisse de l'IA. &nbsp; <b>EN</b> The caliper for AI.</p>
+        <span class="lbl" style="margin-top:12px">Publics</span><p>Makers et impression 3D, petits ateliers et bureaux d'études, réparateurs, fablabs.</p></div>
+    </div>
+    <div class="cols4">
+      <div class="value"><span class="k">V1</span><h3>Exact</h3><p>Chaque chiffre a son unité et sa tolérance. On écrit « 42,10 ± 0,08 mm », jamais « environ 4 cm ».</p></div>
+      <div class="value"><span class="k">V2</span><h3>Franc</h3><p>On montre la marge d'erreur, les photos à refaire, les limites du système. La confiance vient de là.</p></div>
+      <div class="value"><span class="k">V3</span><h3>Atelier</h3><p>Pensé pour ceux qui fabriquent : sobre, robuste, rangeable sur un établi, réparable.</p></div>
+      <div class="value"><span class="k">V4</span><h3>Ouvert</h3><p>Formats standards (STEP, STL, zip), mode local sans compte, mires imprimables gratuites.</p></div>
+    </div>
+    <div class="cols2">
+      <div class="block"><span class="lbl">Personnalité</span><p>Un régleur d'atelier expérimenté : calme, précis, serviable. Il ne s'emballe pas, il vérifie. Il explique un résultat en une phrase et donne le chiffre.</p><p>Mêmes règles d'écriture que les chartes Tangify : phrases courtes et factuelles, honnêtes sur les limites ; on vouvoie ; pas de point d'exclamation, pas d'emoji ; jamais de témoignage, de chiffre ou de délai inventé.</p></div>
+      <div class="block"><span class="lbl">Vocabulaire</span>
+        <p><b>On dit :</b> cote, mesure, marge, tolérance, mire, repère, étalonnage, pièce, modèle, prise de vue.</p>
+        <p><b>On évite :</b> magique, révolutionnaire, innovant, premium, solutions, scan instantané, l'IA devine, parfait, 100 % précis, « En savoir plus ».</p></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Situation</th><th>On écrit</th><th>On n'écrit pas</th></tr></thead>
+      <tbody>
+        <tr><td>Résultat de mesure</td><td class="ok">Diamètre 42,10 mm, marge ± 0,08 mm sur 9 photos.</td><td class="ko">Votre pièce a été scannée avec une précision incroyable !</td></tr>
+        <tr><td>Photo floue</td><td class="ok">La photo 4 est floue. Reprenez-la sans bouger le plateau.</td><td class="ko">Oups, quelque chose s'est mal passé !</td></tr>
+        <tr><td>Accroche publicitaire</td><td class="ok">Photographiez la pièce. Recevez ses vraies cotes.</td><td class="ko">La révolution de la modélisation 3D par l'IA.</td></tr>
+        <tr><td>Limite</td><td class="ok">Les pièces transparentes ou chromées se mesurent mal : poudrez-les.</td><td class="ko">Fonctionne avec tous les objets.</td></tr>
+      </tbody></table></div>
+  </div>
+</div></section>
+
+<!-- ======================================================= 02 NOM -->
+<section class="sheet" id="nom"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.02<span>Nom</span></div>
+    <div><h2>Quatre pistes de nom, domaines vérifiés.</h2>
+    <p>Disponibilité relevée le 29/11/2026 sur un registraire, sans rien réserver. Les noms courts en .com sont presque tous pris. Un dépôt de marque (INPI, EUIPO) reste à vérifier avant tout choix.</p></div></div>
+  <div class="body">
+    <div class="tbl"><table>
+      <thead><tr><th>Nom</th><th>Idée</th><th>Domaines</th><th>Points d'attention</th></tr></thead>
+      <tbody>
+        <tr class="reco"><td><b style="font:600 1.25rem var(--f-titre)">mire</b><br><span class="lbl">recommandé</span></td><td>La mire est l'objet que l'on photographie et la cible que l'on vise. Court, déjà adopté dans le site et l'app.</td><td><span class="pill ok">mirecad.com libre</span> <span class="pill ok">mire3d.com libre</span> <span class="pill ko">mire.app pris</span> <span class="pill ko">getmire.com pris</span></td><td>En anglais, <i>mire</i> veut dire « bourbier ». Gênant pour Kickstarter, acceptable avec le logo et la signature. Le mot est générique en français, donc la marque se protège sous forme figurative (logo).</td></tr>
+        <tr><td><b style="font:600 1.25rem var(--f-titre)">Cotis</b></td><td>De « coter » une pièce. Se prononce pareil en français et en anglais.</td><td><span class="pill ok">cotis.app libre</span> <span class="pill ko">cotis.com pris</span></td><td>« Cotis » évoque aussi les cotisations en français familier. Distinctif et facile à déposer.</td></tr>
+        <tr><td><b style="font:600 1.25rem var(--f-titre)">Étalon</b></td><td>L'étalon est la référence de mesure. Colle à la calibration par exemplaire.</td><td><span class="pill ok">etalon3d.com libre</span> <span class="pill ko">etalona.com pris</span></td><td>Double sens (le cheval). L'accent se perd à l'international. Nom générique, plus dur à protéger.</td></tr>
+        <tr><td><b style="font:600 1.25rem var(--f-titre)">Vernieo</b></td><td>Du vernier, l'échelle du pied à coulisse, aussi présente sur l'anneau du plateau.</td><td><span class="pill ok">vernieo.com libre</span> <span class="pill ko">vernio.com pris</span> <span class="pill ko">vernier.app pris</span></td><td>Nom inventé, donc facile à déposer, mais moins immédiat. « Vernier » est une marque d'instruments existante : vérifier le risque de confusion.</td></tr>
+      </tbody></table></div>
+    <p class="cap"><b>Signature de maison.</b> La charte reprend la proposition S de Tangify, vers laquelle tu penches ; elle n'est pas encore validée côté Tangify, et la charte de mire suivra ton choix final. Le produit peut être signé « par Tangify » (mention en Plex Mono sous le logo, sur l'emballage et le site), ce qui relie l'instrument à l'atelier et à ses plugins Fusion. À décider avec le choix du nom.</p>
+    <p class="cap">Pistes écartées après vérification : Nonius (société existante, domaines pris), Datum (datum3d.com et datumo.com pris), Gabarit, Repère, Tolera, Calipa, Kalibre (domaines .app ou .com pris). La charte est construite pour que le nom se change en une commande : le logotype est régénéré par <code>brand/tools/build_brand.py</code>, le symbole reste.</p>
+  </div>
+</div></section>
+
+<!-- ======================================================= 03 LOGO -->
+<section class="sheet" id="logo"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.03<span>Logo</span></div>
+    <div><h2>Deux cases qui se touchent, et le point que l'on mesure.</h2>
+    <p>Le symbole est un fragment de damier de mire : deux cases encre réunies par un coin. Ce coin est le repère que le moteur localise au centième de pixel ; le point chêne le désigne. Le même point remplace le point du « i » dans le logotype, composé en Schibsted Grotesk SemiBold, en minuscules, comme le texte de la proposition S de Tangify.</p></div></div>
+  <div class="body">
+    <div class="cols2">
+      <div><div class="fig">{{svg:logo/logo-horizontal-couleur.svg}}</div><p class="cap"><b>Horizontal, couleur.</b> Version principale, encre sur le blanc-gris de la page.</p></div>
+      <div><div class="fig dark">{{svg:logo/logo-horizontal-inverse.svg}}</div><p class="cap"><b>Horizontal, inversé.</b> Sur encre, photos sombres, socle du kit.</p></div>
+    </div>
+    <div class="cols4">
+      <div><div class="fig">{{svg:logo/logo-vertical-couleur.svg}}</div><p class="cap"><b>Vertical.</b> Packaging, formats carrés.</p></div>
+      <div><div class="fig">{{svg:logo/symbole-couleur.svg}}</div><p class="cap"><b>Symbole seul.</b> Icône, avatar, gravure.</p></div>
+      <div><div class="fig">{{svg:logo/logo-horizontal-noir.svg}}</div><p class="cap"><b>Noir.</b> Une couleur, tampon, gravure laser.</p></div>
+      <div><div class="fig orange">{{svg:logo/logo-horizontal-blanc.svg}}</div><p class="cap"><b>Blanc.</b> Sur chêne ou sur photo.</p></div>
+    </div>
+    <div class="cols2">
+      <div class="block"><div class="fig">{{svg:logo/construction.svg}}</div>
+        <p class="cap"><b>Construction.</b> L'unité est la <b>case</b> : la moitié du symbole. Zone de protection : une case de chaque côté (carrés chêne). Écart entre symbole et logotype : une demi-case. Le symbole a la hauteur du logotype, du pied des lettres au haut du point.</p></div>
+      <div class="block">
+        <span class="lbl">Tailles minimales</span>
+        <div class="tbl"><table><tbody>
+          <tr><td>Logo horizontal</td><td class="mono">72 px · 18 mm</td></tr>
+          <tr><td>Symbole seul</td><td class="mono">16 px · 5 mm</td></tr>
+          <tr><td>Gravure laser (symbole)</td><td class="mono">8 mm</td></tr>
+        </tbody></table></div>
+        <span class="lbl" style="margin-top:12px">Interdits</span>
+        <ul class="clean no">
+          <li>Le symbole à l'intérieur de la boîte ou près des mires : il ressemble à un coin de damier et peut perturber la détection.</li>
+          <li>Tourner le symbole, inverser l'ordre des cases ou déplacer le point.</li>
+          <li>Changer la couleur du point (seulement chêne, ou ton sur ton en monochrome).</li>
+          <li>Déformer, ajouter une ombre, un dégradé ou un contour.</li>
+          <li>Placer le logo couleur sur une photo chargée sans aplat.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cols3">
+      <div><div class="fig" style="background:#DDDCDA;padding:28px">{{svg:app-icon/app-icon-sombre-1024.svg}}</div><p class="cap"><b>Icône d'app, sombre (principale).</b> Fichier carré 1024 px, le masque arrondi est appliqué par iOS et Android. Graduations de réglet en pied.</p></div>
+      <div><div class="fig" style="background:#DDDCDA;padding:28px">{{svg:app-icon/app-icon-clair-1024.svg}}</div><p class="cap"><b>Icône d'app, claire.</b> Pour les thèmes d'icônes clairs et le web clip.</p></div>
+      <div><div class="fig" style="background:#DDDCDA;padding:28px"><div style="display:flex;gap:18px;align-items:end"><div style="width:64px">{{svg:app-icon/favicon.svg}}</div><div style="width:32px">{{svg:app-icon/favicon.svg}}</div><div style="width:16px">{{svg:app-icon/favicon.svg}}</div></div></div><p class="cap"><b>Favicon.</b> 64, 32 et 16 px, symbole plein cadre.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ======================================================= 04 COULEURS -->
+<section class="sheet" id="couleurs"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.04<span>Couleurs</span></div>
+    <div><h2>Blanc-gris, encre, et un peu de chêne.</h2>
+    <p>La palette de la proposition S de Tangify : un blanc-gris neutre plutôt qu'un papier beige, un aplat gris pour poser les pièces, une encre presque noire, et un seul accent, le chêne. Il marque le point mesuré et couvre moins de 3 % d'une surface.</p></div></div>
+  <div class="body">
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#F7F7F5;border-bottom:1px solid var(--trait)"><i style="color:#1D1D1B">Aa</i></div><div class="meta"><b>Page</b>#F7F7F5 · RVB 247 247 245<br>Le fond de tout, grain papier<br>Coque du kit ≈ RAL 9016 mat</div></div>
+      <div class="sw"><div class="chip" style="background:#DDDCDA"><i style="color:#1D1D1B">Aa</i></div><div class="meta"><b>Aplat</b>#DDDCDA · RVB 221 220 218<br>Scène des rendus, panneaux, pied de page</div></div>
+      <div class="sw"><div class="chip" style="background:#D2D1CF"></div><div class="meta"><b>Sous les pièces</b>#D2D1CF<br>Le sol d'une pièce posée, l'ombre franche</div></div>
+      <div class="sw"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid var(--trait)"></div><div class="meta"><b>Pièce</b>#FFFFFF<br>Pièces blanches pleines, cartes, champs</div></div>
+      <div class="sw"><div class="chip" style="background:#1D1D1B"><i style="color:#F7F7F5">Aa</i></div><div class="meta"><b>Encre</b>#1D1D1B · 15,7:1 sur page<br>Logo, titres, texte, bouton<br>Plateau tournant ≈ RAL 9005 mat</div></div>
+      <div class="sw"><div class="chip" style="background:#6B6A66"><i style="color:#F7F7F5">Aa</i></div><div class="meta"><b>Gris</b>#6B6A66 · 5,05:1 sur page<br>Texte secondaire, légendes, cotes</div></div>
+      <div class="sw"><div class="chip" style="background:#A67B52"><i style="color:#1D1D1B">Aa</i></div><div class="meta"><b>Chêne</b>#A67B52 · 3,5:1<br>Le point mesuré, une seule pièce<br>Molette du kit en chêne massif</div></div>
+      <div class="sw"><div class="chip" style="background:#7A5634"><i style="color:#F7F7F5">Aa</i></div><div class="meta"><b>Chêne foncé</b>#7A5634 · 6,1:1<br>Petit texte et liens accentués</div></div>
+    </div>
+    <div class="block"><span class="lbl">Proportions sur une page ou un emballage</span>
+      <div class="ratio"><span style="flex:60;background:#F7F7F5;color:#1D1D1B">page 60 %</span><span style="flex:25;background:#DDDCDA;color:#1D1D1B">aplat, pièces 25 %</span><span style="flex:12;background:#1D1D1B;color:#F7F7F5">encre</span><span style="flex:3;background:#A67B52"></span></div>
+      <p class="cap">Le chêne reste sous 3 % : le point du logo, le déclencheur de l'app, la molette du kit. Le bouton plein est en encre. Pas de bleu de marque : les seuls bleus sont ceux du disque de mesure. Les états (succès <span style="color:var(--ok)">vert</span>, alerte <span style="color:var(--alerte)">ambre</span>, erreur <span style="color:var(--erreur)">rouge</span>) sont des couleurs d'interface, pas de marque.</p></div>
+    <div class="panel block">
+      <span class="lbl">Couleurs fonctionnelles du système de mesure (réservées)</span>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <span style="width:36px;height:36px;background:#000;display:inline-block"></span><span style="width:36px;height:36px;background:#fff;border:1px solid var(--trait);display:inline-block"></span><span style="width:36px;height:36px;background:#0072BC;display:inline-block"></span><span style="width:36px;height:36px;background:#00A651;display:inline-block"></span><span style="width:36px;height:36px;background:#9A9A9A;display:inline-block"></span>
+        <span class="mono" style="color:var(--acier)">noir N100 · blanc · bleu disque #0072BC · vert disque #00A651 · gris logo N45</span>
+      </div>
+      <p>Ces couleurs appartiennent au moteur de mesure : marqueurs, fonds de segmentation du plateau, pastilles de balance des couleurs. La charte ne les modifie pas et ne les utilise jamais comme couleurs de marque. Valeurs fixées avec le fil « système visuel du plateau ».</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ======================================================= 05 TYPO -->
+<section class="sheet" id="typo"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.05<span>Typographie</span></div>
+    <div><h2>Schibsted Grotesk, et une mono pour les cotes.</h2>
+    <p>La police de la proposition S de Tangify : une grotesque aux bouts un peu carrés et aux courbes rondes, dans la famille des « Roboto, Grotesk » de ton moodboard. IBM Plex Mono s'y ajoute pour les cotes, propre à mire. Les deux sont sous licence SIL Open Font License.</p></div></div>
+  <div class="body">
+    <div class="cols2">
+      <div class="spec"><span class="lbl">Schibsted Grotesk · 400 / 500 / 600</span><span class="big" style="font-family:var(--f-texte);font-weight:500;letter-spacing:-.03em">Aa 42</span><p>Titres en 500 avec une approche de −0,03 em, texte en 400, étiquettes et boutons en 600. Casse de phrase, tout aligné à gauche.</p></div>
+      <div class="spec"><span class="lbl">IBM Plex Mono · 400 / 500</span><span class="big" style="font-family:var(--f-mesure);font-weight:500">42,10</span><p>Seulement les données : cotes, tolérances, n° de série, formats de fichier. Chiffres tabulaires.</p></div>
+    </div>
+    <div class="scale panel">
+      <div><span class="lbl">titre 1 · 112</span><span style="font:500 clamp(2.4rem,7vw,5rem)/1 var(--f-titre);letter-spacing:-.035em">Cotes vraies.</span></div>
+      <div><span class="lbl">titre 2 · 52</span><span style="font:500 clamp(1.8rem,4vw,3.25rem)/1.08 var(--f-titre);letter-spacing:-.028em">Photographiez la pièce</span></div>
+      <div><span class="lbl">titre 3 · 24</span><span style="font:500 1.5rem/1.25 var(--f-titre);letter-spacing:-.01em">Neuf photos, une marge d'erreur</span></div>
+      <div><span class="lbl">texte · 17</span><span>Tournez d'un cran entre chaque photo. L'app vous dit quelle photo refaire, et pourquoi.</span></div>
+      <div><span class="lbl">légende · 13</span><span style="font-size:13px;color:var(--acier)">Support moteur, PETG, 9 photos</span></div>
+      <div><span class="lbl">cote · mono 15</span><span><span class="chipcote">Ø 42,10 <small>± 0,08 mm</small></span></span></div>
+    </div>
+    <ul class="clean">
+      <li>Nombres à la française dans les textes français : virgule décimale, espace insécable avant l'unité (42,10 mm). En anglais : 42.10 mm.</li>
+      <li>Une cote mesurée s'écrit toujours avec sa tolérance : <code>42,10 ± 0,08 mm</code>.</li>
+      <li>Titres en casse de phrase, <code>text-wrap: balance</code>. Pas de capitales hors des étiquettes Mono.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ======================================================= 06 ICONES -->
+<section class="sheet" id="icones"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.06<span>Icônes et images</span></div>
+    <div><h2>Des icônes dessinées comme des plans.</h2>
+    <p>Grille de 24 px, trait de 1,5 px, extrémités et angles vifs, comme les filets fins de Tangify. Pas de pictogrammes arrondis ni de couleur dans l'icône : elle prend la couleur du texte.</p></div></div>
+  <div class="body">
+    <div class="icons">{{icons}}</div>
+    <div class="cols2">
+      <div class="block"><span class="lbl">Photographie</span>
+        <ul class="clean yes">
+          <li>De vraies pièces d'atelier : supports imprimés, pièces de rechange, engrenages, boîtiers. Usure et traces d'outil bienvenues.</li>
+          <li>Lumière douce et neutre (5000 K), ombres courtes, fond blanc-gris neutre. Les rendus du kit suivent ceux de Tangify : pièces blanches pleines posées sur l'aplat #DDDCDA, ombre franche à 45°, jamais au trait.</li>
+          <li>Mains au travail, cadrage serré, téléphone en situation réelle.</li>
+          <li>Un résultat se montre avec ses cotes : la photo de la pièce, sa cote en surimpression, en Plex Mono sur un filet fin.</li>
+        </ul></div>
+      <div class="block"><span class="lbl">À éviter</span>
+        <ul class="clean no">
+          <li>Images générées par IA, néons, hologrammes, cerveaux lumineux, robots.</li>
+          <li>Rendus 3D trop parfaits présentés comme des résultats de mesure.</li>
+          <li>Banques d'images de bureaux et de sourires.</li>
+          <li>Promesses visuelles non tenues : une pièce chromée ou transparente montrée comme mesurée.</li>
+        </ul></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ======================================================= 07 MARQUEURS -->
+<section class="sheet" id="marqueurs"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.07<span>Marqueurs</span></div>
+    <div><h2>Le damier comme signature, sans jamais publier un vrai marqueur.</h2>
+    <p>Le motif de marqueurs est l'image la plus reconnaissable du produit. On s'en sert partout dans la communication, avec trois règles validées avec le fil « système visuel du plateau ».</p></div></div>
+  <div class="body">
+    <div class="cols3">
+      <div class="value"><span class="k">R1</span><h3>La boîte reste un instrument</h3><p>À l'intérieur de la boîte, les zones de mesure sont strictement noir N100 et blanc, mats. Aucune couleur de marque, aucun symbole. Seul le logotype en gris N45 (25 mm de large au plus en taille M) est admis dans la bande avant droite du plateau fixe.</p></div>
+      <div class="value"><span class="k">R2</span><h3>La couleur va autour</h3><p>Le chêne et le logo vont sur le socle, les tranches, l'extérieur des murs et la bande haute de 10 mm masquée par la corniche lumière, toujours en mat.</p></div>
+      <div class="value"><span class="k">R3</span><h3>Des faux marqueurs en communication</h3><p>Hors du produit, on n'utilise que des marqueurs décoratifs : leur bordure noire est interrompue par une encoche, donc aucun détecteur ne les valide et aucun identifiant réel n'est publié. Chaque nouveau visuel passe au détecteur du moteur avant diffusion.</p></div>
+    </div>
+    <div class="cols2">
+      <div><div class="fig" style="padding:0">{{svg:motif/trame-damier.svg}}</div><p class="cap"><b>Trame damier.</b> Fonds de page, intérieur de couvercle, arrière-plans de vidéo. Toujours en noir et blanc, jamais teintée.</p></div>
+      <div class="block">
+        <div class="cols3" style="gap:12px">
+          <div class="fig">{{svg:motif/faux-marqueur-1.svg}}</div><div class="fig">{{svg:motif/faux-marqueur-2.svg}}</div><div class="fig">{{svg:motif/faux-marqueur-3.svg}}</div>
+        </div>
+        <p class="cap"><b>Faux marqueurs.</b> Grille 6 × 6, bordure entaillée d'une case : c'est la marque visible d'un motif décoratif.</p>
+        <div class="fig dark" style="padding:0;margin-top:8px">{{svg:motif/bande-mesure.svg}}</div>
+        <p class="cap"><b>Bande de mesure.</b> Les marqueurs se résolvent en points, jusqu'au point chêne mesuré. Bandeaux de site, rubans d'emballage, génériques vidéo.</p>
+      </div>
+    </div>
+    <div class="panel block">
+      <span class="lbl">Second langage graphique : la cotation</span>
+      <svg viewBox="0 0 640 170" role="img" aria-label="Exemple de cotation" style="width:100%;height:auto">
+        <rect x="120" y="40" width="300" height="90" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="200" cy="85" r="24" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="340" cy="85" r="24" fill="none" stroke="currentColor" stroke-width="2"/>
+        <g stroke="var(--cote)" fill="var(--cote)" stroke-width="1">
+          <path d="M120 30V12M420 30V12M120 20H420" fill="none"/><path d="M120 20l9-4v8zM420 20l-9-4v8z" stroke="none"/>
+          <path d="M430 40h28M430 130h28M448 40v90" fill="none"/><path d="M448 40l-4 9h8zM448 130l-4-9h8z" stroke="none"/>
+          <path d="M183 102L160 150h-30" fill="none"/>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="13" fill="var(--cote)" font-weight="500">
+          <text x="270" y="15" text-anchor="middle">120,00 ± 0,10</text>
+          <text x="466" y="90">36,00 ± 0,08</text>
+          <text x="20" y="154">Ø 18,20 ± 0,05</text>
+        </g>
+      </svg>
+      <p>Lignes de cote et de rappel fines (1 px) en encre 2, flèches pleines, valeurs en Plex Mono avec leur tolérance. Pas de bleu : il appartient au disque de segmentation. On s'en sert pour légender les produits, les photos de résultats et les schémas, comme sur un plan.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ======================================================= 08 NUMERIQUE -->
+<section class="sheet" id="numerique"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.08<span>Site et app</span></div>
+    <div><h2>Les mêmes tokens pour le site, l'espace client et l'app.</h2>
+    <p>Le site (PR 4) avait déjà posé la direction « planche de dessin technique ». La charte la formalise : les noms de variables du site sont conservés, <code>brand/tokens/tokens.css</code> s'importe tel quel.</p></div></div>
+  <div class="body">
+    <div class="cols2">
+      <div class="block">
+        <div class="phone" aria-label="Maquette de l'écran de capture">
+          <div class="top"><span>Pièce · support moteur</span><span>4 / 9</span></div>
+          <div class="view">
+            <svg viewBox="0 0 200 300" style="width:100%;height:100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="200" height="300" fill="#6B6A66"/>
+              <ellipse cx="100" cy="190" rx="78" ry="34" fill="#0072BC"/>
+              <path d="M70 185l20-40h30l14 40z" fill="#D2D1CF"/><path d="M70 185h64v10H70z" fill="#A9A8A3"/>
+              <g fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity=".85"><path d="M18 18h22M18 18v22M182 18h-22M182 18v22M18 282h22M18 282v-22M182 282h-22M182 282v-22"/></g>
+              <g stroke="#A9A8A3" fill="#A9A8A3"><path d="M70 130v-14M134 130v-14M70 122h64" fill="none"/></g>
+              <text x="102" y="112" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#A9A8A3">64,2 mm</text>
+              <rect x="56" y="250" width="88" height="20" rx="3" fill="#1D1D1B" opacity=".8"/><text x="100" y="264" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#F7F7F5">Mire détectée · 31 coins</text>
+            </svg>
+          </div>
+          <div class="bot">
+            <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div style="font:500 11px/1.3 var(--f-texte);text-align:center">Tournez le plateau d'un cran, puis prenez la photo.</div>
+            <div class="shutter"><i></i></div>
+          </div>
+        </div>
+        <p class="cap" style="text-align:center"><b>App, écran de capture.</b> Le déclencheur porte le chêne ; la progression montre les photos faites (encre) et la suivante (chêne).</p>
+      </div>
+      <div class="block">
+        <div class="panel block">
+          <span class="lbl">Composants clés</span>
+          <div class="ui-row"><button class="btn primary" type="button">Générer le modèle · 2 crédits</button><button class="btn" type="button">Exporter le zip</button></div>
+          <div class="ui-row"><span class="chipcote">Ø 42,10 <small>± 0,08 mm</small></span><span class="pill ok">dans la tolérance</span><span class="pill mid">photo 4 à refaire</span></div>
+          <p class="cap">Un seul bouton plein par vue : fond encre, texte blanc-gris, 44 px de haut, un verbe et un objet. Une cote mesurée a toujours sa puce avec la marge.</p>
+        </div>
+        <pre class="tok"><span class="c">/* brand/tokens/tokens.css (extrait) */</span>
+:root {
+  --paper: <span class="v">#F7F7F5</span>;   <span class="c">/* page */</span>
+  --sunken: <span class="v">#DDDCDA</span>;  <span class="c">/* aplat */</span>
+  --ink: <span class="v">#1D1D1B</span>;     <span class="c">/* encre */</span>
+  --brand-point: <span class="v">#A67B52</span>; <span class="c">/* chêne */</span>
+  --accent: <span class="v">#7A5634</span>;  <span class="c">/* chêne foncé */</span>
+  --shadow-posee: 6px 6px 0 <span class="v">#D2D1CF</span>;
+  --f-body: "Schibsted Grotesk", …;
+  --f-mono: "IBM Plex Mono", …;
+  --r: 6px;
+}</pre>
+        <ul class="clean">
+          <li>Un seul bouton plein (encre) par vue, posé avec une ombre franche. Les actions secondaires restent en contour, filet de 1 px.</li>
+          <li>Thème « nuit » fourni (page et encre inversées, chêne foncé éclairci à <code>#C49A6C</code>) pour les bandes inversées et les pieds de page.</li>
+          <li>Angles à peine arrondis, 4 à 6 px.</li>
+          <li>Grille de 12 colonnes, marge 64 px, gouttière 24 px, 1312 px max. Tout s'aligne à gauche, beaucoup d'air. Fond blanc-gris avec un grain de papier à 3 % (facultatif). Pas d'ombre floue : seulement l'ombre franche des pièces posées.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ======================================================= 09 PRODUIT -->
+<section class="sheet" id="produit"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.09<span>Produit</span></div>
+    <div><h2>Un instrument blanc-gris, avec du chêne là où on le touche.</h2>
+    <p>Le kit reprend l'atelier neutre : une coque blanc-gris mate, un plateau tournant encre, l'intérieur noir et blanc pour la mesure, et quelques touches chêne sur la molette, les index et les connecteurs. Le chêne ne touche jamais un marqueur.</p></div></div>
+  <div class="body">
+    <div class="cols2">
+      <div><div class="fig" style="background:var(--creux);border-color:var(--trait)">{{svg:kit/kit-M-iso.svg}}</div><p class="cap"><b>Kit M, vue de principe.</b> Socle blanc-gris posé avec son ombre franche, plateau fixe et murs en mire noir et blanc, plateau tournant encre à anneau gradué et disque bleu, molette chêne en façade, liseré chêne au sommet des murs (bande masquée par la corniche lumière).</p></div>
+      <div class="block">
+        <span class="lbl">Matériaux et finitions</span>
+        <div class="mat"><i style="background:#F7F7F5"></i><div><b>Socle, extérieur des murs, bras, module lumière</b><br>PC/ABS teinté masse blanc-gris ≈ RAL 9016, grain fin mat (VDI 24–27). Arêtes à peine arrondies.</div></div>
+        <div class="mat"><i style="background:#1D1D1B"></i><div><b>Plateau tournant, corniches lumière, pieds</b><br>Encre ≈ RAL 9005 mat ou aluminium anodisé noir.</div></div>
+        <div class="mat"><i style="background:repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0 / 14px 14px"></i><div><b>Plateau fixe, intérieur des murs, disque</b><br>Impression N100 sur blanc, stratifié mat anti-reflet. Valeurs fixées par le fil plateau.</div></div>
+        <div class="mat"><i style="background:#A67B52"></i><div><b>Molette et index 0°</b><br>Chêne massif huilé : la seule pièce en chêne, comme la « dernière pièce posée » de Tangify. Capots de connecteurs en encre.</div></div>
+        <p class="cap">Une variante « Atelier noir » (coque encre, molette chêne) reste possible pour une série spéciale ou la gamme Pro. Une coque claire marque plus vite à l'usage : prévoir un échantillon avant de trancher.</p>
+        
+<span class="lbl" style="margin-top:10px">Marquage</span>
+        <ul class="clean">
+          <li><b>Façade du socle :</b> logotype tampographié encre sur la coque, à gauche ; molette chêne au centre.</li>
+          <li><b>Plateau fixe :</b> logotype gris N45 dans la bande avant droite, 25 mm de large au plus en M (pas de symbole).</li>
+          <li><b>Mur arrière :</b> numéro de série en clair, Plex Mono, gris N75, à côté de sa bande codée.</li>
+          <li><b>Dessous :</b> plaque signalétique gravée : modèle, taille, n° de série, QR d'activation, CE, DEEE, « Conçu en France ».</li>
+          <li><b>Bras et module lumière :</b> symbole tampographié 8 mm en encre sur le capot.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cols2">
+      <div class="panel block">
+        <span class="lbl">Certificat d'étalonnage (dans chaque boîte)</span>
+        <div style="border:1.5px solid var(--encre);padding:16px;display:grid;gap:10px;background:var(--blanc)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="width:110px">{{svg:logo/logo-horizontal-couleur.svg}}</div><span class="lbl">Certificat d'étalonnage</span></div>
+          <div class="tbl" style="border:0"><table class="mono"><tbody>
+            <tr><td>Modèle</td><td>Kit M · plateau Ø 160</td></tr>
+            <tr><td>N° de série</td><td>M-004217</td></tr>
+            <tr><td>Étalonné le</td><td>12/03/2027</td></tr>
+            <tr><td>Écart mesuré sur cales</td><td>± 0,06 mm (25 / 50 / 100 mm)</td></tr>
+          </tbody></table></div>
+          <p class="cap">Exemple. Le certificat matérialise la promesse : chaque kit est mesuré en usine et lié au compte du client.</p>
+        </div>
+      </div>
+      <div class="block"><span class="lbl">Gamme S · M · L</span>
+        <p>Même dessin pour les trois tailles. La taille se lit sur une pastille Mono gravée en façade (<code>S 160</code>, <code>M 240</code>, <code>L 360</code>) et sur la tranche de l'emballage. Les modules (bras MagSafe, pince, lumière) reprennent la coque blanc-gris et un détail chêne au point de fixation.</p>
+        <p class="cap">Formats carrés en cours de mise à jour dans le fil plateau ; les règles ci-dessus ne dépendent pas des cotes.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ======================================================= 10 PACKAGING -->
+<section class="sheet" id="packaging"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.10<span>Packaging</span></div>
+    <div><h2>Une boîte qui ressemble à un plan.</h2>
+    <p>Carton blanc mat, imprimé en deux teintes seulement (encre et aplat gris) pour réduire le coût et l'encre. La face avant montre le kit en dessin au trait coté. Le couvercle intérieur porte la trame damier et le QR de démarrage.</p></div></div>
+  <div class="body">
+    <div class="cols2">
+      <div class="fig" style="background:var(--creux)">
+        <svg class="box3d" viewBox="0 0 400 300" role="img" aria-label="Maquette de boîte">
+          <polygon points="200,40 350,95 200,150 50,95" fill="#EDEDEA" stroke="#1D1D1B" stroke-width="1"/>
+          <polygon points="50,95 200,150 200,270 50,215" fill="#FFFFFF" stroke="#1D1D1B" stroke-width="1"/>
+          <polygon points="200,150 350,95 350,215 200,270" fill="#DDDCDA" stroke="#1D1D1B" stroke-width="1"/>
+          <polygon points="50,198 200,253 200,258 50,203" fill="#A67B52"/>
+          <polygon points="200,253 350,198 350,203 200,258" fill="#A67B52"/>
+          <g transform="matrix(.866,.5,0,1,62,108)">
+            <text font-family="Schibsted Grotesk, sans-serif" font-weight="600" font-size="24" fill="#1D1D1B">mire</text>
+            <text y="18" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="#6B6A66">KIT DE MESURE · TAILLE M</text>
+            <g transform="translate(18 34)" fill="none" stroke="#1D1D1B" stroke-width="1">
+              <path d="M0 40l40-14 40 14-40 14z"/><path d="M0 40v14l40 14 40-14V40"/><path d="M0 40V4l40-14v36M40-10l40 14v36"/>
+              <ellipse cx="40" cy="40" rx="20" ry="7"/>
+            </g>
+            <g stroke="#6B6A66" fill="#6B6A66" font-family="IBM Plex Mono, monospace" font-size="6"><path d="M18 116l40 14" fill="none"/><text x="20" y="134" stroke="none">240 mm</text></g>
+          </g>
+          <g transform="matrix(.866,-.5,0,1,212,152)">
+            <text font-family="IBM Plex Mono, monospace" font-size="7" fill="#1D1D1B" y="16">DANS LA BOÎTE</text>
+            <text font-family="Schibsted Grotesk, sans-serif" font-size="7" fill="#6B6A66" y="30">1 socle et plateau tournant</text>
+            <text font-family="Schibsted Grotesk, sans-serif" font-size="7" fill="#6B6A66" y="40">2 murs de mire, 1 disque bleu, 1 vert</text>
+            <text font-family="Schibsted Grotesk, sans-serif" font-size="7" fill="#6B6A66" y="50">1 certificat d'étalonnage</text>
+            <text font-family="IBM Plex Mono, monospace" font-size="20" font-weight="600" fill="#1D1D1B" y="80">M</text>
+          </g>
+        </svg>
+      </div>
+      <div class="block">
+        <span class="lbl">Principes</span>
+        <ul class="clean">
+          <li><b>Face avant :</b> logo vertical, dessin au trait du kit avec deux lignes de cote fines, signature « Le pied à coulisse de l'IA ».</li>
+          <li><b>Aplat gris :</b> un bandeau #DDDCDA en pied sur les quatre faces, avec les graduations du réglet en encre ; la seule touche de chêne est la molette du kit dessiné.</li>
+          <li><b>Tranche :</b> la lettre de taille en très grand (S, M, L), lisible en rayon et en entrepôt.</li>
+          <li><b>Dos :</b> trois étapes illustrées (poser, photographier, recevoir les cotes), contenu, compatibilités (iPhone, Android, Claude, Fusion 360).</li>
+          <li><b>Intérieur du couvercle :</b> trame damier décorative, QR « Commencer ici », numéro de série rappelé.</li>
+          <li><b>Calage :</b> carton moulé brut, sans plastique ; le certificat est posé en premier, sous le couvercle.</li>
+        </ul>
+        <span class="lbl" style="margin-top:12px">Ordre de déballage</span>
+        <p>Certificat → guide d'une page → murs → socle et plateau → disques → accessoires. Chaque étage porte un numéro Mono de 1 à 4 imprimé en encre.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ======================================================= 11 KICKSTARTER -->
+<section class="sheet" id="kickstarter"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.11<span>Kickstarter</span></div>
+    <div><h2>Une campagne qui prouve par les chiffres.</h2>
+    <p>Kickstarter récompense les preuves. Chaque visuel montre une vraie pièce, sa cote mesurée et sa marge, et l'écart avec un pied à coulisse. Pas de rendu flatteur sans mesure.</p></div></div>
+  <div class="body">
+    <div>
+      <div class="ks" aria-label="Maquette de l'image de campagne 16:9">
+        <div>
+          <div style="width:min(180px,40%)">{{svg:logo/logo-horizontal-couleur.svg}}</div>
+          <h3 style="margin-top:6%">Photographiez la pièce.<br><em>Recevez ses vraies cotes.</em></h3>
+          <p>Le kit de mesure qui donne à Claude et à votre CAO des dimensions au dixième, pas des estimations.</p>
+          <div style="margin-top:5%;display:flex;gap:8px;flex-wrap:wrap"><span class="chipcote" style="background:transparent;border-color:#6B6A66;color:#1D1D1B">Ø 42,10 <small style="color:#6B6A66">± 0,08 mm</small></span></div>
+        </div>
+        <div class="kit">{{svg:kit/kit-M-iso.svg}}</div>
+      </div>
+      <p class="cap"><b>Image de projet 16:9 (1024 × 576 minimum).</b> Fond blanc-gris, kit en vue isométrique posé avec son ombre, promesse en deux lignes, une puce de cote réelle. Le même gabarit sert à la vignette vidéo.</p>
+    </div>
+    <div class="block"><span class="lbl">Paliers de contreparties</span>
+      <div class="tiers">
+        <div class="tier"><span class="sz">App<small>logiciel</small></span><p>12 mois Pro, mires PDF, connecteur Claude.</p><span class="lbl">Supporter</span></div>
+        <div class="tier"><span class="sz">S<small>160</small></span><p>Petites pièces, visserie, bijoux. Kit manuel.</p><span class="lbl">Early bird</span></div>
+        <div class="tier" style="border-color:var(--point);border-width:2px"><span class="sz">M<small>240</small></span><p>Le format de lancement. Pièces d'impression 3D courantes.</p><span class="lbl" style="color:var(--point-fonce)">Recommandé</span></div>
+        <div class="tier"><span class="sz">L<small>360</small></span><p>Carters, boîtiers, pièces auto. Bras et lumière inclus.</p><span class="lbl">Atelier</span></div>
+      </div>
+      <p class="cap">Prix à fixer avec le chiffrage du fil scanner. Chaque palier a la même carte : lettre de taille en Schibsted Grotesk, plateau en Mono, une phrase d'usage, une étiquette.</p>
+    </div>
+    <div class="block"><span class="lbl">Objectifs de financement, en réglet</span>
+      <div class="panel" style="padding:28px 20px 12px">
+        <div class="ruler">
+          <div class="goal" style="left:12%"><span>Objectif<br>kit M</span><i></i></div>
+          <div class="goal" style="left:38%"><span>Disque vert<br>offert</span><i></i></div>
+          <div class="goal" style="left:63%"><span>Module<br>lumière</span><i></i></div>
+          <div class="goal" style="left:88%"><span>Plateau<br>motorisé</span><i></i></div>
+        </div>
+      </div>
+      <p class="cap">Les paliers débloqués se placent sur un réglet gradué ; le palier atteint prend le point chêne.</p>
+    </div>
+    <ul class="clean">
+      <li><b>Vidéo (2 min) :</b> ouverture sur un pied à coulisse qui mesure une pièce, puis la même pièce photographiée sur le kit, puis la cote identique qui s'affiche. Musique sobre, bruit d'atelier.</li>
+      <li><b>Page :</b> sections séparées par la bande de mesure ; GIF courts des étapes ; tableau de précision réel (pièce, pied à coulisse, mire, écart).</li>
+      <li><b>Mises à jour :</b> titre en Schibsted Grotesk, n° de mise à jour en Mono (« MAJ 07 »), une photo d'atelier réelle.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ======================================================= 12 FICHIERS -->
+<section class="sheet" id="fichiers"><div class="wrap">
+  <div class="sheet-head"><div class="sheet-no">F.12<span>Fichiers</span></div>
+    <div><h2>Les sources sont dans le dépôt.</h2>
+    <p>Dossier <code>brand/</code>. Tous les SVG sont vectorisés (pas besoin de la police) et régénérables par un script.</p></div></div>
+  <div class="body">
+    <div class="files">
+      <div><b>logo/</b> horizontal, vertical, symbole, logotype × couleur, inversé, noir, blanc ; construction.svg ; logo-meta.json</div>
+      <div><b>app-icon/</b> app-icon-sombre-1024.svg, app-icon-clair-1024.svg, favicon.svg</div>
+      <div><b>tokens/</b> tokens.json (format W3C), tokens.css (variables du site)</div>
+      <div><b>icons/</b> 16 icônes 24 px + sprite.svg</div>
+      <div><b>motif/</b> trame-damier.svg, bande-mesure.svg, faux-marqueur-1 à 6.svg</div>
+      <div><b>kit/</b> kit-M-iso.svg (vue de principe)</div>
+      <div><b>tools/</b> build_brand.py (génère tout), build_charte.py (cette page)</div>
+      <div><b>charte/</b> charte.html (cette page), charte.src.html</div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Charte de marque, révision C, 30/11/2026, direction « Atelier neutre » reprise de la charte Tangify. Nom « mire » provisoire. Polices Schibsted Grotesk et IBM Plex Mono sous SIL Open Font License. Source : dépôt Tangify, marque/chartes (proposition S, non validée). Valeurs CMJN et RAL indicatives, à valider sur nuancier et échantillon matière.</div></footer>

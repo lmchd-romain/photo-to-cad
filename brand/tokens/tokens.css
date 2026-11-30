@@ -1,0 +1,60 @@
+/* Tokens de la marque (nom provisoire « mire »), direction « Atelier neutre » reprise de la proposition S de Tangify
+   (blanc-gris neutre, pièces blanches posées, ombre franche, un accent chêne rare). Traduits de tokens.json.
+   Les noms --paper, --ink, --accent, --dim… sont ceux de web/css/styles.css (PR 4) : ce fichier peut remplacer
+   le bloc :root du site. Les noms de la charte Tangify (--page, --aplat, --encre…) sont fournis en alias. */
+:root {
+  --paper: #F7F7F5;      /* page : blanc-gris neutre */
+  --sunken: #DDDCDA;     /* aplat : scène des rendus, panneaux, pied de page */
+  --pose: #D2D1CF;       /* sous les pièces posées, ombre franche */
+  --surface: #FFFFFF;    /* pièce : cartes, champs */
+  --ink: #1D1D1B;        /* encre */
+  --muted: #6B6A66;      /* gris : texte secondaire (5:1 sur page) */
+  --line: rgba(29, 29, 27, .14); /* filets 1 px */
+
+  /* accent unique : le chêne, moins de 3 % d'un écran */
+  --brand-point: #A67B52;   /* chêne : point mesuré, une seule pièce (graphisme) */
+  --accent: #7A5634;        /* chêne foncé : petit texte, lien */
+  --accent-soft: rgba(166, 123, 82, .12);
+  --btn-bg: #1D1D1B;        /* un seul bouton plein par vue */
+  --btn-ink: #F7F7F5;
+  --shadow-posee: 6px 6px 0 #D2D1CF; /* ombre franche à 45°, jamais floue */
+  --shadow: none;
+
+  --dim: #6B6A66;           /* lignes et valeurs de cote : pas de bleu */
+  --ok: #3E6B4B; --warn: #8A5A12; --danger: #A8321F;
+
+  /* réservées au système de mesure */
+  --fn-mire-noir: #000000; --fn-mire-blanc: #FFFFFF; --fn-disque-bleu: #0072BC; --fn-disque-vert: #00A651;
+
+  /* sensation papier (optionnelle) : grain très fin sur la page, 3 % */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* typographie (SIL OFL, Google Fonts) */
+  --f-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif; /* titres 500, −0,03 em */
+  --f-body: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;             /* cotes, n° de série */
+  --s-t1: 112px; --s-t2: 52px; --s-t3: 24px; --s-texte: 17px; --s-legende: 13px;
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
+  --grid-cols: 12; --grid-margin: 64px; --grid-gutter: 24px; --grid-max: 1312px;
+  --r-sm: 4px; --r: 6px;
+  --stroke-icon: 1.5px;
+
+  /* alias charte Tangify */
+  --page: var(--paper); --aplat: var(--sunken); --piece: var(--surface); --encre: var(--ink); --gris: var(--muted);
+  --chene: var(--brand-point); --chene-fonce: var(--accent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1D1D1B; --sunken: #262624; --pose: #34332F; --surface: #2E2E2B; --ink: #F7F7F5; --muted: #A9A8A3;
+    --line: rgba(247, 247, 245, .16); --brand-point: #C49A6C; --accent: #C49A6C; --accent-soft: rgba(196, 154, 108, .16);
+    --btn-bg: #F7F7F5; --btn-ink: #1D1D1B; --shadow-posee: 6px 6px 0 #0A0A09; --dim: #A9A8A3;
+    --ok: #7DB68A; --warn: #D9A54E; --danger: #F07A66; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1D1D1B; --sunken: #262624; --pose: #34332F; --surface: #2E2E2B; --ink: #F7F7F5; --muted: #A9A8A3;
+  --line: rgba(247, 247, 245, .16); --brand-point: #C49A6C; --accent: #C49A6C; --accent-soft: rgba(196, 154, 108, .16);
+  --btn-bg: #F7F7F5; --btn-ink: #1D1D1B; --shadow-posee: 6px 6px 0 #0A0A09; --dim: #A9A8A3;
+  --ok: #7DB68A; --warn: #D9A54E; --danger: #F07A66; color-scheme: dark;
+}
