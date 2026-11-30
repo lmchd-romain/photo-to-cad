@@ -1,0 +1,1614 @@
+{
+ "resolution": [
+  2000,
+  1500
+ ],
+ "mode": "realiste",
+ "summary": {
+  "S": {
+   "vues": 16,
+   "A_vues": 16,
+   "points_moy": 595.4,
+   "taille_identifiee": 16,
+   "serie_lue": 16,
+   "A_moy_deg": 0.044,
+   "A_max_deg": 0.1559,
+   "B_moy_deg": 0.0142,
+   "B_max_deg": 0.0391,
+   "B_vues": 16,
+   "reproj_rms_px_moy": 0.551,
+   "seg_iou_moy": 0.9897,
+   "seg_iou_min": 0.9742
+  },
+  "M": {
+   "vues": 16,
+   "A_vues": 16,
+   "points_moy": 614.6,
+   "taille_identifiee": 16,
+   "serie_lue": 16,
+   "A_moy_deg": 0.0153,
+   "A_max_deg": 0.0413,
+   "B_moy_deg": 0.0118,
+   "B_max_deg": 0.0335,
+   "B_vues": 16,
+   "reproj_rms_px_moy": 0.508,
+   "seg_iou_moy": 0.99,
+   "seg_iou_min": 0.9761
+  },
+  "L": {
+   "vues": 16,
+   "A_vues": 16,
+   "points_moy": 633.9,
+   "taille_identifiee": 16,
+   "serie_lue": 16,
+   "A_moy_deg": 0.0257,
+   "A_max_deg": 0.0902,
+   "B_moy_deg": 0.025,
+   "B_max_deg": 0.1209,
+   "B_vues": 16,
+   "reproj_rms_px_moy": 0.743,
+   "seg_iou_moy": 0.9905,
+   "seg_iou_min": 0.9763
+  }
+ },
+ "views": {
+  "S": [
+   {
+    "el": 12,
+    "az": 19.2,
+    "theta": 157.996,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 2478,
+     "coins_lus": 386,
+     "lus_par_face": {
+      "arriere": 310,
+      "cote": 76
+     },
+     "affines": {
+      "plateau_fixe": 181,
+      "arriere": 316,
+      "cote": 275,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 772,
+    "reproj_rms_px": 0.63,
+    "cam_pos_err_mm": 1.39,
+    "serial_ok": true,
+    "A_points": 36,
+    "A_tilt_deg": 0.259,
+    "A_err_deg": 0.1559,
+    "A_center_err_mm": 0.419,
+    "B_err_deg": 0.0343,
+    "B_code_score": 0.886,
+    "seg_iou": 0.9932
+   },
+   {
+    "el": 30,
+    "az": 12.8,
+    "theta": 140.686,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1896,
+     "coins_lus": 391,
+     "lus_par_face": {
+      "arriere": 259,
+      "cote": 132
+     },
+     "affines": {
+      "plateau_fixe": 240,
+      "arriere": 246,
+      "cote": 229,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 715,
+    "reproj_rms_px": 0.422,
+    "cam_pos_err_mm": 0.09,
+    "serial_ok": true,
+    "A_points": 41,
+    "A_tilt_deg": 0.199,
+    "A_err_deg": -0.0103,
+    "A_center_err_mm": 0.278,
+    "B_err_deg": -0.0031,
+    "B_code_score": 0.917,
+    "seg_iou": 0.9972
+   },
+   {
+    "el": 50,
+    "az": -25.8,
+    "theta": 182.692,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 718,
+     "coins_lus": 194,
+     "lus_par_face": {
+      "arriere": 194
+     },
+     "affines": {
+      "plateau_fixe": 265,
+      "arriere": 188,
+      "cote": 82,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 535,
+    "reproj_rms_px": 0.396,
+    "cam_pos_err_mm": 0.16,
+    "serial_ok": true,
+    "A_points": 45,
+    "A_tilt_deg": 0.083,
+    "A_err_deg": 0.0224,
+    "A_center_err_mm": 0.279,
+    "B_err_deg": 0.0052,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9939
+   },
+   {
+    "el": 70,
+    "az": -16.4,
+    "theta": 90.776,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 125,
+     "coins_lus": 93,
+     "lus_par_face": {
+      "arriere": 43,
+      "cote": 50
+     },
+     "affines": {
+      "plateau_fixe": 291,
+      "arriere": 137,
+      "cote": 174,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 602,
+    "reproj_rms_px": 0.703,
+    "cam_pos_err_mm": 0.4,
+    "serial_ok": true,
+    "A_points": 48,
+    "A_tilt_deg": 0.115,
+    "A_err_deg": 0.0482,
+    "A_center_err_mm": 0.393,
+    "B_err_deg": 0.0213,
+    "B_code_score": 0.946,
+    "seg_iou": 0.9754
+   },
+   {
+    "el": 12,
+    "az": -31.7,
+    "theta": 210.337,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1895,
+     "coins_lus": 303,
+     "lus_par_face": {
+      "arriere": 303
+     },
+     "affines": {
+      "plateau_fixe": 178,
+      "arriere": 318,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 496,
+    "reproj_rms_px": 0.551,
+    "cam_pos_err_mm": 0.4,
+    "serial_ok": true,
+    "A_points": 33,
+    "A_tilt_deg": 0.226,
+    "A_err_deg": 0.1035,
+    "A_center_err_mm": 0.168,
+    "B_err_deg": 0.0274,
+    "B_code_score": 0.829,
+    "seg_iou": 0.9925
+   },
+   {
+    "el": 30,
+    "az": -28.5,
+    "theta": 177.616,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1392,
+     "coins_lus": 250,
+     "lus_par_face": {
+      "arriere": 250
+     },
+     "affines": {
+      "plateau_fixe": 227,
+      "arriere": 256,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 483,
+    "reproj_rms_px": 0.378,
+    "cam_pos_err_mm": 0.46,
+    "serial_ok": true,
+    "A_points": 39,
+    "A_tilt_deg": 0.077,
+    "A_err_deg": 0.0146,
+    "A_center_err_mm": 0.369,
+    "B_err_deg": 0.0092,
+    "B_code_score": 0.917,
+    "seg_iou": 0.996
+   },
+   {
+    "el": 50,
+    "az": 28.9,
+    "theta": 155.978,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 894,
+     "coins_lus": 319,
+     "lus_par_face": {
+      "arriere": 163,
+      "cote": 156
+     },
+     "affines": {
+      "plateau_fixe": 257,
+      "arriere": 194,
+      "cote": 202,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 653,
+    "reproj_rms_px": 0.736,
+    "cam_pos_err_mm": 2.23,
+    "serial_ok": true,
+    "A_points": 44,
+    "A_tilt_deg": 0.151,
+    "A_err_deg": 0.0176,
+    "A_center_err_mm": 0.398,
+    "B_err_deg": 0.0181,
+    "B_code_score": 0.975,
+    "seg_iou": 0.9933
+   },
+   {
+    "el": 70,
+    "az": -2.6,
+    "theta": 192.661,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 105,
+     "coins_lus": 90,
+     "lus_par_face": {
+      "arriere": 65,
+      "cote": 25
+     },
+     "affines": {
+      "plateau_fixe": 294,
+      "arriere": 135,
+      "cote": 181,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 610,
+    "reproj_rms_px": 0.422,
+    "cam_pos_err_mm": 0.13,
+    "serial_ok": true,
+    "A_points": 49,
+    "A_tilt_deg": 0.27,
+    "A_err_deg": 0.0182,
+    "A_center_err_mm": 0.354,
+    "B_err_deg": 0.006,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9744
+   },
+   {
+    "el": 12,
+    "az": -30.3,
+    "theta": 140.943,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1969,
+     "coins_lus": 305,
+     "lus_par_face": {
+      "arriere": 305
+     },
+     "affines": {
+      "plateau_fixe": 179,
+      "arriere": 321,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 500,
+    "reproj_rms_px": 0.513,
+    "cam_pos_err_mm": 0.27,
+    "serial_ok": true,
+    "A_points": 34,
+    "A_tilt_deg": 0.095,
+    "A_err_deg": -0.0863,
+    "A_center_err_mm": 0.284,
+    "B_err_deg": -0.0107,
+    "B_code_score": 0.839,
+    "seg_iou": 0.9943
+   },
+   {
+    "el": 30,
+    "az": 2.8,
+    "theta": 223.338,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1921,
+     "coins_lus": 342,
+     "lus_par_face": {
+      "arriere": 262,
+      "cote": 80
+     },
+     "affines": {
+      "plateau_fixe": 251,
+      "arriere": 246,
+      "cote": 214,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 711,
+    "reproj_rms_px": 0.39,
+    "cam_pos_err_mm": 0.36,
+    "serial_ok": true,
+    "A_points": 41,
+    "A_tilt_deg": 0.321,
+    "A_err_deg": -0.0004,
+    "A_center_err_mm": 0.33,
+    "B_err_deg": 0.0084,
+    "B_code_score": 0.876,
+    "seg_iou": 0.9974
+   },
+   {
+    "el": 50,
+    "az": -32.9,
+    "theta": 230.721,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 722,
+     "coins_lus": 200,
+     "lus_par_face": {
+      "arriere": 200
+     },
+     "affines": {
+      "plateau_fixe": 258,
+      "arriere": 199,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 457,
+    "reproj_rms_px": 0.356,
+    "cam_pos_err_mm": 0.16,
+    "serial_ok": true,
+    "A_points": 43,
+    "A_tilt_deg": 0.168,
+    "A_err_deg": -0.0406,
+    "A_center_err_mm": 0.282,
+    "B_err_deg": -0.0152,
+    "B_code_score": 0.999,
+    "seg_iou": 0.9937
+   },
+   {
+    "el": 70,
+    "az": -15.0,
+    "theta": 185.424,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 105,
+     "coins_lus": 71,
+     "lus_par_face": {
+      "arriere": 46,
+      "cote": 25
+     },
+     "affines": {
+      "plateau_fixe": 293,
+      "arriere": 138,
+      "cote": 180,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 611,
+    "reproj_rms_px": 0.743,
+    "cam_pos_err_mm": 0.11,
+    "serial_ok": true,
+    "A_points": 49,
+    "A_tilt_deg": 0.105,
+    "A_err_deg": 0.0211,
+    "A_center_err_mm": 0.26,
+    "B_err_deg": 0.0073,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9742
+   },
+   {
+    "el": 12,
+    "az": -5.4,
+    "theta": 207.676,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 2706,
+     "coins_lus": 319,
+     "lus_par_face": {
+      "arriere": 319
+     },
+     "affines": {
+      "plateau_fixe": 186,
+      "arriere": 317,
+      "cote": 179,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 682,
+    "reproj_rms_px": 0.783,
+    "cam_pos_err_mm": 0.9,
+    "serial_ok": true,
+    "A_points": 34,
+    "A_tilt_deg": 0.251,
+    "A_err_deg": -0.1307,
+    "A_center_err_mm": 0.411,
+    "B_err_deg": -0.0125,
+    "B_code_score": 0.865,
+    "seg_iou": 0.9937
+   },
+   {
+    "el": 30,
+    "az": -27.3,
+    "theta": 90.81,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1415,
+     "coins_lus": 248,
+     "lus_par_face": {
+      "arriere": 248
+     },
+     "affines": {
+      "plateau_fixe": 226,
+      "arriere": 256,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 482,
+    "reproj_rms_px": 0.425,
+    "cam_pos_err_mm": 1.09,
+    "serial_ok": true,
+    "A_points": 40,
+    "A_tilt_deg": 0.334,
+    "A_err_deg": 0.0087,
+    "A_center_err_mm": 0.285,
+    "B_err_deg": -0.0042,
+    "B_code_score": 0.883,
+    "seg_iou": 0.9984
+   },
+   {
+    "el": 50,
+    "az": 21.2,
+    "theta": 286.897,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 680,
+     "coins_lus": 307,
+     "lus_par_face": {
+      "arriere": 190,
+      "cote": 117
+     },
+     "affines": {
+      "plateau_fixe": 263,
+      "arriere": 192,
+      "cote": 199,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 654,
+    "reproj_rms_px": 0.674,
+    "cam_pos_err_mm": 1.69,
+    "serial_ok": true,
+    "A_points": 41,
+    "A_tilt_deg": 0.215,
+    "A_err_deg": 0.0049,
+    "A_center_err_mm": 0.42,
+    "B_err_deg": 0.0056,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9925
+   },
+   {
+    "el": 70,
+    "az": -32.2,
+    "theta": 28.246,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 75,
+     "coins_lus": 55,
+     "lus_par_face": {
+      "arriere": 55
+     },
+     "affines": {
+      "plateau_fixe": 288,
+      "arriere": 151,
+      "cote": 125,
+      "disque": 0
+     }
+    },
+    "size_detected": "S",
+    "points": 564,
+    "reproj_rms_px": 0.69,
+    "cam_pos_err_mm": 0.37,
+    "serial_ok": true,
+    "A_points": 51,
+    "A_tilt_deg": 0.049,
+    "A_err_deg": -0.02,
+    "A_center_err_mm": 0.243,
+    "B_err_deg": -0.0391,
+    "B_code_score": 0.999,
+    "seg_iou": 0.9749
+   }
+  ],
+  "M": [
+   {
+    "el": 12,
+    "az": 7.4,
+    "theta": 69.546,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 2534,
+     "coins_lus": 363,
+     "lus_par_face": {
+      "arriere": 317,
+      "cote": 46
+     },
+     "affines": {
+      "plateau_fixe": 159,
+      "arriere": 318,
+      "cote": 280,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 757,
+    "reproj_rms_px": 0.356,
+    "cam_pos_err_mm": 0.31,
+    "serial_ok": true,
+    "A_points": 51,
+    "A_tilt_deg": 0.122,
+    "A_err_deg": -0.0196,
+    "A_center_err_mm": 0.136,
+    "B_err_deg": 0.0045,
+    "B_code_score": 0.931,
+    "seg_iou": 0.9935
+   },
+   {
+    "el": 30,
+    "az": -31.4,
+    "theta": 252.161,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1344,
+     "coins_lus": 231,
+     "lus_par_face": {
+      "arriere": 231
+     },
+     "affines": {
+      "plateau_fixe": 214,
+      "arriere": 265,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 479,
+    "reproj_rms_px": 0.662,
+    "cam_pos_err_mm": 0.15,
+    "serial_ok": true,
+    "A_points": 48,
+    "A_tilt_deg": 0.329,
+    "A_err_deg": -0.0278,
+    "A_center_err_mm": 0.399,
+    "B_err_deg": -0.0235,
+    "B_code_score": 0.881,
+    "seg_iou": 0.9967
+   },
+   {
+    "el": 50,
+    "az": 28.4,
+    "theta": 232.083,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 868,
+     "coins_lus": 350,
+     "lus_par_face": {
+      "cote": 176,
+      "arriere": 174
+     },
+     "affines": {
+      "plateau_fixe": 238,
+      "arriere": 207,
+      "cote": 213,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 658,
+    "reproj_rms_px": 0.482,
+    "cam_pos_err_mm": 0.42,
+    "serial_ok": true,
+    "A_points": 53,
+    "A_tilt_deg": 0.286,
+    "A_err_deg": 0.0006,
+    "A_center_err_mm": 0.39,
+    "B_err_deg": -0.004,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9949
+   },
+   {
+    "el": 70,
+    "az": -6.2,
+    "theta": 92.554,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 115,
+     "coins_lus": 101,
+     "lus_par_face": {
+      "arriere": 76,
+      "cote": 25
+     },
+     "affines": {
+      "plateau_fixe": 275,
+      "arriere": 146,
+      "cote": 212,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 633,
+    "reproj_rms_px": 0.421,
+    "cam_pos_err_mm": 0.36,
+    "serial_ok": true,
+    "A_points": 56,
+    "A_tilt_deg": 0.306,
+    "A_err_deg": -0.03,
+    "A_center_err_mm": 0.326,
+    "B_err_deg": -0.0087,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9765
+   },
+   {
+    "el": 12,
+    "az": 4.6,
+    "theta": 294.085,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 2684,
+     "coins_lus": 393,
+     "lus_par_face": {
+      "arriere": 316,
+      "cote": 77
+     },
+     "affines": {
+      "plateau_fixe": 163,
+      "arriere": 317,
+      "cote": 265,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 745,
+    "reproj_rms_px": 0.422,
+    "cam_pos_err_mm": 0.03,
+    "serial_ok": true,
+    "A_points": 50,
+    "A_tilt_deg": 0.321,
+    "A_err_deg": 0.0197,
+    "A_center_err_mm": 0.333,
+    "B_err_deg": 0.0051,
+    "B_code_score": 0.904,
+    "seg_iou": 0.9941
+   },
+   {
+    "el": 30,
+    "az": -31.3,
+    "theta": 104.252,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1471,
+     "coins_lus": 248,
+     "lus_par_face": {
+      "arriere": 248
+     },
+     "affines": {
+      "plateau_fixe": 216,
+      "arriere": 264,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 480,
+    "reproj_rms_px": 0.387,
+    "cam_pos_err_mm": 0.66,
+    "serial_ok": true,
+    "A_points": 50,
+    "A_tilt_deg": 0.277,
+    "A_err_deg": -0.0105,
+    "A_center_err_mm": 0.287,
+    "B_err_deg": -0.0096,
+    "B_code_score": 0.899,
+    "seg_iou": 0.9961
+   },
+   {
+    "el": 50,
+    "az": -33.3,
+    "theta": 82.268,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 678,
+     "coins_lus": 166,
+     "lus_par_face": {
+      "arriere": 166
+     },
+     "affines": {
+      "plateau_fixe": 236,
+      "arriere": 212,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 448,
+    "reproj_rms_px": 0.507,
+    "cam_pos_err_mm": 2.13,
+    "serial_ok": true,
+    "A_points": 51,
+    "A_tilt_deg": 0.127,
+    "A_err_deg": 0.0065,
+    "A_center_err_mm": 0.267,
+    "B_err_deg": 0.0035,
+    "B_code_score": 0.949,
+    "seg_iou": 0.9942
+   },
+   {
+    "el": 70,
+    "az": 28.4,
+    "theta": 196.956,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 225,
+     "coins_lus": 149,
+     "lus_par_face": {
+      "cote": 48,
+      "arriere": 101
+     },
+     "affines": {
+      "plateau_fixe": 263,
+      "arriere": 168,
+      "cote": 191,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 622,
+    "reproj_rms_px": 0.639,
+    "cam_pos_err_mm": 1.83,
+    "serial_ok": true,
+    "A_points": 58,
+    "A_tilt_deg": 0.26,
+    "A_err_deg": 0.028,
+    "A_center_err_mm": 0.227,
+    "B_err_deg": 0.0335,
+    "B_code_score": 0.958,
+    "seg_iou": 0.9761
+   },
+   {
+    "el": 12,
+    "az": -7.9,
+    "theta": 190.29,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 2431,
+     "coins_lus": 311,
+     "lus_par_face": {
+      "arriere": 311
+     },
+     "affines": {
+      "plateau_fixe": 165,
+      "arriere": 321,
+      "cote": 211,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 697,
+    "reproj_rms_px": 0.697,
+    "cam_pos_err_mm": 1.49,
+    "serial_ok": true,
+    "A_points": 50,
+    "A_tilt_deg": 0.327,
+    "A_err_deg": -0.0129,
+    "A_center_err_mm": 0.127,
+    "B_err_deg": 0.0088,
+    "B_code_score": 0.847,
+    "seg_iou": 0.9931
+   },
+   {
+    "el": 30,
+    "az": -17.8,
+    "theta": 168.57,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1424,
+     "coins_lus": 253,
+     "lus_par_face": {
+      "arriere": 253
+     },
+     "affines": {
+      "plateau_fixe": 217,
+      "arriere": 254,
+      "cote": 90,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 561,
+    "reproj_rms_px": 0.592,
+    "cam_pos_err_mm": 1.14,
+    "serial_ok": true,
+    "A_points": 52,
+    "A_tilt_deg": 0.029,
+    "A_err_deg": -0.0413,
+    "A_center_err_mm": 0.538,
+    "B_err_deg": -0.0294,
+    "B_code_score": 0.917,
+    "seg_iou": 0.9969
+   },
+   {
+    "el": 50,
+    "az": 27.7,
+    "theta": 251.76,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 585,
+     "coins_lus": 293,
+     "lus_par_face": {
+      "arriere": 157,
+      "cote": 136
+     },
+     "affines": {
+      "plateau_fixe": 240,
+      "arriere": 208,
+      "cote": 213,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 661,
+    "reproj_rms_px": 0.536,
+    "cam_pos_err_mm": 2.16,
+    "serial_ok": true,
+    "A_points": 54,
+    "A_tilt_deg": 0.14,
+    "A_err_deg": -0.0009,
+    "A_center_err_mm": 0.437,
+    "B_err_deg": 0.0097,
+    "B_code_score": 0.96,
+    "seg_iou": 0.9934
+   },
+   {
+    "el": 70,
+    "az": -19.3,
+    "theta": 1.829,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 185,
+     "coins_lus": 118,
+     "lus_par_face": {
+      "arriere": 118
+     },
+     "affines": {
+      "plateau_fixe": 267,
+      "arriere": 156,
+      "cote": 186,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 609,
+    "reproj_rms_px": 0.501,
+    "cam_pos_err_mm": 1.4,
+    "serial_ok": true,
+    "A_points": 59,
+    "A_tilt_deg": 0.196,
+    "A_err_deg": 0.0007,
+    "A_center_err_mm": 0.251,
+    "B_err_deg": -0.0028,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9766
+   },
+   {
+    "el": 12,
+    "az": -1.6,
+    "theta": 233.969,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 2409,
+     "coins_lus": 300,
+     "lus_par_face": {
+      "arriere": 300
+     },
+     "affines": {
+      "plateau_fixe": 154,
+      "arriere": 318,
+      "cote": 249,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 721,
+    "reproj_rms_px": 0.436,
+    "cam_pos_err_mm": 0.55,
+    "serial_ok": true,
+    "A_points": 50,
+    "A_tilt_deg": 0.255,
+    "A_err_deg": 0.0191,
+    "A_center_err_mm": 0.434,
+    "B_err_deg": 0.0122,
+    "B_code_score": 0.824,
+    "seg_iou": 0.992
+   },
+   {
+    "el": 30,
+    "az": -20.7,
+    "theta": 111.05,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1820,
+     "coins_lus": 254,
+     "lus_par_face": {
+      "arriere": 254
+     },
+     "affines": {
+      "plateau_fixe": 217,
+      "arriere": 254,
+      "cote": 8,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 479,
+    "reproj_rms_px": 0.505,
+    "cam_pos_err_mm": 0.61,
+    "serial_ok": true,
+    "A_points": 49,
+    "A_tilt_deg": 0.04,
+    "A_err_deg": 0.0092,
+    "A_center_err_mm": 0.421,
+    "B_err_deg": 0.014,
+    "B_code_score": 0.917,
+    "seg_iou": 0.9963
+   },
+   {
+    "el": 50,
+    "az": 23.6,
+    "theta": 331.295,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 693,
+     "coins_lus": 327,
+     "lus_par_face": {
+      "cote": 144,
+      "arriere": 183
+     },
+     "affines": {
+      "plateau_fixe": 244,
+      "arriere": 206,
+      "cote": 210,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 660,
+    "reproj_rms_px": 0.43,
+    "cam_pos_err_mm": 1.0,
+    "serial_ok": true,
+    "A_points": 51,
+    "A_tilt_deg": 0.186,
+    "A_err_deg": 0.0178,
+    "A_center_err_mm": 0.331,
+    "B_err_deg": 0.0166,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9933
+   },
+   {
+    "el": 70,
+    "az": -16.4,
+    "theta": 24.387,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 75,
+     "coins_lus": 59,
+     "lus_par_face": {
+      "arriere": 59
+     },
+     "affines": {
+      "plateau_fixe": 269,
+      "arriere": 154,
+      "cote": 201,
+      "disque": 0
+     }
+    },
+    "size_detected": "M",
+    "points": 624,
+    "reproj_rms_px": 0.563,
+    "cam_pos_err_mm": 0.87,
+    "serial_ok": true,
+    "A_points": 60,
+    "A_tilt_deg": 0.248,
+    "A_err_deg": 0.0,
+    "A_center_err_mm": 0.385,
+    "B_err_deg": 0.0022,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9761
+   }
+  ],
+  "L": [
+   {
+    "el": 12,
+    "az": 26.7,
+    "theta": 292.192,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 2848,
+     "coins_lus": 551,
+     "lus_par_face": {
+      "arriere": 310,
+      "cote": 241
+     },
+     "affines": {
+      "plateau_fixe": 173,
+      "arriere": 308,
+      "cote": 286,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 767,
+    "reproj_rms_px": 0.577,
+    "cam_pos_err_mm": 2.67,
+    "serial_ok": true,
+    "A_points": 68,
+    "A_tilt_deg": 0.275,
+    "A_err_deg": -0.0014,
+    "A_center_err_mm": 0.175,
+    "B_err_deg": 0.0063,
+    "B_code_score": 0.942,
+    "seg_iou": 0.9938
+   },
+   {
+    "el": 30,
+    "az": -34.4,
+    "theta": 109.847,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1121,
+     "coins_lus": 249,
+     "lus_par_face": {
+      "arriere": 249
+     },
+     "affines": {
+      "plateau_fixe": 194,
+      "arriere": 259,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 453,
+    "reproj_rms_px": 0.733,
+    "cam_pos_err_mm": 4.08,
+    "serial_ok": true,
+    "A_points": 59,
+    "A_tilt_deg": 0.218,
+    "A_err_deg": -0.006,
+    "A_center_err_mm": 0.145,
+    "B_err_deg": -0.0037,
+    "B_code_score": 0.863,
+    "seg_iou": 0.9968
+   },
+   {
+    "el": 50,
+    "az": 1.0,
+    "theta": 232.861,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 631,
+     "coins_lus": 215,
+     "lus_par_face": {
+      "arriere": 185,
+      "cote": 30
+     },
+     "affines": {
+      "plateau_fixe": 240,
+      "arriere": 208,
+      "cote": 224,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 672,
+    "reproj_rms_px": 0.516,
+    "cam_pos_err_mm": 0.1,
+    "serial_ok": true,
+    "A_points": 58,
+    "A_tilt_deg": 0.089,
+    "A_err_deg": 0.0008,
+    "A_center_err_mm": 0.344,
+    "B_err_deg": 0.0135,
+    "B_code_score": 0.944,
+    "seg_iou": 0.9945
+   },
+   {
+    "el": 70,
+    "az": 6.5,
+    "theta": 91.538,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 250,
+     "coins_lus": 183,
+     "lus_par_face": {
+      "arriere": 110,
+      "cote": 73
+     },
+     "affines": {
+      "plateau_fixe": 238,
+      "arriere": 165,
+      "cote": 205,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 608,
+    "reproj_rms_px": 0.94,
+    "cam_pos_err_mm": 4.02,
+    "serial_ok": true,
+    "A_points": 66,
+    "A_tilt_deg": 0.039,
+    "A_err_deg": -0.0413,
+    "A_center_err_mm": 0.6,
+    "B_err_deg": -0.0352,
+    "B_code_score": 0.985,
+    "seg_iou": 0.9771
+   },
+   {
+    "el": 12,
+    "az": -16.4,
+    "theta": 197.279,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 2421,
+     "coins_lus": 304,
+     "lus_par_face": {
+      "arriere": 304
+     },
+     "affines": {
+      "plateau_fixe": 171,
+      "arriere": 304,
+      "cote": 78,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 553,
+    "reproj_rms_px": 0.858,
+    "cam_pos_err_mm": 3.5,
+    "serial_ok": true,
+    "A_points": 66,
+    "A_tilt_deg": 0.1,
+    "A_err_deg": -0.0525,
+    "A_center_err_mm": 0.361,
+    "B_err_deg": -0.0393,
+    "B_code_score": 0.869,
+    "seg_iou": 0.9955
+   },
+   {
+    "el": 30,
+    "az": -14.5,
+    "theta": 42.997,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1701,
+     "coins_lus": 261,
+     "lus_par_face": {
+      "arriere": 261
+     },
+     "affines": {
+      "plateau_fixe": 207,
+      "arriere": 252,
+      "cote": 185,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 644,
+    "reproj_rms_px": 0.84,
+    "cam_pos_err_mm": 2.04,
+    "serial_ok": true,
+    "A_points": 55,
+    "A_tilt_deg": 0.137,
+    "A_err_deg": 0.0218,
+    "A_center_err_mm": 0.362,
+    "B_err_deg": 0.0323,
+    "B_code_score": 0.85,
+    "seg_iou": 0.9971
+   },
+   {
+    "el": 50,
+    "az": 6.5,
+    "theta": 118.459,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 819,
+     "coins_lus": 285,
+     "lus_par_face": {
+      "arriere": 209,
+      "cote": 76
+     },
+     "affines": {
+      "plateau_fixe": 243,
+      "arriere": 205,
+      "cote": 211,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 659,
+    "reproj_rms_px": 0.859,
+    "cam_pos_err_mm": 4.35,
+    "serial_ok": true,
+    "A_points": 61,
+    "A_tilt_deg": 0.116,
+    "A_err_deg": 0.0396,
+    "A_center_err_mm": 0.394,
+    "B_err_deg": 0.0338,
+    "B_code_score": 0.967,
+    "seg_iou": 0.9929
+   },
+   {
+    "el": 70,
+    "az": 8.3,
+    "theta": 89.513,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 190,
+     "coins_lus": 94,
+     "lus_par_face": {
+      "arriere": 69,
+      "cote": 25
+     },
+     "affines": {
+      "plateau_fixe": 237,
+      "arriere": 169,
+      "cote": 206,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 612,
+    "reproj_rms_px": 0.74,
+    "cam_pos_err_mm": 2.9,
+    "serial_ok": true,
+    "A_points": 66,
+    "A_tilt_deg": 0.284,
+    "A_err_deg": -0.0412,
+    "A_center_err_mm": 0.39,
+    "B_err_deg": -0.0468,
+    "B_code_score": 0.953,
+    "seg_iou": 0.9783
+   },
+   {
+    "el": 12,
+    "az": -17.6,
+    "theta": 69.624,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 2379,
+     "coins_lus": 309,
+     "lus_par_face": {
+      "arriere": 309
+     },
+     "affines": {
+      "plateau_fixe": 176,
+      "arriere": 302,
+      "cote": 62,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 540,
+    "reproj_rms_px": 0.673,
+    "cam_pos_err_mm": 2.37,
+    "serial_ok": true,
+    "A_points": 68,
+    "A_tilt_deg": 0.353,
+    "A_err_deg": 0.0354,
+    "A_center_err_mm": 0.345,
+    "B_err_deg": 0.0301,
+    "B_code_score": 0.917,
+    "seg_iou": 0.994
+   },
+   {
+    "el": 30,
+    "az": 19.5,
+    "theta": 75.827,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1891,
+     "coins_lus": 427,
+     "lus_par_face": {
+      "arriere": 245,
+      "cote": 182
+     },
+     "affines": {
+      "plateau_fixe": 208,
+      "arriere": 254,
+      "cote": 244,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 706,
+    "reproj_rms_px": 0.726,
+    "cam_pos_err_mm": 0.67,
+    "serial_ok": true,
+    "A_points": 55,
+    "A_tilt_deg": 0.1,
+    "A_err_deg": -0.0154,
+    "A_center_err_mm": 0.381,
+    "B_err_deg": 0.0039,
+    "B_code_score": 0.807,
+    "seg_iou": 0.9971
+   },
+   {
+    "el": 50,
+    "az": -17.3,
+    "theta": 134.014,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 612,
+     "coins_lus": 189,
+     "lus_par_face": {
+      "arriere": 189
+     },
+     "affines": {
+      "plateau_fixe": 230,
+      "arriere": 204,
+      "cote": 217,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 651,
+    "reproj_rms_px": 0.509,
+    "cam_pos_err_mm": 0.53,
+    "serial_ok": true,
+    "A_points": 63,
+    "A_tilt_deg": 0.244,
+    "A_err_deg": 0.0255,
+    "A_center_err_mm": 0.334,
+    "B_err_deg": 0.0131,
+    "B_code_score": 0.99,
+    "seg_iou": 0.9931
+   },
+   {
+    "el": 70,
+    "az": -3.4,
+    "theta": 157.734,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 204,
+     "coins_lus": 123,
+     "lus_par_face": {
+      "arriere": 93,
+      "cote": 30
+     },
+     "affines": {
+      "plateau_fixe": 240,
+      "arriere": 163,
+      "cote": 230,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 633,
+    "reproj_rms_px": 0.729,
+    "cam_pos_err_mm": 1.31,
+    "serial_ok": true,
+    "A_points": 64,
+    "A_tilt_deg": 0.361,
+    "A_err_deg": -0.0045,
+    "A_center_err_mm": 0.363,
+    "B_err_deg": -0.0069,
+    "B_code_score": 0.992,
+    "seg_iou": 0.9763
+   },
+   {
+    "el": 12,
+    "az": 8.0,
+    "theta": 58.943,
+    "objet": "alu",
+    "disque": "bleu",
+    "motif": {
+     "detections": 2368,
+     "coins_lus": 315,
+     "lus_par_face": {
+      "arriere": 315
+     },
+     "affines": {
+      "plateau_fixe": 105,
+      "arriere": 309,
+      "cote": 250,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 664,
+    "reproj_rms_px": 0.957,
+    "cam_pos_err_mm": 9.51,
+    "serial_ok": true,
+    "A_points": 62,
+    "A_tilt_deg": 0.431,
+    "A_err_deg": -0.0902,
+    "A_center_err_mm": 1.118,
+    "B_err_deg": -0.1209,
+    "B_code_score": 0.904,
+    "seg_iou": 0.9934
+   },
+   {
+    "el": 30,
+    "az": 31.2,
+    "theta": 19.402,
+    "objet": "blanc",
+    "disque": "bleu",
+    "motif": {
+     "detections": 1675,
+     "coins_lus": 467,
+     "lus_par_face": {
+      "cote": 226,
+      "arriere": 241
+     },
+     "affines": {
+      "plateau_fixe": 193,
+      "arriere": 257,
+      "cote": 253,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 703,
+    "reproj_rms_px": 0.897,
+    "cam_pos_err_mm": 5.91,
+    "serial_ok": true,
+    "A_points": 59,
+    "A_tilt_deg": 0.209,
+    "A_err_deg": 0.002,
+    "A_center_err_mm": 0.461,
+    "B_err_deg": -0.0012,
+    "B_code_score": 0.835,
+    "seg_iou": 0.9966
+   },
+   {
+    "el": 50,
+    "az": 17.6,
+    "theta": 151.598,
+    "objet": "noir",
+    "disque": "bleu",
+    "motif": {
+     "detections": 968,
+     "coins_lus": 316,
+     "lus_par_face": {
+      "arriere": 202,
+      "cote": 114
+     },
+     "affines": {
+      "plateau_fixe": 231,
+      "arriere": 208,
+      "cote": 209,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 648,
+    "reproj_rms_px": 0.629,
+    "cam_pos_err_mm": 2.13,
+    "serial_ok": true,
+    "A_points": 60,
+    "A_tilt_deg": 0.075,
+    "A_err_deg": 0.0081,
+    "A_center_err_mm": 0.488,
+    "B_err_deg": -0.0103,
+    "B_code_score": 1.0,
+    "seg_iou": 0.9936
+   },
+   {
+    "el": 70,
+    "az": -11.0,
+    "theta": 241.295,
+    "objet": "bleu",
+    "disque": "vert",
+    "motif": {
+     "detections": 180,
+     "coins_lus": 155,
+     "lus_par_face": {
+      "arriere": 107,
+      "cote": 48
+     },
+     "affines": {
+      "plateau_fixe": 235,
+      "arriere": 166,
+      "cote": 228,
+      "disque": 0
+     }
+    },
+    "size_detected": "L",
+    "points": 629,
+    "reproj_rms_px": 0.697,
+    "cam_pos_err_mm": 2.27,
+    "serial_ok": true,
+    "A_points": 68,
+    "A_tilt_deg": 0.174,
+    "A_err_deg": 0.0254,
+    "A_center_err_mm": 0.453,
+    "B_err_deg": 0.0024,
+    "B_code_score": 0.946,
+    "seg_iou": 0.9775
+   }
+  ]
+ }
+}
