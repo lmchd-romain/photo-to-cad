@@ -1,0 +1,159 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#F3F5F7;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const P = new URLSearchParams(location.search);
+const SIZE = P.get('size') || 'M';
+const DIM = { S: [160, 100, 8], M: [240, 160, 12], L: [360, 250, 16] }[SIZE];
+const W = DIM[0], D = DIM[0], H = DIM[0], R = DIM[1] / 2, GAP = 3;
+const theta = parseFloat(P.get('theta') || '0');
+const view = P.get('view') || 'hero';
+const withObj = P.get('obj') !== '0';
+const w = parseInt(P.get('w') || '1600'), h = parseInt(P.get('h') || '1200');
+
+// charte « Papier d'atelier » : coque papier ≈ RAL 9001, détails encre, accent minium ≈ RAL 2004
+const ENCRE = 0x1C1B19, COQUE = 0xF4F0E8, ORANGE = 0xE2552B, PAPIER = 0xF4F0E8;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(w, h);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PAPIER);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const loader = new THREE.TextureLoader();
+const aniso = renderer.capabilities.getMaxAnisotropy();
+function tex(url) { const t = loader.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t; }
+const paper = (map, extra = {}) => new THREE.MeshStandardMaterial({ map, roughness: 0.82, metalness: 0, ...extra });
+const mat = (color, r = 0.6, m = 0) => new THREE.MeshStandardMaterial({ color, roughness: r, metalness: m });
+
+// style « rendu blanc à contour fin » : filet encre sur les arêtes vives
+const edgeMat = new THREE.LineBasicMaterial({ color: ENCRE, transparent: true, opacity: 0.8 });
+function outline(mesh, angle = 30) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, angle), edgeMat); mesh.add(e); return mesh; }
+
+// repère : x = X, y = Z, z = -Y (caméra à l'avant, z > 0)
+const root = new THREE.Group(); root.position.set(-W / 2, 0, D / 2); scene.add(root);
+const T = 3;   // épaisseur PVC
+
+// socle encre + liseré orange
+const base = outline(new THREE.Mesh(new THREE.BoxGeometry(W + 2 * T + 8, 22, D + 2 * T + 8), mat(COQUE, 0.85)));
+base.position.set(W / 2, -11 - T, -D / 2); base.castShadow = base.receiveShadow = true; root.add(base);
+// pieds encre
+for (const [fx, fz] of [[8, -8], [W - 8, -8], [8, -D + 8], [W - 8, -D + 8]]) {
+  const f = outline(new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 4, 32), mat(ENCRE, 0.7)));
+  f.position.set(fx, -24 - T, fz); root.add(f);
+}
+// molette minium sur la face avant du socle (rotation manuelle du plateau) et index fixe
+const knob = outline(new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 6, 40), mat(ORANGE, 0.55)), 40);
+knob.rotation.x = Math.PI / 2; knob.position.set(W - 26, -11 - T, 4 + T + 3); root.add(knob);
+const idx = new THREE.Mesh(new THREE.ConeGeometry(2.4, 4.5, 3), mat(ORANGE, 0.55));
+idx.rotation.x = Math.PI; idx.position.set(W / 2, -T - 4, 4 + T + 0.6); root.add(idx);
+
+// plateau fixe
+const floorMat = paper(tex(`tex/floor_${SIZE}.png`), { transparent: false, alphaTest: 0.5 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0.01, -D / 2); floor.receiveShadow = true; root.add(floor);
+const floorBody = new THREE.Mesh(new THREE.BoxGeometry(W, T, D), mat(0xEDEDED, 0.9));
+floorBody.position.set(W / 2, -T / 2 - 0.02, -D / 2); root.add(floorBody);
+const hole = new THREE.Mesh(new THREE.CircleGeometry(R + GAP, 96), mat(0x050505, 1));
+hole.rotation.x = -Math.PI / 2; hole.position.set(W / 2, 0.005, -D / 2); root.add(hole);
+
+// plateau tournant (+5 mm), dessus imprimé, tranche encre
+const plat = new THREE.Group(); plat.position.set(W / 2, 0, -D / 2); root.add(plat);
+const pc = outline(new THREE.Mesh(new THREE.CylinderGeometry(R, R, 5, 160), mat(ENCRE, 0.6)));
+const top = new THREE.Mesh(new THREE.CircleGeometry(R, 160), paper(tex(`tex/platter_${SIZE}.png`), { roughness: 0.75 }));
+top.rotation.x = -Math.PI / 2; top.position.y = 5.02; top.receiveShadow = true; plat.add(top);
+pc.position.y = 2.5; pc.castShadow = pc.receiveShadow = true;
+// la texture du dessus d'un cylindre three : u = 0.5 + x/2R, v = 0.5 - z/2R... on aligne +X feuille sur +X
+pc.rotation.y = 0; plat.add(pc);
+plat.rotation.y = THREE.MathUtils.degToRad(theta);
+
+// murs (face intérieure imprimée, extérieur graphite)
+function wall(texUrl, len) {
+  const g = new THREE.Group();
+  const ext = outline(new THREE.Mesh(new THREE.BoxGeometry(len, H, T), mat(COQUE, 0.85)));
+  ext.position.set(len / 2, H / 2, -T / 2); ext.castShadow = ext.receiveShadow = true; g.add(ext);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(len, H), paper(tex(texUrl)));
+  face.position.set(len / 2, H / 2, 0.02); face.receiveShadow = true; g.add(face);
+  return g;
+}
+const back = wall(`tex/arriere_${SIZE}.png`, W); back.position.set(0, 0, -D); root.add(back);
+const side = wall(`tex/cote_${SIZE}.png`, D); side.rotation.y = Math.PI / 2; side.position.set(0, 0, 0); root.add(side);
+// le mur de côté est vu de l'intérieur, x feuille = Y (vers l'arrière)
+
+
+// corniches d'éclairage (module lumière) : profilé graphite, filet orange sur la tranche
+function cornice(len) {
+  const g = new THREE.Group();
+  const b = outline(new THREE.Mesh(new THREE.BoxGeometry(len + 2 * T, 14, 20), mat(ENCRE, 0.7)));
+  b.position.set(len / 2, H + 7 - 10, 10 - T - 4); b.castShadow = true; g.add(b);
+  // liseré minium en haut du mur, au bas de la lèvre de la corniche
+  const lis = new THREE.Mesh(new THREE.BoxGeometry(len, 1.4, 0.4), mat(ORANGE, 0.5));
+  lis.position.set(len / 2, H - 10 + 0.7, 13.2); g.add(lis);
+  const led = new THREE.Mesh(new THREE.BoxGeometry(len - 10, 1.0, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4e0, emissiveIntensity: 1.2 }));
+  led.position.set(len / 2, H - 10 - 0.6, 6); g.add(led);
+  return g;
+}
+const cb = cornice(W); cb.position.set(0, 0, -D); root.add(cb);
+const cs = cornice(D); cs.rotation.y = Math.PI / 2; root.add(cs);
+// palets de spots rasants
+for (const [x, y] of [[13, D - 13], [W - 13, D - 13], [13, 13]]) {
+  const p = outline(new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 7, 48), mat(ENCRE, 0.7)));
+  p.position.set(x, 3.5, -y); p.castShadow = true; root.add(p);
+  const l = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.4, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff1d8, emissiveIntensity: 1.5 }));
+  l.position.set(x, 7.1, -y); root.add(l);
+}
+
+// objet : pièce tournée en aluminium (bride + moyeu + alésage)
+if (withObj) {
+  const k = W / 240;
+  const pr = [[9, 0], [30, 0], [30, 6], [27, 7.5], [16, 7.5], [16, 30], [14.5, 31.5], [9, 31.5]].map(([x, y]) => new THREE.Vector2(x * k, y * k));
+  const part = new THREE.Mesh(new THREE.LatheGeometry(pr, 128), new THREE.MeshStandardMaterial({ color: 0xC9CDD2, metalness: 0.95, roughness: 0.28 }));
+  outline(part, 25); part.position.set(W / 2 + 4 * k, 5, -D / 2 - 6 * k); part.castShadow = part.receiveShadow = true; root.add(part);
+  // trous de fixation dans la bride
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + Math.PI / 4;
+    const hh = new THREE.Mesh(new THREE.CylinderGeometry(2.6 * k, 2.6 * k, 0.6, 24), mat(0x30343a, 0.6, 0.6));
+    hh.position.set(part.position.x + Math.cos(a) * 22.5 * k, 5 + 7.6 * k, part.position.z + Math.sin(a) * 22.5 * k); root.add(hh);
+  }
+}
+
+// sol (attrape-ombre)
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: 0.08 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -26 - T; ground.receiveShadow = true; scene.add(ground);
+
+// lumières
+scene.add(new THREE.HemisphereLight(0xfffdf8, 0xe6dfd2, 0.55));
+const key = new THREE.DirectionalLight(0xfffaf2, 0.85);
+key.position.set(W * 1.4, H * 3, D * 2.2); key.castShadow = true;
+key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.6;
+const sc = key.shadow.camera; sc.left = -W * 1.2; sc.right = W * 1.2; sc.top = W * 1.2; sc.bottom = -W * 1.2; sc.near = 10; sc.far = W * 10;
+key.shadow.radius = 14; key.shadow.blurSamples = 25;
+scene.add(key);
+const fill = new THREE.PointLight(0xfff3e6, 0.0); scene.add(fill);
+
+// caméras
+const cam = new THREE.PerspectiveCamera(30, w / h, 5, 10000);
+const VIEWS = {
+  hero: [[W * 1.55, H * 1.75, D * 2.7], [0, H * 0.32, -D * 0.12], 30],
+  phone: [[W * 0.15, H * 0.85, D * 1.75], [0, H * 0.12, -D * 0.1], 34],
+  top: [[0, H * 2.6, D * 0.55], [0, 0, -D * 0.02], 34],
+  detail: [[W * 0.05, H * 1.05, D * 0.55], [W * 0.0, 0, -D * 0.02], 40],
+};
+const [cp, ct, fov] = VIEWS[view];
+cam.fov = fov; cam.position.set(...cp); cam.lookAt(new THREE.Vector3(...ct)); cam.updateProjectionMatrix();
+
+THREE.DefaultLoadingManager.onLoad = () => {
+  renderer.render(scene, cam);
+  setTimeout(() => { renderer.render(scene, cam); window.__ready = true; }, 200);
+};
+</script></body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "photo-to-cad-rendu3d",
+  "private": true,
+  "description": "Maquettes 3D de la boîte (three.js) à partir des fichiers d'impression",
+  "dependencies": { "three": "0.160.0" }
+}

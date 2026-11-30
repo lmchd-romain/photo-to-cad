@@ -33,6 +33,15 @@ CHROMA_LIGHT = "#4F9AD2"   # repère de centrage sur le bleu
 INK_2 = "#5A5A5A"          # textes secondaires (K75)
 INK_3 = "#9A9A9A"          # logo discret (K45)
 CUT = "#FF00FF"            # calque de découpe « CutContour » (ton direct, non imprimé)
+POINT = "#E2552B"          # minium de la charte (≈ RAL 2004) : index fixes uniquement, hors zones de marqueurs
+HERE_DIR = Path(__file__).resolve().parent
+FONTS = {   # polices de la charte (SIL OFL), vectorisées à la génération : rien à installer à l'impression
+    "sans": HERE_DIR / "polices" / "IBMPlexSans-400.ttf",
+    "sans-m": HERE_DIR / "polices" / "IBMPlexSans-500.ttf",
+    "mono": HERE_DIR / "polices" / "IBMPlexMono-400.ttf",
+    "mono-m": HERE_DIR / "polices" / "IBMPlexMono-500.ttf",
+    "titre": HERE_DIR / "polices" / "InstrumentSans-500.ttf",   # Instrument Sans 500 (chiffres cardinaux)
+}
 
 # Pastilles de calibration couleur : (nom, sRGB nominal, CMJN d'impression)
 PATCHES = [
@@ -152,7 +161,8 @@ class Sheet:
         self.name = name
         self.view = (x0, y0, w, h)       # zone de dessin
         self.trim = trim                 # contour de coupe (path d) ou None
-        self.layers = {"fond": [], "motif": [], "texte": [], "decoupe": []}
+        self.layers = {"fond": [], "trame": [], "motif": [], "texte": [], "decoupe": []}
+        self.keepout = []                # zones réservées (éléments SVG) que la trame doit éviter
 
     def add(self, layer, el):
         self.layers[layer].append(el)
@@ -171,11 +181,11 @@ class Sheet:
         s = f' stroke="{stroke}" stroke-width="{sw:.3f}"' if stroke else ""
         self.add(layer, f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" fill="{fill}"{s}/>')
 
-    def text(self, s, x, y, size, fill=BLACK, anchor="start", rot=0.0, weight="normal", layer="texte"):
+    def text(self, s, x, y, size, fill=BLACK, anchor="start", rot=0.0, font="mono", layer="texte"):
         """Texte vectorisé (contours), sans dépendance de police à l'impression.
         (x, y) = point d'ancrage sur la ligne de base ; anchor = start | middle | end | center
         (center : centré aussi verticalement). rot en degrés (sens horaire, comme SVG)."""
-        d, w, h = text_path(s, size, weight)
+        d, w, h = text_path(s, size, font)
         dx = {"start": 0, "middle": -w / 2, "end": -w, "center": -w / 2}[anchor]
         dy = h / 2 if anchor == "center" else 0
         self.add(layer, f'<path transform="translate({x:.4f} {y:.4f}) rotate({rot:.4f}) '
@@ -201,15 +211,20 @@ class Sheet:
 _TP_CACHE = {}
 
 
-def text_path(s, size, weight="normal"):
-    """Contours du texte (DejaVu Sans) en path SVG, hauteur de capitale ≈ size mm."""
-    key = (s, size, weight)
+_CAP = {}
+
+
+def text_path(s, size, font="mono"):
+    """Contours du texte en path SVG, hauteur de capitale = size mm (polices de la charte)."""
+    key = (s, size, font)
     if key in _TP_CACHE:
         return _TP_CACHE[key]
     from matplotlib.font_manager import FontProperties
     from matplotlib.textpath import TextPath
-    fp = FontProperties(family="DejaVu Sans", weight=weight)
-    tp = TextPath((0, 0), s, size=size / 0.729, prop=fp)   # 0.729 = hauteur de capitale DejaVu
+    fp = FontProperties(fname=str(FONTS[font]))
+    if font not in _CAP:
+        _CAP[font] = TextPath((0, 0), "H", size=1.0, prop=fp).get_extents().y1
+    tp = TextPath((0, 0), s, size=size / _CAP[font], prop=fp)
     verts, codes = tp.vertices, tp.codes
     parts = []
     i = 0
@@ -307,6 +322,8 @@ def qc_cross(sh, x, y, s=4.0):
 
 
 def scale_bar(sh, x, y, length, k=1.0):
+    sh.keepout.append(f'<rect x="{x - 2 * k:.3f}" y="{y - 5 * k:.3f}" width="{length + 7 * k:.3f}" '
+                      f'height="{6 * k:.3f}" fill="#000"/>')
     sh.line(x, y, x + length, y, 0.2, BLACK)
     for i in range(int(length) + 1):
         if i % 10 == 0:
@@ -316,17 +333,50 @@ def scale_bar(sh, x, y, length, k=1.0):
         else:
             continue
         sh.line(x + i, y, x + i, y - hgt, 0.15, BLACK)
-    sh.text(f"{int(length)} mm", x + length + 1.5, y, 1.6 * k, INK_2)
+    for i in range(0, int(length) + 1, 50 if length > 60 else 10):
+        sh.text(str(i), x + i, y - 2.5 * k - 0.8 * k, 1.3 * k, INK_2, "middle")
+    sh.text("mm", x + length + 1.2 * k, y, 1.3 * k, INK_2)
 
 
 def badge(sh, x, y, size, letter):
-    """Pastille de taille (logo discret) : carré arrondi gris + lettre."""
-    r = size * 0.22
-    sh.path(f"M{x + r:.3f} {y:.3f}h{size - 2 * r:.3f}a{r:.3f} {r:.3f} 0 0 1 {r:.3f} {r:.3f}"
-            f"v{size - 2 * r:.3f}a{r:.3f} {r:.3f} 0 0 1 {-r:.3f} {r:.3f}h{-(size - 2 * r):.3f}"
-            f"a{r:.3f} {r:.3f} 0 0 1 {-r:.3f} {-r:.3f}v{-(size - 2 * r):.3f}a{r:.3f} {r:.3f} 0 0 1 {r:.3f} {-r:.3f}Z",
-            INK_3, "texte")
-    sh.text(letter, x + size / 2, y + size / 2, size * 0.55, WHITE, "center", weight="bold")
+    """Pastille de taille : carré à chanfrein fin, lettre en Instrument Sans, gris N45."""
+    r = size * 0.18
+    sh.add("texte", f'<rect x="{x:.3f}" y="{y:.3f}" width="{size:.3f}" height="{size:.3f}" rx="{r:.3f}" '
+                    f'fill="none" stroke="{INK_3}" stroke-width="{max(0.2, size * 0.035):.3f}"/>')
+    sh.text(letter, x + size / 2, y + size / 2, size * 0.48, INK_3, "center", font="titre")
+
+
+_LOGO = None
+
+
+def logotype(sh, x, y, width, fill=INK_3):
+    """Logotype de la charte (brand/logo/logotype-noir.svg, nom provisoire), recoloré.
+    (x, y) = coin haut-gauche ; renvoie la hauteur."""
+    global _LOGO
+    if _LOGO is None:
+        import re
+        src = (HERE_DIR / "logotype.svg").read_text(encoding="utf-8")
+        vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', src).group(1).split()]
+        inner = src[src.index("<g"):src.rindex("</svg>")]
+        inner = re.sub(r'fill="[^"]*"', "", inner)
+        _LOGO = (vb, inner)
+    vb, inner = _LOGO
+    sc = width / vb[2]
+    sh.add("texte", f'<g transform="translate({x:.3f} {y:.3f}) scale({sc:.6f}) translate({-vb[0]:.3f} {-vb[1]:.3f})" '
+                    f'fill="{fill}">{inner}</g>')
+    return vb[3] * sc
+
+
+def logo_ratio():
+    """Hauteur / largeur du logotype."""
+    import re
+    vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', (HERE_DIR / "logotype.svg").read_text()).group(1).split()]
+    return vb[3] / vb[2]
+
+
+def slug(sh, w, h, text):
+    """Ligne d'information de fabrication, hors format (coupée au massicot)."""
+    sh.text(text, 0, h + 8.0, 1.8, INK_2, font="mono")
 
 
 SERIAL_START, SERIAL_STOP = "1101", "1011"
@@ -349,17 +399,15 @@ def decode_serial(bits):
 def serial_strip(sh, x, y, cell, serial, hgt=None):
     """Bande de numéro de série (40 cellules). (x, y) = coin haut-gauche. Renvoie les centres des cellules."""
     hgt = hgt or cell * 1.6
+    g = 1.5 * cell
+    sh.keepout.append(f'<rect x="{x - g:.3f}" y="{y - g:.3f}" width="{40 * cell + 2 * g:.3f}" '
+                      f'height="{hgt + 2 * g:.3f}" fill="#000"/>')
     centers = []
     for i, b in enumerate(serial_bits(serial)):
         if b == "1":
             sh.rect(x + i * cell, y, cell, hgt, BLACK)
         centers.append((x + (i + 0.5) * cell, y + hgt / 2))
     return centers
-
-
-def wordmark(sh, x, y, k, sz):
-    w = sh.text("photo-to-cad", x, y, 2.2 * k, INK_3, weight="bold")
-    sh.text(f"kit {sz.name} · système visuel v1", x + w + 1.5 * k, y, 1.6 * k, INK_3)
 
 
 # --------------------------------------------------------------------------------------
@@ -420,6 +468,103 @@ def grid_dims(sz, w, h, sq=None):
 
 
 # --------------------------------------------------------------------------------------
+# Trame : grand motif de points semi-aléatoire, continu sur toute la boîte dépliée
+# --------------------------------------------------------------------------------------
+# Un seul champ, défini sur le plan « boîte dépliée » (u, v) en mm :
+#   plateau fixe (X, Y, 0)   -> (X, Y)
+#   mur arrière  (X, D, Z)   -> (X, D + Z)        (rabattu vers l'arrière)
+#   mur de côté  (0, Y, Z)   -> (-Z, Y)           (rabattu vers la gauche)
+#   disque       à θ = 0     -> même (u, v) que le plateau fixe sous lui
+# Les points d'une même grille hexagonale (avec gigue) sont tirés une fois pour toutes :
+# aux plis, et entre disque et plateau fixe à θ = 0, le motif se prolonge sans raccord.
+PATTERN_SEED = 20261130
+_LATTICE = {}
+
+
+def pattern_pitch(sz):
+    return 2.6 * math.sqrt(sz.k)
+
+
+def pattern_field(sz, u, v):
+    """Champ lisse dans [0, 1] qui pilote la taille des points : des « rides de sable » orientées
+    (onde principale à 30°, longueur d'onde 70 mm en M), ondulées par une déformation lente et
+    modulées par deux ondes secondaires. L'orientation dominante rend la continuité lisible
+    d'une pièce à l'autre : à θ = 0, les rides du disque prolongent celles du plateau fixe."""
+    k = sz.k
+    wu = u + 11 * k * np.sin(2 * np.pi * v / (131 * k) + 1.3) + 5 * k * np.sin(2 * np.pi * (u + v) / (57 * k))
+    wv = v + 11 * k * np.sin(2 * np.pi * u / (113 * k) + 0.4)
+    waves = [(1.00, 30, 70, 0.0), (0.45, 75, 150, 1.1), (0.30, -20, 105, 2.3)]   # (amplitude, °, mm M, phase)
+    f = np.zeros_like(u, dtype=float)
+    for a, th, lam, ph in waves:
+        t = math.radians(th)
+        f += a * np.cos(2 * np.pi * (wu * math.cos(t) + wv * math.sin(t)) / (lam * k) + ph)
+    f /= sum(a for a, *_ in waves)
+    return np.clip(0.5 + 0.62 * f, 0, 1)
+
+
+def _lattice(sz):
+    if sz.name in _LATTICE:
+        return _LATTICE[sz.name]
+    p = pattern_pitch(sz)
+    rng = np.random.default_rng(PATTERN_SEED + 1)
+    u0, u1, v0, v1 = -sz.H - 10, sz.W + 10, -10, sz.D + sz.H + 10
+    rows = np.arange(v0, v1, p * math.sqrt(3) / 2)
+    pts = []
+    for j, v in enumerate(rows):
+        us = np.arange(u0 + (p / 2 if j % 2 else 0), u1, p)
+        pts.append(np.stack([us, np.full_like(us, v)], 1))
+    pts = np.concatenate(pts)
+    pts = pts + rng.uniform(-0.16 * p, 0.16 * p, pts.shape)
+    s = pattern_field(sz, pts[:, 0], pts[:, 1])
+    r = 0.28 * p * np.clip((s - 0.18) / 0.62, 0, 1) ** 0.85
+    keep = r > 0.07 * p
+    _LATTICE[sz.name] = (pts[keep], r[keep])
+    return _LATTICE[sz.name]
+
+
+def _ink_distance(sh, ppm=4.0):
+    """Distance (mm) de chaque pixel de la feuille à l'encre la plus proche (calques motif, texte,
+    zones réservées), le fond coloré n'en faisant pas partie."""
+    import cairosvg
+    x0, y0, w, h = sh.view
+    body = "\n".join(sh.layers["motif"] + sh.layers["texte"] + sh.keepout)
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}mm" height="{h}mm" '
+           f'viewBox="{x0} {y0} {w} {h}">{body}</svg>')
+    W, H = int(round(w * ppm)), int(round(h * ppm))
+    png = cairosvg.svg2png(bytestring=svg.encode(), output_width=W, output_height=H)
+    a = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_UNCHANGED)[..., 3]
+    free = (a < 8).astype(np.uint8)
+    return cv2.distanceTransform(free, cv2.DIST_L2, 5) / ppm, (x0, y0, ppm)
+
+
+def add_pattern(sh, sz, uv_to_sheet, inside, color, clear=None):
+    """Pose la trame sur la feuille. uv_to_sheet(u, v) -> (x, y) ; inside(x, y, r) -> masque booléen."""
+    pts, r = _lattice(sz)
+    x, y = uv_to_sheet(pts[:, 0], pts[:, 1])
+    sel = inside(x, y, r)
+    x, y, r = x[sel], y[sel], r[sel]
+    dist, (x0, y0, ppm) = _ink_distance(sh)
+    ix = np.clip(((x - x0) * ppm).astype(int), 0, dist.shape[1] - 1)
+    iy = np.clip(((y - y0) * ppm).astype(int), 0, dist.shape[0] - 1)
+    clear = 0.9 * math.sqrt(sz.k) if clear is None else clear
+    ok = dist[iy, ix] >= r + clear
+    d = [f"M{a - b:.2f} {c:.2f}a{b:.2f} {b:.2f} 0 1 0 {2 * b:.2f} 0a{b:.2f} {b:.2f} 0 1 0 {-2 * b:.2f} 0"
+         for a, c, b in zip(x[ok], y[ok], r[ok])]
+    sh.add("trame", f'<path d="{"".join(d)}" fill="{color}"/>')
+    return int(ok.sum())
+
+
+def tile_keepout(sh, cx, cy, size, alpha, margin):
+    """Réserve la zone de silence d'un marqueur (1 module blanc) + une garde."""
+    t = size * 9 / 7 + 2 * margin
+    sh.keepout.append(f'<rect transform="translate({cx:.4f} {cy:.4f}) rotate({alpha:.4f})" x="{-t / 2:.4f}" '
+                      f'y="{-t / 2:.4f}" width="{t:.4f}" height="{t:.4f}" fill="#000"/>')
+
+
+TRAME = {"fixe": BLACK, "bleu": "#00467F", "vert": "#007E3E"}
+
+
+# --------------------------------------------------------------------------------------
 # Panneaux
 # --------------------------------------------------------------------------------------
 PAD = 12.0   # marge autour de la coupe (repères de coupe, légendes)
@@ -444,28 +589,40 @@ def floor_sheet(sz):
 
     pucks_sheet = [(px_, D - py_) for px_, py_ in sz.pucks]
 
-    def keep(x, y, s):
-        def dist(cx_, cy_):
-            return math.hypot(min(max(cx_, x), x + s) - cx_, min(max(cy_, y), y + s) - cy_)
-        return dist(*c) > r_excl and all(dist(*pp) > sz.puck_r for pp in pucks_sheet)
-
-    # Constellation de marqueurs : une cellule sur la grille de pas fsq reçoit un marqueur si sa tuile
-    # (marqueur + 1 module de marge blanche) ne touche ni la bande fixe, ni un palet, ni la bande avant.
-    # Plus dense qu'un damier dans les coins étroits laissés par le trou du plateau tournant.
     mf = sz.floor_marker
+    t_half = mf * 9 / 7 / math.sqrt(2) + 0.2           # demi-diagonale de la tuile : libre en rotation
+
+    def keep(cx_, cy_):
+        if math.hypot(cx_ - c[0], cy_ - c[1]) < r_excl + t_half:
+            return False
+        if any(math.hypot(cx_ - px_, cy_ - py_) < sz.puck_r + t_half for px_, py_ in pucks_sheet):
+            return False
+        return t_half < cx_ < W - t_half and oy - 2 < cy_ - t_half and cy_ + t_half < oy + ny * fsq
+
+    # Constellation semi-aléatoire : marqueurs tirés au hasard (graine fixe) dans la place libre,
+    # avec une distance mini entre centres de 2 demi-diagonales de tuile : deux tuiles ne se touchent
+    # sous aucune rotation, et chaque marqueur est tourné au hasard. La trame remplit le reste.
+    rng = np.random.default_rng(PATTERN_SEED + 2)
+    gx, gy = np.meshgrid(np.arange(t_half, W - t_half, 0.5), np.arange(oy - 2 + t_half, oy + ny * fsq - t_half, 0.5))
+    cand = [(x, y) for x, y in zip(gx.ravel(), gy.ravel()) if keep(x, y)]
+    order = rng.permutation(len(cand))
+    dmin = 2 * t_half + 0.6
+    acc = []
+    for n in order:
+        x, y = cand[n]
+        if all((x - ax) ** 2 + (y - ay) ** 2 >= dmin * dmin for ax, ay in acc):
+            acc.append((x, y))
+    acc.sort(key=lambda q: (round(q[1] / fsq), q[0]))   # numérotation par rangées, de l'arrière vers l'avant
     mks, drawn = {}, []
     nid = sz.id_base + ID_OFFSETS["plateau_fixe"]
-    for j in range(ny):
-        for i in range(nx):
-            x, y = ox + i * fsq, oy + j * fsq
-            if not keep(x, y, fsq):
-                continue
-            cx_, cy_ = x + fsq / 2, y + fsq / 2
-            sh.add("motif", f'<path transform="translate({cx_:.4f} {cy_:.4f})" d="{marker_path(nid, mf)}" '
-                            f'fill="{BLACK}"/>')
-            mks[nid] = marker_corners_sheet(cx_, cy_, mf, 0.0)
-            drawn.append(nid)
-            nid += 1
+    for cx_, cy_ in acc[:ID_OFFSETS["arriere"] - ID_OFFSETS["plateau_fixe"]]:
+        alpha = float(rng.uniform(-40, 40))
+        sh.add("motif", f'<path transform="translate({cx_:.4f} {cy_:.4f}) rotate({alpha:.4f})" '
+                        f'd="{marker_path(nid, mf)}" fill="{BLACK}"/>')
+        tile_keepout(sh, cx_, cy_, mf, alpha, 0.4)
+        mks[nid] = marker_corners_sheet(cx_, cy_, mf, alpha)
+        drawn.append(nid)
+        nid += 1
 
     # Vernier (lecture au 1/10 de degré) devant l'index avant, et index aux 4 points cardinaux
     r0 = r_band + 0.3
@@ -477,12 +634,12 @@ def floor_sheet(sz):
         sh.line(*polar(r0, phi, c), *polar(r0 + L, phi, c), tw * (2 if kk == 0 else 1), BLACK)
         if kk in (5, 10):
             sh.text(str(kk), *polar(r0 + L + 0.12 * lb + 0.6, phi, c), max(1.4, 0.15 * lb), INK_2, "center",
-                    rot=-(phi + 90))
+                    rot=-(phi + 90), font="mono-m")
 
     def tri(phi, r_tip, a):
         dphi = math.degrees(a / r_tip)
         p0, p1, p2 = polar(r_tip, phi, c), polar(r_tip + 1.6 * a, phi - dphi, c), polar(r_tip + 1.6 * a, phi + dphi, c)
-        sh.path(f"M{p0[0]:.3f} {p0[1]:.3f}L{p1[0]:.3f} {p1[1]:.3f}L{p2[0]:.3f} {p2[1]:.3f}Z", BLACK)
+        sh.path(f"M{p0[0]:.3f} {p0[1]:.3f}L{p1[0]:.3f} {p1[1]:.3f}L{p2[0]:.3f} {p2[1]:.3f}Z", POINT)
 
     a = 0.12 * lb
     tri(INDEX_PHI, r0 + 0.45 * lb + 0.3, a)              # index principal, au bout du trait 0 du vernier
@@ -505,6 +662,8 @@ def floor_sheet(sz):
     for pp in pucks_sheet:                                # emplacement des palets : cercle gris fin
         sh.add("texte", f'<circle cx="{pp[0]:.3f}" cy="{pp[1]:.3f}" r="13" fill="none" stroke="{INK_3}" '
                         f'stroke-width="0.15" stroke-dasharray="1 1"/>')
+    sh.keepout.append(f'<rect x="{px - g:.3f}" y="{py - g:.3f}" width="{7 * p + 8 * g:.3f}" '
+                      f'height="{2 * p + 3 * g:.3f}" fill="#000"/>')
     patches = []
     for n, (name, col, _) in enumerate(PATCHES):
         rr, cc = divmod(n, 7)
@@ -515,28 +674,36 @@ def floor_sheet(sz):
                             f'fill="none" stroke="{INK_3}" stroke-width="0.1"/>')
         patches.append({"name": name, "srgb": col, "center_box_mm": [x + p / 2, D - (y + p / 2), 0.0],
                         "size_mm": p})
+    # bloc de marque, à droite : logotype gris N45 + « M 240 » en Plex Mono, règle dessous
     ex = W - ox
-    base = py + p + g / 2 + 0.6 * k
-    wm_w = text_path("photo-to-cad", 2.2 * k, "bold")[1] + 1.5 * k + \
-        text_path(f"kit {sz.name} · système visuel v1", 1.6 * k)[1]
-    bsz = 2 * p + g
-    badge(sh, ex - bsz, py, bsz, sz.name)
-    wordmark(sh, ex - bsz - 2 * k - wm_w, py + 2.4 * k, k, sz)
+    lw = 25.0 * k                                        # 25 mm en M (charte)
+    size_lbl = f"{sz.name} {sz.W:.0f}"
+    lbl_w = text_path(size_lbl, 2.0 * k, "mono-m")[1]
+    lh = logotype(sh, ex - lbl_w - 3 * k - lw, py, lw)
+    sh.text(size_lbl, ex, py + lh * 0.72, 2.0 * k, INK_3, "end", font="mono-m")
     sb = 50.0 if sz.name == "S" else 100.0
-    scale_bar(sh, ex - bsz - 2 * k - sb - 8 * k, py + 2 * p + g, sb, k)
-    sh.text("PLATEAU FIXE · imprimer à 100 % · PVC mat", ex - bsz - 2 * k - wm_w, py + 2.4 * k + 3.0 * k,
-            1.4 * k, INK_2)
+    scale_bar(sh, ex - sb - 4 * k, py + 2 * p + g, sb, k)
+    slug(sh, W, D, f"photo-to-cad · kit {sz.name} · plateau fixe · {W:.0f} × {D:.0f} mm · imprimer à 100 % · "
+                   f"PVC blanc mat 3 mm · N100 seul · système visuel v1")
     # croix de contrôle de cote, dans la marge arrière (distance nominale gravée)
     qy = oy / 2
     qx0, qx1 = 30.0, W - 30.0                            # entre les palets d'éclairage des coins arrière
     qc_cross(sh, qx0, qy, 3 * k)
     qc_cross(sh, qx1, qy, 3 * k)
-    sh.text(f"{qx1 - qx0:.0f} mm", qx0 + 3 * k, qy + 0.6 * k, 1.4 * k, INK_2)
+    sh.text(f"{qx1 - qx0:.0f}", qx0 + 3 * k, qy + 0.5 * k, 1.3 * k, INK_2, font="mono")
     # bande de numéro de série, centrée dans la marge arrière (visible des vues plongeantes)
     # décalée à droite du centre : l'objet posé au centre ne la masque pas en vue de face
     cell = 1.8 * k
     ser_centers = serial_strip(sh, qx1 - 4 * k - 40 * cell, qy - 1.5 * k, cell, sz.serial, 3.0 * k)
+    sh.text(f"Nº {sz.serial:06d}", qx1 - 4 * k - 40 * cell - 2.5 * k, qy + 0.75 * k, 1.5 * k, INK_2, "end",
+            font="mono-m")
 
+    # trame : tout le plateau fixe hors trou + bande fixe, palets et bord de coupe
+    for pp in pucks_sheet:
+        sh.keepout.append(f'<circle cx="{pp[0]:.3f}" cy="{pp[1]:.3f}" r="{sz.puck_r:.3f}" fill="#000"/>')
+    add_pattern(sh, sz, lambda u, v: (u, D - v),
+                lambda x, y, r: (x - r > 1) & (x + r < W - 1) & (y - r > 1) & (y + r < D - 1)
+                & (np.hypot(x - c[0], y - c[1]) - r > r_excl + 0.5), TRAME["fixe"])
     crop_marks(sh, W, D)
     sh.add("decoupe", f'<rect x="0" y="0" width="{W}" height="{D}"/>')
     sh.add("decoupe", f'<circle cx="{c[0]}" cy="{c[1]}" r="{r_hole}"/>')
@@ -574,8 +741,25 @@ def wall_sheet(sz, face):
     while oy + ny * sz.square > h - 8 * k:
         ny -= 1
     ox = (w - nx * sz.square) / 2
+    # Constellation éparse aux emplacements des cases blanches d'un damier (quinconce) :
+    # mêmes identifiants qu'avant, chaque marqueur tourné et décalé au hasard, cases noires
+    # remplacées par la trame.
     board, ids = charuco(sz, face, nx, ny)
-    drawn, valid, mks = draw_charuco(sh, sz, board, ids, ox, oy, lambda *a: True)
+    objp = np.array(board.getObjPoints())
+    rng = np.random.default_rng(PATTERN_SEED + (3 if face == "arriere" else 4))
+    mlen = sz.marker
+    t_half = mlen * 9 / 7 / math.sqrt(2)
+    slack = (sz.square * math.sqrt(2) / 2 - t_half) * 0.45
+    drawn, valid, mks = [], [], {}
+    for mid, quad in zip(ids, objp):
+        jit = rng.uniform(-1, 1, 2) * slack
+        alpha = float(rng.uniform(-40, 40))
+        cx_, cy_ = ox + quad[:, 0].mean() + jit[0], oy + quad[:, 1].mean() + jit[1]
+        sh.add("motif", f'<path transform="translate({cx_:.4f} {cy_:.4f}) rotate({alpha:.4f})" '
+                        f'd="{marker_path(mid, mlen)}" fill="{BLACK}"/>')
+        tile_keepout(sh, cx_, cy_, mlen, alpha, 0.6 * k)
+        mks[int(mid)] = marker_corners_sheet(cx_, cy_, mlen, alpha)
+        drawn.append(int(mid))
     # règle de hauteur (Z) dans la marge gauche, depuis le pied du mur
     rx = ox * 0.45
     for zmm in range(0, int(h) + 1):
@@ -585,41 +769,39 @@ def wall_sheet(sz, face):
         y = h - zmm
         sh.line(rx, y, rx + L, y, 0.12, INK_2)
         if zmm % 50 == 0 and 0 < zmm < h - top - 3:
-            sh.text(str(zmm), rx - 0.4 * k, y - 0.6 * k, 1.2 * k, INK_2, "end", rot=-90)
-    # limite de la zone masquée par la corniche
-    sh.add("texte", f'<line x1="0" y1="{top:.3f}" x2="{w:.3f}" y2="{top:.3f}" stroke="{INK_3}" '
-                    f'stroke-width="0.12" stroke-dasharray="2 1.5"/>')
-    sh.text("zone masquée par la corniche d'éclairage", w / 2, top - 1.5, 1.2 * k, INK_3, "middle")
-    # bandeau haut : nom de face, plages d'ID, logo ; bandeau bas : croix de contrôle
-    ty = top + 4 * k
-    label = "MUR ARRIÈRE" if face == "arriere" else "MUR DE CÔTÉ (gauche)"
+            sh.text(str(zmm), rx - 0.4 * k, y, 1.2 * k, INK_2, "end", rot=-90, font="mono")
+    sh.keepout.append(f'<rect x="0" y="0" width="{rx + 3.2 * k:.3f}" height="{h:.3f}" fill="#000"/>')
     serial_centers = None
-    sh.text(f"{label} · n° {sz.serial:06d}" if face == "arriere" else label, ox, ty, 1.5 * k, INK_2)
-    bsz = 4.5 * k
-    badge(sh, w - ox - bsz, ty - bsz * 0.78, bsz, sz.name)
-    wm_w = text_path("photo-to-cad", 2.2 * k, "bold")[1] + 1.5 * k + \
-        text_path(f"kit {sz.name} · système visuel v1", 1.6 * k)[1]
-    wordmark(sh, w - ox - bsz - 2 * k - wm_w, ty, k, sz)
+    # pied de mur : croix de contrôle, bande et numéro de série en clair
     qy = (oy + ny * sz.square + h) / 2
     qc_cross(sh, ox, qy, 3 * k)
     qc_cross(sh, w - ox, qy, 3 * k)
-    sh.text(f"{w - 2 * ox:.0f} mm", ox + 3 * k, qy + 0.6 * k, 1.4 * k, INK_2)
-    if face == "arriere":        # bande du numéro de série en pied de mur (visible des vues rasantes)
-        # décalée à gauche (l'objet masque le centre du mur en vue de face)
-        serial_centers = serial_strip(sh, ox + 12 * k, qy - 1.5 * k, 1.6 * k, sz.serial, 3.0 * k)
-    axis(sh, w - 9 * k if face == "cote" else 3 * k, h - 3 * k, 6 * k, k,
-         ("Y", "Z") if face == "cote" else ("X", "Z"))
+    sh.text(f"{w - 2 * ox:.0f}", w - ox - 3 * k, qy + 0.5 * k, 1.3 * k, INK_2, "end", font="mono")
+    if face == "arriere":        # décalée à gauche : l'objet masque le centre du mur en vue de face
+        sx0 = ox + 12 * k
+        serial_centers = serial_strip(sh, sx0, qy - 1.5 * k, 1.6 * k, sz.serial, 3.0 * k)
+        sh.text(f"Nº {sz.serial:06d}", sx0 + 64 * k + 2.5 * k, qy + 0.75 * k, 1.5 * k, INK_2, font="mono-m")
+        lw = 18.0 * k                                    # logotype en pied de mur, à droite, hors marqueurs
+        logotype(sh, w - ox - 10 * k - lw, qy - lw * logo_ratio() / 2, lw)
+    slug(sh, w, h, f"photo-to-cad · kit {sz.name} · {'mur arrière' if face == 'arriere' else 'mur de côté (gauche)'} · "
+                   f"{w:.0f} × {h:.0f} mm · bord bas sur le plateau fixe · {top:.0f} mm du haut masqués par la corniche · "
+                   f"imprimer à 100 %")
+    if face == "arriere":
+        uv = lambda u, v: (u, sz.D + h - v)              # (X, D + Z) -> feuille (x = X, y = H - Z)
+    else:
+        uv = lambda u, v: (v, h + u)                     # (-Z, Y) -> feuille (x = Y, y = H - Z)
+    add_pattern(sh, sz, uv, lambda x, y, r: (x - r > 1) & (x + r < w - 1) & (y - r > top) & (y + r < h - 1),
+                TRAME["fixe"])
     crop_marks(sh, w, h)
     sh.add("decoupe", f'<rect x="0" y="0" width="{w}" height="{h}"/>')
-    chess = board.getChessboardCorners()
     if face == "arriere":
         to3 = lambda x, y: [x, sz.D, h - y]
         rule = "X = x ; Y = D ; Z = H - y"
     else:
         to3 = lambda x, y: [0.0, x, h - y]
         rule = "X = 0 ; Y = x ; Z = H - y"
-    corners3d = {int(i): to3(ox + chess[i][0], oy + chess[i][1]) for i in valid}
-    meta = {"face": face, "nx": nx, "ny": ny, "origin_sheet_mm": [ox, oy], "ids": [int(ids[0]), int(ids[-1])],
+    corners3d = {}
+    meta = {"face": face, "type": "constellation", "nx": nx, "ny": ny, "origin_sheet_mm": [ox, oy], "ids": [int(ids[0]), int(ids[-1])],
             "drawn_ids": drawn, "valid_corners": valid, "corners_box_mm": corners3d,
             "markers_box_mm": {m: [to3(x, y) for x, y in q] for m, q in mks.items()},
             "qc_mm": w - 2 * ox, "sheet_to_box": rule}
@@ -685,8 +867,8 @@ def ring_sheet(sz):
         sh.line(*polar(b["tick_r"], phi), *polar(b["tick_r"] - L, phi), tw * (1.6 if v % 10 == 0 else 1), BLACK)
         if v % 10 == 0:
             bold = v % 90 == 0
-            sh.text(str(v), *polar(b["num_r"], phi), b["num_h"], BLACK, "center",
-                    rot=-(phi + 90), weight="bold" if bold else "normal")
+            sh.text(str(v), *polar(b["num_r"], phi), b["num_h"] * (1.08 if bold else 1), BLACK, "center",
+                    rot=-(phi + 90), font="titre" if bold else "mono-m")
     sh.add("decoupe", f'<circle cx="0" cy="0" r="{ro}"/>')
     sh.add("decoupe", f'<circle cx="0" cy="0" r="{ri}"/>')
     meta = {"r_out_mm": ro, "r_in_mm": ri, "bands_mm": b, "angle_code": code,
@@ -709,8 +891,6 @@ def disk_sheet(sz, variant="bleu"):
     cr = 0.05 * sz.R
     sh.line(-cr, 0, cr, 0, 0.25, light)
     sh.line(0, -cr, 0, cr, 0.25, light)
-    for rr in (0.2 * sz.R, 0.4 * sz.R):
-        sh.circle(0, 0, rr, stroke=light, sw=0.2)
     # détrompeur visuel : triangle clair au 0 du cadran
     a = 0.035 * sz.R
     tip = polar(rd - 2.2 * a, INDEX_PHI)
@@ -729,8 +909,10 @@ def disk_sheet(sz, variant="bleu"):
                         f'd="{marker_path(mid, m)}" fill="{BLACK}"/>')
         cs = marker_corners_sheet(cx, cy, m, alpha)
         ring.append({"id": int(mid), "phi_deg": phi, "corners_platter_mm": [[x, -y, 0.0] for x, y in cs]})
-    sh.text(f"photo-to-cad · {sz.name} · disque {variant}", 0, 0.30 * sz.R, max(1.5, 0.032 * sz.R), light,
-            "middle")
+
+    # trame ton sur ton : même grille que le plateau fixe, alignée sur lui quand θ = 0
+    add_pattern(sh, sz, lambda u, v: (u - sz.W / 2, sz.D / 2 - v),
+                lambda x, y, r: np.hypot(x, y) + r < rd - 1.0, TRAME[variant])
     sh.add("decoupe", f'<circle cx="0" cy="0" r="{rd}"/>')
     meta = {"variant": variant, "srgb": col, "r_mm": rd, "marker_mm": m, "marker_r_mm": d["marker_r"],
             "ids": [ring[0]["id"], ring[-1]["id"]], "markers": ring}

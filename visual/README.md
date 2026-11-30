@@ -1,8 +1,10 @@
-# Système visuel du plateau — spécification v1
+# Système visuel du plateau — spécification v1.1
 
 Ce dossier définit tout ce qui est imprimé dans la boîte de capture : le plateau fixe, le plateau tournant (anneau gradué et disque de pose amovible), le mur arrière et le mur de côté, pour les trois tailles S, M et L. Il fournit les fichiers prêts à imprimer, le fichier de configuration lu par la chaîne de mesure, et un banc de validation OpenCV sur rendus.
 
 Un seul script (`vsys.py`) produit à la fois le dessin et les coordonnées 3D de chaque coin. Ce qui est imprimé et ce que le logiciel croit imprimé ne peuvent donc pas diverger.
+
+![Maquette 3D de la boîte M](apercu/3d/hero_M.jpg)
 
 ![Plateau M](apercu/plateau_M.png)
 
@@ -10,13 +12,14 @@ Un seul script (`vsys.py`) produit à la fois le dessin et les coordonnées 3D d
 
 | Couche | Où | Rôle | Lu par |
 | --- | --- | --- | --- |
-| Référence fixe | plateau fixe, murs | pose de la caméra dans le repère boîte (ChArUco) | OpenCV |
+| Référence fixe | plateau fixe, murs | pose de la caméra dans le repère boîte (constellations de marqueurs) | OpenCV |
+| Trame | toute la boîte, disque compris | esthétique, camouflage des marqueurs, texture pour la photogrammétrie, repère du 0 | l'œil, et la reconstruction 3D |
 | Angle | anneau du plateau tournant + disque | angle du plateau, précis et absolu | OpenCV, et l'humain |
 | Segmentation | disque de pose bleu ou vert | détourer l'objet par la couleur | OpenCV |
 | Couleur et échelle | bande avant du plateau fixe, croix de contrôle | balance des blancs, correction couleur, contrôle de cote | OpenCV, contrôle qualité |
 | Lecture humaine | graduations, chiffres, vernier, index, règles, logo | régler et vérifier à l'œil | l'humain |
 
-Règles graphiques communes : noir pur sur blanc mat pour tout ce qui doit être détecté, une seule couleur saturée (le bleu de pose) réservée à la segmentation, gris pour tout ce qui est purement informatif (textes, logo), aucun élément décoratif dans les zones de mesure.
+Règles graphiques communes : noir pur sur blanc mat pour tout ce qui doit être détecté, une seule couleur saturée (le bleu de pose) réservée à la segmentation, gris pour tout ce qui est purement informatif (textes, logo). La trame de points (section 6) est le seul élément décoratif : elle ne touche jamais une zone de silence de marqueur, l'anneau, la bande fixe, la bande de série ni les pastilles.
 
 ## 2. Tailles et cotes (mm)
 
@@ -29,14 +32,15 @@ Règles graphiques communes : noir pur sur blanc mat pour tout ce qui doit être
 | Disque de pose amovible Ø | 80 | 132 | 214 |
 | Bande fixe de référence (R+3 à R+3+l) | 53 → 61 | 83 → 95 | 128 → 144 |
 | Dessus du plateau tournant au-dessus du plateau fixe | 5 | 5 | 5 |
-| Murs : ChArUco, case / marqueur | 7 × 7, 20 / 15 | 7 × 7, 30 / 22 | 8 × 8, 40 / 30 |
-| Plateau fixe : constellation, pas / marqueur, nombre | 12 / 9, 16 | 15 / 11, 30 | 20 / 15, 50 |
+| Murs : constellation, marqueur, nombre par mur | 15, 24 | 22, 24 | 30, 32 |
+| Plateau fixe : constellation, marqueur, nombre | 9, 15 | 11, 24 | 15, 30 |
+| Trame : pas de la grille de points | 2,1 | 2,6 | 3,0 |
 | Disque : 12 marqueurs, côté / rayon des centres | 9,5 / 32,6 | 15,2 / 54,7 | 23,75 / 89,8 |
 | Pastilles couleur | 6 | 8 | 12 |
 
 Les zones mécaniques (anneau, disque, bande fixe, trou, hauteur) viennent du fil « Concevoir le scanner à plateau tournant ». Le disque se pose dans un creux de 1 mm, tenu par 3 aimants Ø 6 × 2 à 0,3 × son rayon (à 15°, 135° et 255° du 0 mécanique), avec une languette détrompeur de 4 × 2 mm au 0.
 
-La gamme est en boîtes cubiques (le papier A5/A4/A3 reste réservé au Starter à imprimer, hors de cette spécification). Sur le plateau fixe, le trou du plateau tournant et sa bande occupent l'essentiel de la surface, et les palets d'éclairage prennent trois coins : il n'y reste que des bandes étroites. Un damier y laissait des cases isolées et presque aucun coin ChArUco valide ; le plateau fixe porte donc une **constellation** de marqueurs plus petits, un par cellule de la grille, sans cases noires. La précision vient des coins des marqueurs.
+La gamme est en boîtes cubiques (le papier A5/A4/A3 reste réservé au Starter à imprimer, hors de cette spécification). Sur le plateau fixe, le trou du plateau tournant et sa bande occupent l'essentiel de la surface, et les palets d'éclairage prennent trois coins : il n'y reste que des bandes étroites. Un damier y laissait des cases isolées et presque aucun coin ChArUco valide ; le plateau fixe porte donc une **constellation** de marqueurs plus petits. Depuis la v1.1, les murs aussi : voir section 6.
 
 ## 3. Repères
 
@@ -52,13 +56,13 @@ La gamme est en boîtes cubiques (le papier A5/A4/A3 reste réservé au Starter 
 
 **Dictionnaire maison `P2C_5X5_750_v1`** pour tout le kit : 750 marqueurs au format ArUco 5 × 5 (bordure noire, 25 bits, jusqu'à 2 bits corrigés), mais avec des motifs propres, générés par `cv2.aruco.extendDictionary` à partir d'une graine secrète et figés dans `dictionnaire/p2c_5x5_750_v1.npy`. Le détecteur reste celui d'OpenCV, donc la robustesse est celle d'ArUco. Vérifié sur une planche : notre détecteur trouve 27 marqueurs sur 27, les dictionnaires standard (`DICT_4X4`, `5X5`, `6X6`, `ARUCO_ORIGINAL`, `APRILTAG_25h9`, `36h11`) n'en trouvent aucun. Voir la section 5 pour la protection.
 
-Sur les murs, le motif ChArUco est le motif courant d'OpenCV (`legacy_pattern = false`). Chaque taille a son propre bloc de 250 identifiants : le logiciel reconnaît la taille du kit, la face vue et le disque posé à partir des seuls identifiants détectés.
+Chaque taille a son propre bloc de 250 identifiants : le logiciel reconnaît la taille du kit, la face vue et le disque posé à partir des seuls identifiants détectés.
 
 | Plage dans le bloc | Face | S (250–499) | M (0–249) | L (500–749) |
 | --- | --- | --- | --- | --- |
-| +0 à +129 | plateau fixe (constellation) | 250–265 | 0–29 | 500–549 |
-| +130 à +169 | mur arrière (ChArUco) | 380–403 | 130–153 | 630–661 |
-| +170 à +209 | mur de côté (ChArUco) | 420–443 | 170–193 | 670–701 |
+| +0 à +129 | plateau fixe | 250–264 | 0–23 | 500–529 |
+| +130 à +169 | mur arrière | 380–403 | 130–153 | 630–661 |
+| +170 à +209 | mur de côté | 420–443 | 170–193 | 670–701 |
 | +210 à +221 | disque bleu (12 marqueurs) | 460–471 | 210–221 | 710–721 |
 | +222 à +233 | disque vert (12 marqueurs) | 472–483 | 222–233 | 722–733 |
 | +234 à +249 | réservé (accessoires, disques futurs) | | | |
@@ -78,9 +82,27 @@ Objectif : quelqu'un qui imprime nos visuels, ou une IA tierce qui les voit sur 
 
 Limite assumée : quelqu'un de déterminé peut relever les motifs sur une photo nette et reconstruire un dictionnaire, ou mesurer un exemplaire. Ces protections rendent l'usage sans notre logiciel long et pénible, pas impossible. La vraie valeur reste le moteur et la calibration par exemplaire.
 
-## 6. Plateau fixe
+## 6. Trame : un grand motif de points, avec les marqueurs cachés dedans
 
-- **Constellation de marqueurs** : grille calée contre le mur arrière ; une cellule reçoit un marqueur si sa tuile ne touche ni la bande fixe, ni un palet d'éclairage, ni la bande avant. Les coins de chaque marqueur sont dans le fichier de configuration.
+Toute la boîte est couverte d'un seul motif de points noirs semi-aléatoire. Il est défini sur la boîte **dépliée** : plateau fixe au centre, mur arrière rabattu vers l'arrière, mur de côté rabattu vers la gauche. Les points tombent sur une grille hexagonale avec une gigue aléatoire (graine fixe), et leur diamètre suit un champ lisse : des « rides » orientées à 30° (longueur d'onde 70 mm en M), ondulées et modulées par deux ondes plus lentes. Là où le champ est faible, les points disparaissent ; là où il est fort, ils atteignent 56 % du pas.
+
+- **Continuité** : aux plis plateau / murs, la trame se prolonge sans raccord. Le disque de pose porte la même trame, ton sur ton (bleu foncé `#00467F` sur le bleu de pose, vert foncé `#007E3E` sur le vert), tirée de la même grille : **à θ = 0, les rides du disque prolongent exactement celles du plateau fixe**, de part et d'autre de l'anneau. C'est un repère du 0 lisible de loin, en plus du triangle et du vernier. Tourné, le disque montre des rides désalignées.
+- **Marqueurs cachés** : les marqueurs ne sont plus rangés en damier. Sur les murs, ils gardent les emplacements des cases blanches d'un damier (quinconce) mais chacun est tourné au hasard (± 40°) et légèrement décalé ; sur le plateau fixe, ils sont tirés au hasard dans la place libre, avec une distance mini entre centres qui garantit que deux tuiles ne se touchent sous aucune rotation. Positions et angles sont dans `kit_<taille>.json` comme avant. Les cases noires des damiers ont disparu : la trame remplit l'espace et les marqueurs se fondent dedans.
+- **Zones protégées** : chaque point reste à au moins 0,9 mm (M) de toute encre et de toute zone réservée : zone de silence d'un module autour de chaque marqueur (+ 0,4 mm au sol, + 0,6 mm aux murs), trou et bande fixe, palets, pastilles, règle, bande de série, textes, logotype, 10 mm du haut des murs.
+- **Impression** : noir N100 seul, aucun gris tramé, donc des points nets. Le plus petit point fait 0,36 mm (M).
+- **Photogrammétrie** : la trame donne des milliers de points d'intérêt sur des surfaces qui étaient blanches, utiles pour la reconstruction multi-vues et le suivi entre photos.
+- **Prix payé** : les coins ChArUco des murs disparaissent (la pose vient des coins des marqueurs) et le plateau fixe passe de 30 à 24 marqueurs en M. La validation (section 14) reste au même niveau : pire cas 0,14° au lieu de 0,12°, toujours 7 fois sous l'objectif de 1°, série lue et taille reconnue sur 96 vues sur 96.
+
+![Boîte M dépliée](apercu/boite_depliee_M.png)
+
+| θ = 0° : rides alignées | θ = 37° : rides désalignées |
+| --- | --- |
+| ![θ = 0](apercu/3d/detail0_M.jpg) | ![θ = 37](apercu/3d/detail37_M.jpg) |
+
+
+## 7. Plateau fixe
+
+- **Constellation de marqueurs** : tirés au hasard (graine fixe) dans la place libre entre la marge arrière et la bande avant, hors bande fixe et palets, tournés au hasard (section 6). Les coins de chaque marqueur sont dans le fichier de configuration.
 - **Bande fixe de référence** (R+3 à R+3+l), face à l'anneau tournant :
   - un **vernier** de 11 traits espacés de 0,9° devant l'index avant : la graduation du plateau qui coïncide donne le dixième de degré (lecture humaine au 0,1° en M et L, plutôt 0,2 à 0,5° en S) ;
   - un **index principal** (triangle) au bout du trait 0 du vernier, et trois index secondaires à 90°, 180° et 270° pour lire de n'importe quel côté ;
@@ -89,7 +111,7 @@ Limite assumée : quelqu'un de déterminé peut relever les motifs sur une photo
 - **Marge arrière** : deux croix de contrôle à distance nominale imprimée (entre les palets d'éclairage) et, au centre, la bande codée du numéro de série, visible des vues plongeantes.
 - **Palets d'éclairage rasant** (module lumière, PR #3) : trois palets Ø 26 mm posés dans les coins arrière et avant-gauche, centres à 13 mm des deux murs concernés, soit (13, 13), (C−13, C−13) et (13, C−13) pour un cube de côté C (confirmé par le module lumière, `hardware/lumiere/sources/sources_{S,M,L}.json`). Aucune case n'est imprimée sous un palet (garde de 1 mm) et leur emplacement est tracé en pointillé gris.
 
-## 7. Plateau tournant
+## 8. Plateau tournant
 
 ### Anneau gradué et codé (étiquette annulaire, R−2 à R−2−l)
 
@@ -109,18 +131,19 @@ Le secteur s couvre les valeurs de cadran [5s, 5s+5[. La valeur v est dessinée 
 
 - Fond **bleu de pose** plein, jusqu'au bord du disque. Une variante **verte** se pose à la place pour les objets bleus. Le logiciel sait quel disque est posé grâce aux identifiants.
 - **12 marqueurs ArUco** sur tuiles blanches (marge d'un module), tous les 30° à partir de 15°, haut du marqueur vers l'extérieur, aussi près du bord que possible pour rester visibles quand l'objet est gros. Le 0° reste libre pour la languette.
-- Repère de centrage : croix et cercles à 0,2 R et 0,4 R en bleu clair (même teinte, sans effet sur la segmentation).
+- Repère de centrage : petite croix bleu clair. La trame ton sur ton (section 6) remplace les anciens cercles.
 - Triangle clair au 0 pour aligner la languette à l'œil.
 
-## 8. Murs
+## 9. Murs
 
-ChArUco 7 × 7 (S, M) ou 8 × 8 (L) sur chaque mur. Les 10 mm du haut de chaque mur sont masqués par la lèvre des corniches d'éclairage (module lumière) : rien d'utile n'y est imprimé, la limite est tracée en pointillé. Juste dessous, le bandeau : nom de la face, bande du numéro de série (mur arrière), logo et pastille de taille. Marge gauche : règle de hauteur Z depuis le pied du mur (traits tous les 5 mm, cotes tous les 50 mm). Bandeau bas : deux croix de contrôle à distance nominale imprimée. Le bord bas de chaque mur repose sur le plateau fixe.
+Constellation de 24 (S, M) ou 32 (L) marqueurs par mur, tournés et décalés dans la trame (section 6). Les 10 mm du haut de chaque mur sont masqués par la lèvre des corniches d'éclairage (module lumière) : rien d'utile n'y est imprimé, rien n'y est imprimé. Pied du mur arrière : bande du numéro de série et logotype. Marge gauche : règle de hauteur Z depuis le pied du mur (traits tous les 5 mm, cotes tous les 50 mm). Bandeau bas : deux croix de contrôle à distance nominale imprimée. Le bord bas de chaque mur repose sur le plateau fixe.
 
-## 9. Couleurs et segmentation
+## 10. Couleurs et segmentation
 
 | Teinte | Usage | Impression | Écran (sRGB) |
 | --- | --- | --- | --- |
-| Noir | damiers, marqueurs, graduations, code | N100 seul, jamais de noir quadri | `#000000` |
+| Noir | marqueurs, trame, graduations, code | N100 seul, jamais de noir quadri | `#000000` |
+| Trame du disque | points ton sur ton | bleu : C100 M60 N25 env. ; vert : C100 J100 N25 env. | `#00467F` / `#007E3E` |
 | Blanc | fond | blanc du PVC mat, ou blanc de soulignement mat | `#FFFFFF` |
 | Bleu de pose | disque standard | C100 M45 J0 N0 (L\*a\*b\* visé ≈ 47 / 2 / −50) | `#0072BC` |
 | Vert de pose | disque pour objets bleus | C100 J100 | `#00A651` |
@@ -129,17 +152,17 @@ ChArUco 7 × 7 (S, M) ou 8 × 8 (L) sur chaque mur. Les 10 mm du haut de chaque 
 
 Pourquoi un bleu moyen et pas un fond blanc ou noir : les pièces mécaniques sont surtout grises, noires ou blanches. Un bleu de luminance moyenne (L\* ≈ 47) se distingue de toutes par la teinte, et des blanches et des noires aussi par la luminance. Le vert sert de repli pour les objets bleus.
 
-La segmentation se fait dans le plan (a\*, b\*) : la couleur de référence est mesurée sur l'image même (médiane des pixels saturés du disque), puis tout pixel du disque à plus de 22 unités de cette référence est l'objet. Les tuiles des marqueurs, dont la position est connue grâce à θ, sont exclues.
+La trame du disque reste dans la teinte du fond (écart a\*b\* ≈ 10 en bleu, ≈ 12 en vert, sous le seuil de 22) et ses points sont plus petits que l'ouverture morphologique : elle ne change pas le détourage. La segmentation se fait dans le plan (a\*, b\*) : la couleur de référence est mesurée sur l'image même (médiane des pixels saturés du disque), puis tout pixel du disque à plus de 22 unités de cette référence est l'objet. Les tuiles des marqueurs, dont la position est connue grâce à θ, sont exclues.
 
-Les murs restent en noir et blanc : ce sont des surfaces de calibration. Pour les vues de côté où l'objet se découpe sur un mur, la chaîne de mesure peut soustraire l'image attendue du mur, puisqu'elle connaît sa pose et son dessin exact.
+Les murs restent en noir et blanc. Pour les vues de côté où l'objet se découpe sur un mur, la chaîne de mesure peut soustraire l'image attendue du mur, puisqu'elle connaît sa pose et son dessin exact.
 
-## 10. Calibration couleur et échelle
+## 11. Calibration couleur et échelle
 
 - **Pastilles** (bande avant du plateau fixe) : blanc, 4 gris (N8 à N3,5, dont un gris moyen ≈ 18 %), noir, bleu de pose, rouge, vert, bleu, cyan, magenta, jaune, orange. Leur centre est dans le fichier de configuration. Usage : balance des blancs sur les gris, puis matrice 3 × 3 de correction couleur ajustée sur les 14 pastilles.
 - **Valeurs de référence** : les sRGB du fichier sont nominaux. Chaque lot d'impression doit être mesuré au spectrophotomètre (L\*a\*b\* D50) et ces valeurs remplacent `colors.patches` dans le `kit_<taille>.json` livré avec le lot.
-- **Échelle** : la taille réelle vient des coins ChArUco, pas de la règle. La règle et les croix servent au contrôle d'impression : mesurer la distance entre croix au pied à coulisse, et si l'écart dépasse la tolérance, inscrire le facteur d'échelle mesuré dans le fichier du lot.
+- **Échelle** : la taille réelle vient des coins des marqueurs, pas de la règle. La règle et les croix servent au contrôle d'impression : mesurer la distance entre croix au pied à coulisse, et si l'écart dépasse la tolérance, inscrire le facteur d'échelle mesuré dans le fichier du lot.
 
-## 11. Impression
+## 12. Impression
 
 - **Support** : PVC expansé blanc mat 3 mm (plateau fixe, murs), étiquette vinyle mat ou impression directe pour l'anneau et le disque (creux de 1 mm), impression UV à plat, 1 200 dpi minimum.
 - **Finition** : mate impérative (brillance < 10 GU à 60°). Un vernis brillant crée des reflets qui effacent les marqueurs.
@@ -156,34 +179,34 @@ Les murs restent en noir et blanc : ce sont des surfaces de calibration. Pour le
 | Texte le plus petit | 1,2 mm de capitale |
 | Noir | densité ≥ 1,6, N100 seul |
 
-## 12. Chaîne de mesure (implémentée dans `validate.py`)
+## 13. Chaîne de mesure (implémentée dans `validate.py`)
 
 1. **Détection** des marqueurs (`ArucoDetector` avec le dictionnaire maison, affinage sous-pixel), identification de la taille et du disque, lecture du numéro de série.
-2. **Pose de la caméra** : coins ChArUco valides et coins des marqueurs des trois faces fixes → `solvePnPRansac` puis raffinement de Levenberg-Marquardt.
+2. **Pose de la caméra** : coins des marqueurs des trois faces fixes → `solvePnPRansac` puis raffinement de Levenberg-Marquardt.
 3. **Angle, méthode A** (principale) : pose 6 degrés de liberté du disque par `solvePnP` sur les coins de ses marqueurs, exprimée dans le repère boîte grâce à la pose de la caméra. θ est le lacet de cette pose ; le voile du plateau et son centre réel sortent du même calcul et servent de contrôle mécanique. Une simple rétroprojection sur le plan nominal ne suffit pas : en vue rasante, un voile de 0,2° fausse l'angle de 0,5°.
 4. **Angle, méthode B** (secours, sans marqueur) : échantillonnage de l'anneau codé le long du cercle médian, corrélation avec la séquence pour l'angle à 5° près, puis phase de la composante de Fourier à 360 cycles par tour sur les graduations au degré pour la fraction de degré. Le centre et le voile du plateau viennent de sa calibration (méthode A, mesurée une fois et enregistrée) : sans elle, une excentricité de 0,3 mm coûte environ 0,25°.
 5. **Segmentation** de l'objet sur le disque par distance chromatique.
 
-## 13. Validation sur rendus
+## 14. Validation sur rendus
 
 `validate.py` rend la boîte vue par un téléphone virtuel (champ horizontal 66°, 2000 × 1500 px, soit un quart des pixels d'un téléphone récent : cas défavorable), avec un objet cylindrique au centre, à 4 élévations (12°, 30°, 50°, 70°) et des azimuts tirés entre −35° et +35°, θ tiré au hasard. Dégradations appliquées : éclairage non uniforme, flou de mise au point, bruit capteur, compression JPEG. Le mode `--realiste` ajoute une excentricité de 0,3 mm, un voile du plateau de 0,15° et une calibration caméra imparfaite (focale ± 0,5 %, centre optique ± 3 px).
 
 | Taille | Mode | Taille reconnue | N° de série lu | Angle A moy. (°) | Angle A max (°) | Angle B moy. (°) | Angle B max (°) | Reproj. RMS (px) | IoU moy. | IoU min |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S | idéal | 16/16 | 16/16 | 0,02 | 0,10 | 0,01 | 0,04 | 0,40 | 0,990 | 0,974 |
-| S | réaliste | 16/16 | 16/16 | 0,03 | 0,12 | 0,03 | 0,10 | 0,57 | 0,989 | 0,975 |
-| M | idéal | 16/16 | 16/16 | 0,01 | 0,04 | 0,01 | 0,03 | 0,49 | 0,991 | 0,976 |
-| M | réaliste | 16/16 | 16/16 | 0,02 | 0,11 | 0,02 | 0,06 | 0,56 | 0,991 | 0,977 |
-| L | idéal | 16/16 | 16/16 | 0,01 | 0,07 | 0,01 | 0,03 | 0,55 | 0,991 | 0,977 |
-| L | réaliste | 16/16 | 16/16 | 0,03 | 0,09 | 0,03 | 0,09 | 0,76 | 0,991 | 0,977 |
+| S | idéal | 16/16 | 16/16 | 0,02 | 0,10 | 0,01 | 0,05 | 0,41 | 0,989 | 0,975 |
+| S | réaliste | 16/16 | 16/16 | 0,04 | 0,11 | 0,03 | 0,09 | 0,58 | 0,989 | 0,975 |
+| M | idéal | 16/16 | 16/16 | 0,01 | 0,05 | 0,01 | 0,03 | 0,50 | 0,991 | 0,977 |
+| M | réaliste | 16/16 | 16/16 | 0,02 | 0,13 | 0,02 | 0,08 | 0,60 | 0,990 | 0,977 |
+| L | idéal | 16/16 | 16/16 | 0,01 | 0,07 | 0,01 | 0,04 | 0,55 | 0,991 | 0,977 |
+| L | réaliste | 16/16 | 16/16 | 0,04 | 0,14 | 0,04 | 0,10 | 0,75 | 0,991 | 0,978 |
 
-Objectif du cahier des charges : 1° ou mieux. Pire cas mesuré : 0,12° (méthode A) et 0,10° (méthode B, anneau seul). Le détourage est mesuré sur le disque, tuiles des marqueurs exclues ; les objets testés sont gris alu, blanc, noir (disque bleu) et bleu (disque vert). Détail par vue : `validation/results_ideal.json` et `validation/results_realiste.json`. Rendus annotés : `validation/rendu_*.jpg`.
+Objectif du cahier des charges : 1° ou mieux. Pire cas mesuré (v1.1, avec la trame et sans ChArUco) : 0,14° (méthode A) et 0,10° (méthode B, anneau seul), contre 0,12° et 0,10° en v1. Le détourage est mesuré sur le disque, tuiles des marqueurs exclues ; les objets testés sont gris alu, blanc, noir (disque bleu) et bleu (disque vert). Détail par vue : `validation/results_ideal.json` et `validation/results_realiste.json`. Rendus annotés : `validation/rendu_*.jpg`.
 
 ![Rendu M, élévation 30°](validation/rendu_M_1_el30.jpg)
 
 Ces chiffres valent pour des rendus : ils montrent que le dessin est lisible et que la géométrie est cohérente, pas la précision finale du produit. Il reste à confirmer sur photos réelles (distorsion de l'objectif, flou de bougé, reflets, planéité réelle).
 
-## 14. Fichiers et utilisation
+## 15. Fichiers et utilisation
 
 | Chemin | Contenu |
 | --- | --- |
@@ -194,7 +217,8 @@ Ces chiffres valent pour des rendus : ils montrent que le dessin est lisible et 
 | `out/<taille>/plateau_fixe, arriere, cote, anneau, disque_bleu, disque_vert` `.svg` / `.pdf` | fichiers d'impression |
 | `out/<taille>/kit_<taille>.json` | configuration lue par la chaîne de mesure |
 | `validation/` | résultats et rendus annotés |
-| `apercu/` | aperçus PNG |
+| `apercu/` | aperçus PNG, boîte dépliée, maquettes 3D (`apercu/3d/`) |
+| `rendu3d/` | scène three.js des maquettes 3D (présentation, pas validation) |
 
 ```bash
 pip install opencv-contrib-python numpy matplotlib cairosvg
@@ -202,9 +226,10 @@ python visual/generate.py           # S, M, L
 python visual/validate.py --n 16    # puis --realiste
 ```
 
-## 15. Points ouverts
+## 16. Points ouverts
 
-- Remplacer le logo texte du plateau fixe et des murs par le logotype de la charte (`brand/logo/logotype-noir.svg`, PR #6) recoloré en N45 (#9A9A9A), une fois la charte fusionnée. Règles de la charte reprises ici : aucune couleur de marque ni logo dans les zones de marqueurs et leurs marges blanches ; l'orange de marque seulement sur le socle, les tranches, l'extérieur des murs et la bande haute masquée. Les faux marqueurs de la charte ont été passés au détecteur maison : aucun n'est reconnu.
+- Charte « Papier d'atelier » intégrée (PR #6) : logotype Instrument Sans recoloré en N45 (`logotype.svg`, recadré sur l'encre), textes en IBM Plex Mono, chiffres cardinaux de l'anneau en Instrument Sans 500, index fixes en minium `#E2552B` sur la bande fixe uniquement, corps du plateau tournant en encre `#1C1B19`. Si le nom « mire » change, reprendre `brand/logo/logotype-noir.svg`, recadrer son viewBox et relancer `generate.py`.
+- Trame : faire valider le rendu imprimé (densité du noir des petits points sur PVC mat, impression d'ensemble) sur un premier tirage M.
 - Reprendre l'appli de capture et `boards/` (PR #1) pour lire `kit_<taille>.json` à la place de `boards.json`.
 - Mesurer les couleurs du premier lot imprimé et le facteur d'échelle réel.
 - Valider sur photos réelles d'un prototype M.
