@@ -1,30 +1,30 @@
-/* Tokens de la marque (nom provisoire « mire »), traduits de tokens.json.
-   Les noms --paper, --ink, --accent, --dim… sont ceux de web/css/styles.css (PR 4) :
-   ce fichier peut remplacer le bloc :root du site sans autre changement.
-   Ajouts de la charte : --brand-point (orange graphique), --accent-strong, --fn-* (couleurs réservées à la mesure). */
+/* Tokens de la marque (nom provisoire « mire »), direction « Papier d'atelier » reprise de la charte Tangify.
+   Traduits de tokens.json. Les noms --paper, --ink, --accent, --dim… sont ceux de web/css/styles.css (PR 4) :
+   ce fichier peut remplacer le bloc :root du site. Les noms Tangify (--papier, --encre, --minium…) sont fournis en alias. */
 :root {
-  /* neutres */
-  --paper: #F3F5F7;      /* papier */
-  --surface: #FFFFFF;    /* blanc */
-  --sunken: #E9EDF1;     /* creux */
-  --ink: #12161C;        /* encre */
-  --ink-2: #2A313A;      /* graphite */
-  --muted: #586271;      /* acier */
-  --line: #D6DCE3;       /* trait */
+  /* papier et encre */
+  --paper: #F4F0E8;      /* papier */
+  --sunken: #EAE4D8;     /* papier-2 : bandes calmes */
+  --surface: #FBF9F4;    /* carte : surfaces relevées, champs */
+  --ink: #1C1B19;        /* encre : jamais de noir pur */
+  --ink-2: #504C45;      /* encre-2 : texte secondaire, valeurs de cote */
+  --muted: #6B665D;      /* encre-3 : libellés */
+  --line: rgba(28, 27, 25, .16); /* trait : filets 1 px, pas d'ombre */
+  --piece: #DCD8CF;      /* faces ombrées des dessins */
 
-  /* orange : --brand-point pour le graphisme, --accent pour les boutons et liens (contraste AA) */
-  --brand-point: #D9661A;
-  --accent: #B4520F;
-  --accent-ink: #FFFFFF;
-  --accent-soft: #FBE7D8;
+  /* minium : accent unique, moins de 3 % d'un écran */
+  --brand-point: #E2552B;   /* minium : point, chiffre clé, état actif */
+  --accent: #A83A18;        /* minium-fonce : petit texte, lien */
+  --accent-soft: rgba(226, 85, 43, .10);
+  /* bouton plein : un seul par vue, fond encre, texte papier */
+  --btn-bg: #1C1B19;
+  --btn-ink: #F4F0E8;
 
-  /* bleu de cotation */
-  --dim: #1F78A3;
+  /* lignes de cote : en encre-2, pas de bleu (le bleu appartient au disque de segmentation) */
+  --dim: #504C45;
 
   /* états */
-  --ok: #2B7D4F;      --ok-soft: #DCF0E3;
-  --warn: #A5650F;    --warn-soft: #F8EBD2;
-  --danger: #B93A26;  --danger-soft: #F8DFDA;
+  --ok: #3F6B4A; --warn: #8A5A12; --danger: #A8321F;
 
   /* réservées au système de mesure : ne pas utiliser comme couleurs de marque */
   --fn-mire-noir: #000000;
@@ -33,32 +33,34 @@
   --fn-disque-vert: #00A651;
 
   /* typographie (SIL OFL, Google Fonts) */
-  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;  /* font-stretch 112–125 %, 700–800 */
-  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --s-xs: .8125rem; --s-sm: .9375rem; --s-md: 1.0625rem; --s-lg: 1.375rem; --s-xl: 2rem;
-  --s-2xl: clamp(2.25rem, 5.2vw, 4rem);
+  --f-display: "Instrument Sans", "Segoe UI", system-ui, sans-serif;  /* titres 500, casse de phrase */
+  --f-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; /* libellés de données, capitales, +0,07 em */
+  --s-display: 72px; --s-h1: 56px; --s-h2: 40px; --s-h3: 24px; --s-lead: 20px; --s-body: 17px; --s-small: 15px; --s-label: 12.5px;
 
-  /* grille : la « case » vaut 8 px */
-  --case: 8px;
-  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
-  --r-sm: 3px; --r: 6px; --r-lg: 10px;
-  --stroke-icon: 1.75px;
-  --shadow: 0 1px 2px rgb(18 22 28 / 6%), 0 8px 24px rgb(18 22 28 / 6%);
+  /* espace et formes */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --sp-10: 128px;
+  --r-sm: 4px; --r: 6px; --r-pill: 999px;
+  --stroke-icon: 1.5px;
+  --ease-hover: cubic-bezier(.2, .8, .2, 1); --ease-in: cubic-bezier(.22, 1, .36, 1); --t-hover: 150ms;
+  --shadow: none;
+
+  /* alias Tangify */
+  --papier: var(--paper); --papier-2: var(--sunken); --carte: var(--surface);
+  --encre: var(--ink); --encre-2: var(--ink-2); --encre-3: var(--muted);
+  --minium: var(--brand-point); --minium-fonce: var(--accent); --trait: var(--line);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0E1115; --surface: #161A20; --sunken: #1D222A; --ink: #E6E9ED; --ink-2: #C9D0D8; --muted: #9AA4B1;
-    --line: #2A313A; --brand-point: #F08A3A; --accent: #F08A3A; --accent-ink: #1A0D03; --accent-soft: #3A2414; --dim: #58B5DF;
-    --ok: #5CC48A; --ok-soft: #173326; --warn: #E0A64A; --warn-soft: #3A2B12; --danger: #F07A66; --danger-soft: #3D1C17;
-    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
+    --paper: #1C1B19; --sunken: #262522; --surface: #2E2C29; --ink: #F4F0E8; --ink-2: #C9C3B8; --muted: #A39D92;
+    --line: rgba(244, 240, 232, .18); --piece: #3A3835; --accent: #F0764F; --accent-soft: rgba(226, 85, 43, .16);
+    --btn-bg: #F4F0E8; --btn-ink: #1C1B19; --dim: #C9C3B8; --ok: #7DB68A; --warn: #D9A54E; --danger: #F07A66;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #0E1115; --surface: #161A20; --sunken: #1D222A; --ink: #E6E9ED; --ink-2: #C9D0D8; --muted: #9AA4B1;
-  --line: #2A313A; --brand-point: #F08A3A; --accent: #F08A3A; --accent-ink: #1A0D03; --accent-soft: #3A2414; --dim: #58B5DF;
-  --ok: #5CC48A; --ok-soft: #173326; --warn: #E0A64A; --warn-soft: #3A2B12; --danger: #F07A66; --danger-soft: #3D1C17;
-  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
+  --paper: #1C1B19; --sunken: #262522; --surface: #2E2C29; --ink: #F4F0E8; --ink-2: #C9C3B8; --muted: #A39D92;
+  --line: rgba(244, 240, 232, .18); --piece: #3A3835; --accent: #F0764F; --accent-soft: rgba(226, 85, 43, .16);
+  --btn-bg: #F4F0E8; --btn-ink: #1C1B19; --dim: #C9C3B8; --ok: #7DB68A; --warn: #D9A54E; --danger: #F07A66;
   color-scheme: dark;
 }

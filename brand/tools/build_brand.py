@@ -3,10 +3,10 @@
 
 Usage :
     pip install fonttools
-    python brand/tools/build_brand.py chemin/vers/Archivo[wdth,wght].ttf
+    python brand/tools/build_brand.py chemin/vers/InstrumentSans[wdth,wght].ttf
 
-La police Archivo (SIL Open Font License) se télécharge depuis Google Fonts
-(https://fonts.google.com/specimen/Archivo). Le logotype est vectorisé : les SVG
+La police Instrument Sans (SIL Open Font License) se télécharge depuis Google Fonts
+(https://fonts.google.com/specimen/Instrument+Sans). Le logotype est vectorisé : les SVG
 produits n'ont plus besoin de la police.
 
 Le nom « mire » est provisoire. Pour un autre nom, changer WORD ci-dessous et
@@ -20,7 +20,7 @@ from pathlib import Path
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
-from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
@@ -28,13 +28,15 @@ ROOT = Path(__file__).resolve().parents[1]
 TOK = json.loads((ROOT / "tokens" / "tokens.json").read_text())
 
 WORD = "mire"          # nom provisoire
-WDTH, WGHT = 125, 780   # Archivo Expanded, entre ExtraBold et Bold
-TRACK = -12             # approche serrée, en unités de fonte (1000/em)
+WDTH, WGHT = 100, 600   # Instrument Sans SemiBold (charte Tangify)
+TRACK = -18             # approche légèrement serrée, en unités de fonte
 
 INK = TOK["color"]["encre"]["$value"]
 PAPER = TOK["color"]["papier"]["$value"]
-WHITE = TOK["color"]["blanc"]["$value"]
-ORANGE = TOK["color"]["point"]["$value"]
+WHITE = "#FFFFFF"
+ORANGE = TOK["color"]["minium"]["$value"]
+PIECE = TOK["color"]["piece"]["$value"]
+TRAIT = TOK["color"]["trait-opaque"]["$value"]
 
 
 def fmt(v):
@@ -63,7 +65,7 @@ def wordmark(font_path):
             n = "dotlessi"
         names.append(n)
     # point du i : contour le plus haut du glyphe « i »
-    rec = RecordingPen()
+    rec = DecomposingRecordingPen(gs)
     gs[cmap[ord("i")]].draw(rec)
     contours, cur = [], []
     for op, args in rec.value:
@@ -132,7 +134,7 @@ def build_logos(font_path):
     def wm(ink, orange, ox, oy, scale=1.0):
         return (f'<g transform="translate({fmt(ox - x0*scale)} {fmt(oy)}) scale({fmt(scale)})">'
                 f'<path d="{d}" fill="{ink}"/>'
-                f'<rect x="{fmt(dot[0])}" y="{fmt(dot[1])}" width="{fmt(dot[2])}" height="{fmt(dot[3])}" fill="{orange}"/></g>')
+                f'<circle cx="{fmt(dot[0]+dot[2]/2)}" cy="{fmt(dot[1]+dot[3]/2)}" r="{fmt(dot[2]*0.62)}" fill="{orange}"/></g>')
 
     variants = {
         "couleur": (INK, PAPER, ORANGE, None),
@@ -171,13 +173,13 @@ def build_logos(font_path):
     W = clear*2 + S + gap + wm_w
     H = clear*2 + S
     g = []
-    g.append(f'<rect x="0" y="0" width="{fmt(W)}" height="{fmt(H)}" fill="none" stroke="#1F78A3" stroke-width="{fmt(S/90)}" stroke-dasharray="{fmt(S/30)} {fmt(S/30)}"/>')
+    g.append(f'<rect x="0" y="0" width="{fmt(W)}" height="{fmt(H)}" fill="none" stroke="{INK}" stroke-width="{fmt(S/90)}" stroke-dasharray="{fmt(S/30)} {fmt(S/30)}"/>')
     for i in range(int(W/case)+1):
         pass
-    g.append(f'<rect x="{fmt(clear)}" y="{fmt(clear)}" width="{fmt(W-2*clear)}" height="{fmt(S)}" fill="none" stroke="#1F78A3" stroke-width="{fmt(S/120)}"/>')
+    g.append(f'<rect x="{fmt(clear)}" y="{fmt(clear)}" width="{fmt(W-2*clear)}" height="{fmt(S)}" fill="none" stroke="{INK}" stroke-width="{fmt(S/120)}"/>')
     # cases témoins de la zone de protection
     for (cx, cy) in [(0, 0), (W-case, 0), (0, H-case), (W-case, H-case)]:
-        g.append(f'<rect x="{fmt(cx)}" y="{fmt(cy)}" width="{fmt(case)}" height="{fmt(case)}" fill="#1F78A3" fill-opacity=".12"/>')
+        g.append(f'<rect x="{fmt(cx)}" y="{fmt(cy)}" width="{fmt(case)}" height="{fmt(case)}" fill="{ORANGE}" fill-opacity=".14"/>')
     g.append(symbol(clear, clear, S, INK, PAPER, ORANGE))
     g.append(wm(INK, ORANGE, clear + S + gap, clear))
     (out / "construction.svg").write_text(svg(W, H, "\n".join(g), "Construction du logo"))
@@ -311,10 +313,10 @@ def build_icons():
     sprite = ['<svg xmlns="http://www.w3.org/2000/svg" style="display:none">']
     for name, body in ICONS.items():
         full = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
-                f'fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">'
+                f'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">'
                 f'<title>{name}</title>{body}</svg>\n')
         (out / f"{name}.svg").write_text(full)
-        sprite.append(f'<symbol id="i-{name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">{body}</symbol>')
+        sprite.append(f'<symbol id="i-{name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">{body}</symbol>')
     sprite.append("</svg>")
     (out / "sprite.svg").write_text("\n".join(sprite) + "\n")
 
@@ -328,8 +330,7 @@ def build_kit():
     L, Hw, T, D = 240, 190, 22, 160   # côté, hauteur des murs, épaisseur socle, Ø plateau
     case = 30
     ox, oy = 40, 40 + L*0.5 + Hw + 10
-    GRAPH = TOK["color"]["graphite"]["$value"]
-    TRAIT = TOK["color"]["trait"]["$value"]
+    GRAPH = PIECE   # coque claire « papier », faces ombrées en « piece »
     BLUE = TOK["fonctionnel"]["disque-bleu"]["$value"]
 
     def face(matrix, body):
@@ -350,11 +351,11 @@ def build_kit():
 
     g = []
     # ombre portée
-    g.append(face(f"{A},.5,{A},-.5,{ox+8},{oy+14}", f'<rect width="{L}" height="{L}" fill="{INK}" fill-opacity=".10"/>'))
+    g.append(face(f"{A},.5,{A},-.5,{ox+8},{oy+14}", f'<rect width="{L}" height="{L}" fill="{INK}" fill-opacity=".06"/>'))
     # socle : faces avant (Y=0) et droite (X=L)
-    g.append(face(f"{A},.5,0,-1,{ox},{oy}", f'<rect width="{L}" height="{T}" fill="{GRAPH}"/>'
-                  f'<rect x="{L*0.06}" y="{T*0.38}" width="{L*0.2}" height="{T*0.24}" fill="{PAPER}" fill-opacity=".55"/>'))
-    g.append(face(f"{A},-.5,0,-1,{ox+L*A},{oy+L*0.5}", f'<rect width="{L}" height="{T}" fill="{INK}"/>'
+    g.append(face(f"{A},.5,0,-1,{ox},{oy}", f'<rect width="{L}" height="{T}" fill="{PAPER}" stroke="{INK}" stroke-width="1"/>'
+                  f'<rect x="{L*0.06}" y="{T*0.4}" width="{L*0.16}" height="{T*0.2}" fill="{INK}" fill-opacity=".7"/>'))
+    g.append(face(f"{A},-.5,0,-1,{ox+L*A},{oy+L*0.5}", f'<rect width="{L}" height="{T}" fill="{PIECE}" stroke="{INK}" stroke-width="1"/>'
                   f'<rect x="{L*0.5-14}" y="{T*0.25}" width="28" height="{T*0.5}" rx="3" fill="{ORANGE}"/>'))
     # plateau fixe (dessus du socle)
     zf = T
@@ -363,7 +364,7 @@ def build_kit():
     cx = cy = L/2
     r = D/2
     g.append(face(f"{A},.5,{A},-.5,{ox},{oy-zf}", f'<circle cx="{cx}" cy="{cy}" r="{r+3}" fill="{INK}"/>'))
-    g.append(face(f"{A},.5,{A},-.5,{ox},{oy-zf-6}", f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{GRAPH}"/>'))
+    g.append(face(f"{A},.5,{A},-.5,{ox},{oy-zf-6}", f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{INK}"/>'))
     ticks = "".join(f'<rect x="{cx-0.6}" y="{cy-r+1}" width="1.2" height="{6 if k%5 else 9}" fill="{WHITE}" transform="rotate({k*5} {cx} {cy})"/>' for k in range(72))
     g.append(face(f"{A},.5,{A},-.5,{ox},{oy-zf-8}",
                   f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{INK}"/>{ticks}'
@@ -376,7 +377,7 @@ def build_kit():
     # chants des murs (épaisseur) en graphite, avec liseré orange au sommet
     g.append(face(f"{A},-.5,0,-1,{ox},{oy-zf}", f'<rect x="0" y="{Hw-2}" width="{L}" height="4" fill="{ORANGE}"/>'))
     g.append(face(f"{A},.5,0,-1,{ox+L*A},{oy-zf-L*0.5}", f'<rect x="0" y="{Hw-2}" width="{L}" height="4" fill="{ORANGE}"/>'))
-    g.append(face(f"{A},.5,0,-1,{ox},{oy-zf}", f'<rect x="-1" y="0" width="5" height="{Hw}" fill="{GRAPH}"/>'))
+    g.append(face(f"{A},.5,0,-1,{ox},{oy-zf}", f'<rect x="-1" y="0" width="5" height="{Hw}" fill="{PIECE}" stroke="{INK}" stroke-width=".8"/>'))
     W = ox*2 + 2*L*A
     Hh = oy + L*0.5 + 24
     (out / "kit-M-iso.svg").write_text(svg(W, Hh, "\n".join(g), "Kit taille M, vue de principe"))
