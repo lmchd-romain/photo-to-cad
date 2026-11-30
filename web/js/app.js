@@ -231,7 +231,7 @@
       <div class="page-head">
         <div><h1>${esc(p.object)}</h1><p class="sub">${fmtDateTime(p.created_at)} · ${esc(rig)} · ${esc(p.lighting && p.lighting.label || p.lighting || "")}</p></div>
         <div class="actions">
-          <button class="btn btn-primary" id="ask-claude" type="button">Copier la demande pour Claude</button>
+          <button class="btn" id="ask-claude" type="button">Copier la demande pour Claude</button>
           <button class="btn" id="dl-zip" type="button">Télécharger le zip</button>
           <button class="btn btn-ghost btn-danger" id="del" type="button">Supprimer</button>
         </div>
