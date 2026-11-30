@@ -4,9 +4,9 @@
 Pour chaque taille : on rend la boîte (plateau fixe, murs, plateau tournant à un angle θ connu,
 objet cylindrique au centre) vue par une caméra virtuelle de téléphone, on dégrade l'image
 (flou, gradient d'éclairage, bruit, JPEG), puis on mesure avec OpenCV :
-  1. détection des marqueurs et identification automatique de la taille du kit ;
-  2. pose de la caméra dans le repère boîte (coins ChArUco + coins de marqueurs des faces fixes) ;
-  3. angle du plateau par les 12 marqueurs du disque (méthode A) ;
+  1. lecture du motif Tangify codé (fenêtres 4 × 4) et identification automatique de la taille du kit ;
+  2. pose de la caméra dans le repère boîte (coins de cases du motif, affinés, sur les faces fixes) ;
+  3. angle du plateau par le motif ton sur ton du disque (méthode A) ;
   4. angle du plateau par l'anneau seul, code absolu + phase des graduations (méthode B) ;
   5. segmentation de l'objet sur le disque de pose (bleu ou vert).
 
@@ -23,6 +23,7 @@ import cv2
 import numpy as np
 
 import vsys
+from motif import champ as MCH, lecteur as ML
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "validation"
@@ -175,52 +176,146 @@ def render(sz, tex, K, R, t, size, theta, obj, ss=2, rng=None, pert=None):
 
 
 # ----------------------------------------------------------------------------- mesure
-def make_detector():
-    p = cv2.aruco.DetectorParameters()
-    p.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
-    p.cornerRefinementWinSize = 4
-    p.adaptiveThreshWinSizeMax = 53
-    return cv2.aruco.ArucoDetector(vsys.DICTIONARY, p)
+_LUT = {}
 
 
-def identify_size(ids):
-    """Taille du kit d'après les blocs d'identifiants (M : 0-249, S : 250-499, L : 500-749)."""
-    votes = {}
-    for i in ids:
-        for n, s in vsys.SIZES.items():
-            if s.id_base <= i < s.id_base + vsys.ID_BLOCK:
-                votes[n] = votes.get(n, 0) + 1
-    return max(votes, key=votes.get) if votes else None
+def lut():
+    if "t" not in _LUT:
+        _LUT["t"] = ML.table({n: vsys.motif_champ(s) for n, s in vsys.SIZES.items()})
+    return _LUT["t"]
 
 
-def fixed_correspondences(img_gray, corners, ids, sz, kit):
-    obj, imgp = [], []
-    stats = {}
-    idl = ids.flatten().tolist()
-    for face, b in kit["boards"].items():
-        lo, hi = b["ids"]
-        sel = [k for k, i in enumerate(idl) if lo <= i <= hi]
-        nm, nc = 0, 0
-        for k in sel:
-            key = str(idl[k])
-            if key in b["markers_box_mm"]:
-                obj += b["markers_box_mm"][key]
-                imgp += corners[k].reshape(4, 2).tolist()
-                nm += 1
-        if len(sel) >= 2 and b.get("type") != "constellation":
-            board, _ = vsys.charuco(sz, face, b["nx"], b["ny"])
-            det = cv2.aruco.CharucoDetector(board)
-            cc, cid, _, _ = det.detectBoard(img_gray, markerCorners=tuple(corners[k] for k in sel),
-                                            markerIds=np.array([idl[k] for k in sel], np.int32).reshape(-1, 1))
-            if cid is not None:
-                for p, i in zip(cc.reshape(-1, 2), cid.flatten()):
-                    key = str(int(i))
-                    if key in b["corners_box_mm"]:
-                        obj.append(b["corners_box_mm"][key])
-                        imgp.append(p.tolist())
-                        nc += 1
-        stats[face] = {"markers": nm, "charuco": nc}
-    return np.array(obj, np.float64), np.array(imgp, np.float64), stats
+def face_du_coin(J, I):
+    for f, (j0, j1, i0, i1) in MCH.FACES.items():
+        if j0 <= J <= j1 and i0 <= I <= i1:
+            return f
+    return None
+
+
+def coin_feuille(sz, face, J, I):
+    a, b, c, d, e, f = vsys.motif_matrice(sz, face)
+    X, Y = I * 132.0, J * 132.0
+    return a * X + c * Y + e, b * X + d * Y + f
+
+
+def feuille_boite(sz, face, x, y):
+    if face == "plateau_fixe":
+        return [x, sz.D - y, 0.0]
+    if face == "arriere":
+        return [x, sz.D, sz.H - y]
+    return [0.0, x, sz.H - y]
+
+
+def _gris(timg):
+    return cv2.cvtColor(timg[..., :3], cv2.COLOR_BGR2GRAY) if timg.ndim == 3 else timg
+
+
+def _coins_face(sz, f, rd):
+    """Coins de cases d'une face (ou du disque) : coordonnées feuille."""
+    j0, j1, i0, i1 = MCH.FACES["plateau_fixe" if f == "disque" else f]
+    out = []
+    for J in range(j0, j1 + 1):
+        for I in range(i0, i1 + 1):
+            x, y = coin_feuille(sz, f, J, I)
+            if f == "disque" and math.hypot(x, y) > rd - 0.5 * vsys.motif_pas(sz):
+                continue
+            if f == "plateau_fixe" and math.hypot(x - sz.W / 2, y - sz.D / 2) < rd:
+                continue
+            out.append((x, y))
+    return np.array(out)
+
+
+def _affine_H(gray, cand, H, tg, geo, passes=((10, 0.75), (3, 0.8))):
+    """Affinage itératif par homographie : prédiction, corrélation, nouvelle homographie."""
+    qi = qf = None
+    for r, seuil in passes:
+        u = cv2.perspectiveTransform(cand.reshape(-1, 1, 2), H).reshape(-1, 2)
+        qi, qf, sc = ML.affine_coins(gray, u, cand, tg, geo, H, r=r, seuil=seuil)
+        if len(qi) < 8:
+            return None, None, H
+        H2, inl = cv2.findHomography(qf, qi, cv2.RANSAC, 1.5)
+        if H2 is None:
+            return None, None, H
+        inl = inl.ravel() > 0
+        qi, qf, H = qi[inl], qf[inl], H2
+    return qi, qf, H
+
+
+FIXES = ("plateau_fixe", "arriere", "cote")
+NORMALES = {"plateau_fixe": ([0, 0, 1], [0, 0, 0]), "arriere": ([0, -1, 0], [0, 1, 0]), "cote": ([1, 0, 0], [0, 0, 0])}
+
+
+def motif_correspondences(gray, tex, kit, K):
+    """1) lecture du motif (fenêtres 4 × 4) ; 2) par face lue : homographie et affinage des coins ;
+    3) pose initiale ; 4) toutes les faces fixes, même celles où aucune fenêtre n'est entière (le sol,
+    troué par le plateau), sont prédites par la pose puis affinées ; 5) le disque par sa propre homographie.
+    Rend la taille lue, (obj 3D, image) des faces fixes, (plateau, image) du disque, des stats."""
+    det, _ = ML.lire(gray, lut())
+    taille, pts = ML.regrouper(det)
+    stats = {"detections": len(det), "coins_lus": len(pts)}
+    if taille is None:
+        return None, None, None, stats
+    sz = vsys.SIZES[taille]
+    rd = kit["plateau_tournant"]["disques"]["bleu"]["r_mm"]
+    groups = {}
+    for (J, I), xy in pts.items():
+        f = face_du_coin(J, I)
+        if f is None:
+            continue
+        if f == "plateau_fixe":
+            x, y = coin_feuille(sz, f, J, I)
+            if math.hypot(x - sz.W / 2, y - sz.D / 2) < rd:
+                f = "disque"
+        groups.setdefault(f, []).append((J, I, xy))
+    stats["lus_par_face"] = {f: len(L) for f, L in groups.items()}
+    res = {}
+    for f, L in groups.items():
+        if len(L) < 8:
+            continue
+        S = np.array([coin_feuille(sz, f, J, I) for J, I, _ in L])
+        Q = np.array([xy for *_, xy in L])
+        H, inl = cv2.findHomography(S, Q, cv2.RANSAC, 8.0)
+        if H is None or inl.sum() < 8:
+            continue
+        timg, geo = tex["plateau" if f == "disque" else f]
+        qi, qf, H = _affine_H(gray, _coins_face(sz, f, rd), H, _gris(timg), geo)
+        if qi is not None:
+            res[f] = (qi, qf)
+    obj = [feuille_boite(sz, f, x, y) for f in FIXES if f in res for x, y in res[f][1]]
+    img = [p for f in FIXES if f in res for p in res[f][0]]
+    if len(obj) < 12:
+        return taille, (np.array(obj), np.array(img)), (np.zeros((0, 3)), np.zeros((0, 2))), stats
+    Rc, tc, _, _ = camera_pose(np.array(obj, np.float64), np.array(img, np.float64), K)
+    # prédiction par la pose et affinage de toutes les faces fixes visibles
+    eye = -Rc.T @ tc
+    for _ in range(2):
+        obj, img = [], []
+        for f in FIXES:
+            nrm, p0 = NORMALES[f]
+            if f != "plateau_fixe" and np.dot(nrm, eye - np.array(p0) * sz.D) <= 0:
+                continue
+            cand = _coins_face(sz, f, rd)
+            P3 = np.array([feuille_boite(sz, f, x, y) for x, y in cand])
+            u, z = project(K, Rc, tc, P3)
+            ok = z > 0
+            # homographie feuille -> image induite par la pose (pour le gabarit)
+            Hs, _ = cv2.findHomography(cand[ok], u[ok]) if ok.sum() >= 4 else (None, None)
+            if Hs is None:
+                continue
+            timg, geo = tex[f]
+            qi, qf, sc = ML.affine_coins(gray, u[ok], cand[ok], _gris(timg), geo, Hs, r=4, seuil=0.8)
+            obj += [feuille_boite(sz, f, x, y) for x, y in qf]
+            img += [list(p) for p in qi]
+            stats.setdefault("affines", {})[f] = len(qi)
+        if len(obj) < 12:
+            break
+        Rc, tc, _, _ = camera_pose(np.array(obj, np.float64), np.array(img, np.float64), K)
+        eye = -Rc.T @ tc
+    disk = res.get("disque")
+    dP = np.array([[x, -y, 0.0] for x, y in disk[1]]) if disk else np.zeros((0, 3))
+    dQ = disk[0] if disk else np.zeros((0, 2))
+    stats.setdefault("affines", {})["disque"] = len(dQ)
+    return taille, (np.array(obj, np.float64), np.array(img, np.float64)), (dP, dQ), stats
 
 
 def camera_pose(obj, imgp, K):
@@ -242,25 +337,12 @@ def backproject_plane(K, R, t, uv, z):
     return eye + d * s[:, None]
 
 
-def angle_from_disk(corners, ids, K, R, t, sz, kit):
-    """Méthode A : pose 6 DDL du disque (solvePnP sur les coins de ses marqueurs, repère plateau),
+def angle_from_disk(P, Q, K, R, t, sz):
+    """Méthode A : pose 6 DDL du disque (solvePnP sur les coins de cases du motif du disque, repère plateau),
     exprimée dans le repère boîte grâce à la pose caméra. θ = lacet ; le voile et le centre réel
     sortent du même calcul (contrôle mécanique)."""
-    pl = kit["plateau_tournant"]
-    known = {}
-    for v, d in pl["disques"].items():
-        for m in d["markers"]:
-            known[m["id"]] = (v, m["corners_platter_mm"])
-    P, Q, seen, variant = [], [], set(), None
-    for c, i in zip(corners, ids.flatten()):
-        if int(i) in known:
-            variant, pts = known[int(i)]
-            seen.add(int(i))
-            P += pts
-            Q += c.reshape(4, 2).tolist()
-    if len(seen) < 2:
+    if len(P) < 6:
         return None
-    P, Q = np.array(P, np.float64), np.array(Q, np.float64)
     # initialisation : Procrustes 2D sur le plan nominal
     Qb = backproject_plane(K, R, t, Q, sz.platter_h)[:, :2]
     Pm, Qm = P[:, :2].mean(0), Qb.mean(0)
@@ -281,9 +363,102 @@ def angle_from_disk(corners, ids, K, R, t, sz, kit):
     proj, _ = cv2.projectPoints(P, rvec, tvec, K, None)
     rms = float(np.sqrt(((proj.reshape(-1, 2) - Q) ** 2).sum(1).mean()))
     Rz = np.array([[math.cos(th), -math.sin(th), 0], [math.sin(th), math.cos(th), 0], [0, 0, 1]])
-    return {"theta_deg": math.degrees(th) % 360, "variant": variant, "n_markers": len(seen),
+    return {"theta_deg": math.degrees(th) % 360, "n_points": len(P),
             "center": center, "R_tilt": Rpb @ Rz.T, "tilt_deg": tilt,
             "center_err_mm": float(np.linalg.norm(center[:2] - [sz.W / 2, sz.D / 2])), "rms_px": rms}
+
+
+def angle_from_motif(img, K, R, t, sz, kit, tex_plateau, ppm=5.0):
+    """Méthode A : le motif ton sur ton du disque. L'image est redressée sur le plan du plateau grâce à la
+    pose caméra (faces fixes), puis comparée au dessin du disque : angle grossier par corrélation circulaire
+    (déroulé polaire), puis angle et centre fins par recalage ECC (rotation + translation)."""
+    rd = kit["plateau_tournant"]["disques"]["bleu"]["r_mm"]
+    n = int(2 * rd * ppm) + 1
+    c0 = np.array([sz.W / 2, sz.D / 2, sz.platter_h])
+    ax = (np.arange(n) - n // 2) / ppm
+    X, Y = np.meshgrid(ax, -ax)                      # image redressée : x = X boîte, haut = +Y
+    P = np.stack([c0[0] + X, c0[1] + Y, np.full_like(X, c0[2])], -1).reshape(-1, 3)
+    uv, z = project(K, R, t, P)
+    mx = uv[:, 0].reshape(n, n).astype(np.float32)
+    my = uv[:, 1].reshape(n, n).astype(np.float32)
+    rect = cv2.remap(img, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0))
+    # gabarit : le disque à θ = 0, dans le même repère (p, q) = (x feuille, -y feuille)
+    timg, (x0, y0, sx, sy) = tex_plateau
+    tx = ((X - x0) / sx - 0.5).astype(np.float32)
+    ty = ((-Y - y0) / sy - 0.5).astype(np.float32)
+    tpl = cv2.remap(timg[..., :3], tx, ty, cv2.INTER_AREA if False else cv2.INTER_LINEAR)
+    tpl = cv2.GaussianBlur(tpl, (0, 0), 0.7)
+    g = cv2.cvtColor(rect, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    tg = cv2.cvtColor(tpl, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    r = np.hypot(X, Y)
+    # masque : couronne du disque, hors objet (écart de chroma au bleu du disque)
+    lab = cv2.cvtColor(rect, cv2.COLOR_BGR2LAB).astype(np.float32)[..., 1:] - 128
+    ann = (r > 0.12 * rd) & (r < rd - 1.5)
+    ref = np.median(lab[ann], 0)
+    mask = ann & (np.linalg.norm(lab - ref, axis=2) < 22)
+    if mask.sum() < 500:
+        return None
+    # 1) angle grossier : déroulé polaire et corrélation circulaire (pas de 0,25°)
+    na = 1440
+    rs = np.linspace(0.3 * rd, 0.95 * rd, 40)
+    th = np.radians(np.arange(na) * 360 / na)
+    PX = (rs[:, None] * np.cos(th)[None, :]) * ppm + n // 2
+    PY = (-rs[:, None] * np.sin(th)[None, :]) * ppm + n // 2
+    pi = cv2.remap(g, PX.astype(np.float32), PY.astype(np.float32), cv2.INTER_LINEAR)
+    pt = cv2.remap(tg, PX.astype(np.float32), PY.astype(np.float32), cv2.INTER_LINEAR)
+    pm = cv2.remap(mask.astype(np.float32), PX.astype(np.float32), PY.astype(np.float32), cv2.INTER_NEAREST)
+    pi = (pi - pi[pm > 0].mean()) * pm
+    pt = pt - pt.mean(1, keepdims=True)
+    cc = np.real(np.fft.ifft(np.fft.fft(pi, axis=1) * np.conj(np.fft.fft(pt, axis=1)), axis=1)).sum(0)
+    k = int(np.argmax(cc))
+    th0 = k * 360 / na
+    # 2) fin : ECC euclidien entre le gabarit tourné de th0 et l'image redressée
+    M0 = cv2.getRotationMatrix2D((n // 2, n // 2), th0, 1.0)      # rotation trigonométrique (repère image : haut = +Y)
+    tr = cv2.warpAffine(tg, M0, (n, n), flags=cv2.INTER_LINEAR)
+    W = np.eye(2, 3, dtype=np.float32)
+    try:
+        _, W = cv2.findTransformECC(tr, g, W, cv2.MOTION_EUCLIDEAN,
+                                    (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-7),
+                                    mask.astype(np.uint8), 3)
+    except cv2.error:
+        return {"theta_deg": th0 % 360, "fine": False, "center": c0, "R_tilt": np.eye(3), "center_err_mm": 0.0}
+    # W : point gabarit -> image redressée (x' = W·[x, y, 1])
+    dth = math.degrees(math.atan2(W[1, 0], W[0, 0]))
+    # translation du centre : image du centre du gabarit
+    cx = W[0, 0] * (n // 2) + W[0, 1] * (n // 2) + W[0, 2] - n // 2
+    cy = W[1, 0] * (n // 2) + W[1, 1] * (n // 2) + W[1, 2] - n // 2
+    center = c0 + np.array([cx / ppm, -cy / ppm, 0.0])
+    theta = (th0 - dth) % 360
+    return {"theta_deg": theta, "coarse_deg": th0, "fine": True, "center": center, "R_tilt": np.eye(3),
+            "center_err_mm": float(np.hypot(cx, cy) / ppm), "mask_px": int(mask.sum())}
+
+
+def disk_points(gray, K, R, t, sz, kit, tex_plateau, A0, passes=2):
+    """Coins de cases du motif du disque, prédits par l'angle et le centre de la méthode A grossière,
+    puis affinés par corrélation avec le dessin (comme les faces fixes). Rend (P plateau, Q image)."""
+    rd = kit["plateau_tournant"]["disques"]["bleu"]["r_mm"]
+    cand = _coins_face(sz, "disque", rd)
+    timg, geo = tex_plateau
+    tg = _gris(timg)
+    center, Rt_, th = A0["center"], A0.get("R_tilt", np.eye(3)), math.radians(A0["theta_deg"])
+    P, Q = np.zeros((0, 3)), np.zeros((0, 2))
+    for _ in range(passes):
+        c, s_ = math.cos(th), math.sin(th)
+        Rz = np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]])
+        Pp = np.c_[cand[:, 0], -cand[:, 1], np.zeros(len(cand))]       # repère plateau (p, q) = (x, -y)
+        P3 = center + (Rt_ @ Rz @ Pp.T).T
+        u, z = project(K, R, t, P3)
+        Hs, _ = cv2.findHomography(cand, u)
+        qi, qf, sc = ML.affine_coins(gray, u, cand, tg, geo, Hs, r=4, seuil=0.8)
+        if len(qi) < 8:
+            break
+        P = np.c_[qf[:, 0], -qf[:, 1], np.zeros(len(qf))]
+        Q = qi
+        A = angle_from_disk(P, Q, K, R, t, sz)
+        if A is None:
+            break
+        center, Rt_, th = A["center"], A["R_tilt"], math.radians(A["theta_deg"])
+    return P, Q
 
 
 def sample_circle(gray, K, R, t, sz, r, step_deg, min_px_per_deg, plane=None):
@@ -373,17 +548,7 @@ def segment(img, K, R, t, sz, kit, theta, gt):
     uv, _ = project(K, R, t, poly)
     region = np.zeros((h, w), np.uint8)
     cv2.fillPoly(region, [uv.astype(np.int32)], 255)
-    # retirer les tuiles des marqueurs (position connue grâce à θ) et une bordure de 3 px
-    c, s = math.cos(math.radians(theta)), math.sin(math.radians(theta))
-    tile_scale = 9 / 7 * 1.08
-    for v in pl["disques"].values():
-        for m in v["markers"]:
-            q = np.array(m["corners_platter_mm"])[:, :2]
-            q = (q - q.mean(0)) * tile_scale + q.mean(0)
-            P = np.stack([sz.W / 2 + c * q[:, 0] - s * q[:, 1], sz.D / 2 + s * q[:, 0] + c * q[:, 1],
-                          np.full(4, sz.platter_h)], 1)
-            uvm, _ = project(K, R, t, P)
-            cv2.fillPoly(region, [uvm.astype(np.int32)], 0)
+    # bordure de 3 px retirée
     region = cv2.erode(region, np.ones((7, 7), np.uint8)) > 0
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
     ab = lab[..., 1:] - 128
@@ -403,7 +568,6 @@ OBJECTS = {"alu": (128, 128, 128), "blanc": (235, 235, 235), "noir": (30, 30, 30
 
 def run(sizes, n, res, save, realistic=False):
     OUT.mkdir(exist_ok=True)
-    det = make_detector()
     results = {}
     rng = np.random.default_rng(42)
     for name in sizes:
@@ -443,28 +607,33 @@ def run(sizes, n, res, save, realistic=False):
                 K_est[:2, 2] += rng.normal(0, 3, 2)
             img, gt = render(sz, tex, K, R, t, (Wi, Hi), math.radians(theta), obj, rng=rng, pert=pert)
             gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-            corners, ids, _ = det.detectMarkers(gray)
             row = {"el": el, "az": round(az, 1), "theta": round(theta, 3), "objet": objn, "disque": disk}
-            if ids is None:
-                row["fail"] = "aucun marqueur"
+            taille, fixed, dsk, st = motif_correspondences(gray, tex, kit, K_est)
+            row["motif"] = st
+            row["size_detected"] = taille
+            if taille is None or len(fixed[0]) < 12:
+                row["fail"] = "motif non lu"
                 rows.append(row)
+                print(name, row)
                 continue
-            row["n_markers"] = int(len(ids))
-            row["size_detected"] = identify_size(ids.flatten().tolist())
-            obj3, img2, st = fixed_correspondences(gray, corners, ids, sz, kit)
-            row["points"] = st
+            obj3, img2 = fixed
+            row["points"] = int(len(obj3))
             K = K_est
             Rc, tc, rms, ninl = camera_pose(obj3, img2, K)
             row["reproj_rms_px"] = round(rms, 3)
             row["cam_pos_err_mm"] = round(float(np.linalg.norm(-Rc.T @ tc - eye)), 2)
             row["serial_ok"] = read_serial(gray, K, Rc, tc, kit) == TEST_SERIAL
-            A = angle_from_disk(corners, ids, K, Rc, tc, sz, kit)
+            A = angle_from_motif(img, K, Rc, tc, sz, kit, tex["plateau"])
             if A:
+                # pose 6 DDL du disque (voile compris) sur les coins de cases du disque, affinés
+                dP, dQ = disk_points(gray, K, Rc, tc, sz, kit, tex["plateau"], A)
+                A6 = angle_from_disk(dP, dQ, K, Rc, tc, sz) if len(dP) >= 8 else None
+                if A6:
+                    A = A6
+                    row["A_points"] = A6["n_points"]
+                    row["A_tilt_deg"] = round(A6["tilt_deg"], 3)
                 row["A_err_deg"] = round(((A["theta_deg"] - theta + 180) % 360) - 180, 4)
-                row["A_markers"] = A["n_markers"]
                 row["A_center_err_mm"] = round(A["center_err_mm"], 3)
-                row["disk_detected"] = A["variant"]
-                row["A_tilt_deg"] = round(A["tilt_deg"], 3)
             # méthode B : anneau seul ; le centre et le voile viennent de la calibration du plateau
             # (ici la méthode A de la même vue, en pratique une mesure enregistrée par plateau)
             B = angle_from_ring(gray, K, Rc, tc, sz, kit, (A["center"], A["R_tilt"]) if A else None)
@@ -476,7 +645,10 @@ def run(sizes, n, res, save, realistic=False):
             rows.append(row)
             if save and k < 4 and not realistic:
                 vis = img.copy()
-                cv2.aruco.drawDetectedMarkers(vis, corners, ids)
+                for p_ in img2:
+                    cv2.circle(vis, (int(p_[0]), int(p_[1])), 3, (0, 200, 0), -1)
+                for p_ in dsk[1]:
+                    cv2.circle(vis, (int(p_[0]), int(p_[1])), 3, (0, 140, 255), -1)
                 cnts, _ = cv2.findContours(pred.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
                 cv2.drawContours(vis, cnts, -1, (0, 255, 255), 3)
                 cv2.putText(vis, f"kit {row.get('size_detected')}  theta vrai {theta:.2f}  A {A['theta_deg'] if A else float('nan'):.2f}"
@@ -489,10 +661,14 @@ def run(sizes, n, res, save, realistic=False):
     summary = {}
     for name, rows in results.items():
         ok = [r for r in rows if "A_err_deg" in r]
+        if not ok:
+            summary[name] = {"vues": len(rows), "echecs": len(rows)}
+            continue
         aerr = np.abs([r["A_err_deg"] for r in ok])
         berr = np.abs([r["B_err_deg"] for r in rows if "B_err_deg" in r])
         summary[name] = {
-            "vues": len(rows),
+            "vues": len(rows), "A_vues": len(ok),
+            "points_moy": round(float(np.mean([r.get("points", 0) for r in rows])), 1),
             "taille_identifiee": sum(r.get("size_detected") == name for r in rows),
             "serie_lue": sum(bool(r.get("serial_ok")) for r in rows),
             "A_moy_deg": round(float(aerr.mean()), 4), "A_max_deg": round(float(aerr.max()), 4),
