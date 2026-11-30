@@ -3,10 +3,10 @@
 
 Usage :
     pip install fonttools
-    python brand/tools/build_brand.py chemin/vers/InstrumentSans[wdth,wght].ttf
+    python brand/tools/build_brand.py chemin/vers/SchibstedGrotesk[wght].ttf
 
-La police Instrument Sans (SIL Open Font License) se télécharge depuis Google Fonts
-(https://fonts.google.com/specimen/Instrument+Sans). Le logotype est vectorisé : les SVG
+La police Schibsted Grotesk (SIL Open Font License) se télécharge depuis Google Fonts
+(https://fonts.google.com/specimen/Schibsted+Grotesk). Le logotype est vectorisé : les SVG
 produits n'ont plus besoin de la police.
 
 Le nom « mire » est provisoire. Pour un autre nom, changer WORD ci-dessous et
@@ -28,14 +28,14 @@ ROOT = Path(__file__).resolve().parents[1]
 TOK = json.loads((ROOT / "tokens" / "tokens.json").read_text())
 
 WORD = "mire"          # nom provisoire
-WDTH, WGHT = 100, 600   # Instrument Sans SemiBold (charte Tangify)
+WGHT = 600              # Schibsted Grotesk SemiBold (proposition S de Tangify)
 TRACK = -18             # approche légèrement serrée, en unités de fonte
 
 INK = TOK["color"]["encre"]["$value"]
-PAPER = TOK["color"]["papier"]["$value"]
+PAPER = TOK["color"]["page"]["$value"]
 WHITE = "#FFFFFF"
-ORANGE = TOK["color"]["minium"]["$value"]
-PIECE = TOK["color"]["piece"]["$value"]
+ORANGE = TOK["color"]["chene"]["$value"]
+PIECE = TOK["color"]["aplat"]["$value"]
 TRAIT = TOK["color"]["trait-opaque"]["$value"]
 
 
@@ -53,7 +53,7 @@ def svg(w, h, body, title):
 def wordmark(font_path):
     """Renvoie (path_d, dot_rect, largeur, hauteur) en unités de fonte, y vers le bas."""
     vf = TTFont(font_path)
-    f = instantiateVariableFont(vf, {"wdth": WDTH, "wght": WGHT})
+    f = instantiateVariableFont(vf, {"wght": WGHT})
     gs = f.getGlyphSet()
     cmap = f.getBestCmap()
     hmtx = f["hmtx"]
@@ -351,7 +351,7 @@ def build_kit():
 
     g = []
     # ombre portée
-    g.append(face(f"{A},.5,{A},-.5,{ox+8},{oy+14}", f'<rect width="{L}" height="{L}" fill="{INK}" fill-opacity=".06"/>'))
+    g.append(face(f"{A},.5,{A},-.5,{ox+20},{oy+12}", f'<rect width="{L}" height="{L}" fill="{TOK["color"]["pose"]["$value"]}"/>'))  # ombre franche à 45°
     # socle : faces avant (Y=0) et droite (X=L)
     g.append(face(f"{A},.5,0,-1,{ox},{oy}", f'<rect width="{L}" height="{T}" fill="{PAPER}" stroke="{INK}" stroke-width="1"/>'
                   f'<rect x="{L*0.06}" y="{T*0.4}" width="{L*0.16}" height="{T*0.2}" fill="{INK}" fill-opacity=".7"/>'))
