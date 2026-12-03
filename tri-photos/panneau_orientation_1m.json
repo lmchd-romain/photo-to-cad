@@ -185,14 +185,6 @@
       "graduation_mm": 1
     }
   ],
-  "coin_circle": {
-    "center_mm": [
-      200.0,
-      -300.0
-    ],
-    "diameter_mm": 23.25,
-    "label": "pièce de 1 €"
-  },
   "print_check_bar": {
     "from_mm": [
       -260.0,

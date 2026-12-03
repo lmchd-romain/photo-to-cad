@@ -147,7 +147,7 @@ def main():
                                          [round(x + MARK - CX, 2), round(y - CY, 2), 0.0],
                                          [round(x - CX, 2), round(y - CY, 2), 0.0]]})
 
-    # contrôle d'impression et pièce de 1 €
+    # contrôle d'impression
     bx, by = 330, 150
     c.setFillColor(INK)
     c.setStrokeColor(INK)
@@ -160,15 +160,12 @@ def main():
     texte(c, bx, by + 15, "100 % (taille réelle).", 7.5, INK, "Helvetica", ancre="g")
     c.setStrokeColor(INK)
     c.setLineWidth(0.5)
-    c.circle(M(bx + 12), M(by - 4), M(23.25 / 2), stroke=1, fill=0)
-    texte(c, bx + 28, by - 2, "Pièce de 1 €", 8, INK, "Helvetica-Bold", ancre="g")
-    texte(c, bx + 28, by - 8, "diamètre 23,25 mm", 7.5, INK, "Helvetica", ancre="g")
 
     # mode d'emploi, à gauche
     lignes = ["Mode d'emploi", "1. Imprimez en A3, taille réelle.", "2. Posez l'objet au centre,",
               "    face avant vers AVANT.", "3. Laissez le réglet et les 4",
-              "    repères carrés visibles.", "4. Ajoutez une pièce ou un réglet",
-              "    à côté de l'objet si possible.", "5. Dans l'appli, touchez la vue",
+              "    repères carrés visibles.", "4. Gardez l'objet entier",
+              "    dans le cadre de la photo.", "5. Dans l'appli, touchez la vue",
               "    sur le cube, puis photographiez."]
     for k, s in enumerate(lignes):
         texte(c, 30, 200 - k * 6.2, s, 8 if k else 9, INK, "Helvetica-Bold" if k == 0 else "Helvetica", ancre="g")
@@ -184,7 +181,6 @@ def main():
             "dictionary": "DICT_5X5_100", "markers": marqueurs,
             "rulers": [{"from_mm": [70 - CX, 10 - CY], "to_mm": [350 - CX, 10 - CY], "graduation_mm": 1},
                        {"from_mm": [10 - CX, 75 - CY], "to_mm": [10 - CX, 225 - CY], "graduation_mm": 1}],
-            "coin_circle": {"center_mm": [bx + 12 - CX, by - 4 - CY], "diameter_mm": 23.25, "label": "pièce de 1 €"},
             "print_check_bar": {"from_mm": [402 - CX, 100 - CY], "to_mm": [402 - CX, 200 - CY], "length_mm": 100}}
     (ICI / "feuille_orientation_A3.json").write_text(json.dumps(desc, indent=2, ensure_ascii=False))
     print(out)
@@ -254,12 +250,9 @@ def panneau():
                                          [round(x + mk - cx, 2), round(y + mk - cy, 2), 0.0],
                                          [round(x + mk - cx, 2), round(y - cy, 2), 0.0],
                                          [round(x - cx, 2), round(y - cy, 2), 0.0]]})
-    # pièce de 1 € et barre de contrôle (200 mm) dans le coin bas droit de la bande AVANT
+    # barre de contrôle (200 mm) dans la bande AVANT
     c.setStrokeColor(INK)
     c.setLineWidth(1.2)
-    c.circle(M(700), M(200), M(23.25 / 2), stroke=1, fill=0)
-    texte(c, 720, 203, "Pièce de 1 €", 22, INK, "Helvetica-Bold", ancre="g")
-    texte(c, 720, 187, "Ø 23,25 mm", 20, INK, "Helvetica", ancre="g")
     c.setFillColor(INK)
     c.rect(M(240), M(172), M(100), M(8), stroke=0, fill=1)
     c.rect(M(340), M(172), M(100), M(8), stroke=1, fill=0)
@@ -276,7 +269,6 @@ def panneau():
                        {"from_mm": [200 - cx, PH - 22 - cy], "to_mm": [800 - cx, PH - 22 - cy], "graduation_mm": 1},
                        {"from_mm": [22 - cx, 200 - cy], "to_mm": [22 - cx, 800 - cy], "graduation_mm": 1},
                        {"from_mm": [PW - 22 - cx, 200 - cy], "to_mm": [PW - 22 - cx, 800 - cy], "graduation_mm": 1}],
-            "coin_circle": {"center_mm": [700 - cx, 200 - cy], "diameter_mm": 23.25, "label": "pièce de 1 €"},
             "print_check_bar": {"from_mm": [240 - cx, 176 - cy], "to_mm": [440 - cx, 176 - cy], "length_mm": 200}}
     (ICI / "panneau_orientation_1m.json").write_text(json.dumps(desc, indent=2, ensure_ascii=False))
     print(out)
