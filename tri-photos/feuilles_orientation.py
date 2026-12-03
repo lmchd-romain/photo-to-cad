@@ -111,11 +111,9 @@ def main():
     c.setLineWidth(1)
     c.rect(M(CX - h), M(CY - h), M(ZONE), M(ZONE), stroke=1, fill=0)
     c.circle(M(CX), M(CY), M(3), stroke=1, fill=0)
-    texte(c, CX, CY - h + 5, "Posez l'objet ici, sa face avant tournée vers AVANT", 9, GRIS, "Helvetica")
 
     # noms des côtés
     texte(c, CX, CY - h - 14, "AVANT", 26, HexColor(COUL["avant"]))
-    texte(c, CX, CY - h - 21, "le côté où vous vous tenez", 8, INK, "Helvetica")
     texte(c, CX, CY + h + 9, "ARRIÈRE", 26, HexColor(COUL["arriere"]))
     texte(c, CX - h - 9, CY, "GAUCHE", 26, HexColor(COUL["gauche"]), rot=90)
     texte(c, CX + h + 9, CY, "DROITE", 26, HexColor(COUL["droite"]), rot=-90)
@@ -131,7 +129,6 @@ def main():
 
     # réglets : bas et gauche
     regle(c, 70, 10, 280)
-    texte(c, 72, 22, "réglet, mm", 7, GRIS, "Helvetica", ancre="g")
     regle(c, 10, 75, 150, vertical=True)
 
     # marqueurs ArUco aux quatre coins
@@ -153,22 +150,11 @@ def main():
     c.setStrokeColor(INK)
     c.rect(M(400), M(100), M(4), M(50), stroke=0, fill=1)
     c.rect(M(400), M(150), M(4), M(50), stroke=1, fill=0)
-    texte(c, 396, 150, "barre de contrôle : 100 mm", 7, INK, "Helvetica", rot=90)
-    texte(c, bx, by + 34, "Contrôle d'impression", 9, INK, "Helvetica-Bold", ancre="g")
-    texte(c, bx, by + 27, "La barre à droite doit mesurer", 7.5, INK, "Helvetica", ancre="g")
-    texte(c, bx, by + 21, "100 mm. Sinon, réimprimez à", 7.5, INK, "Helvetica", ancre="g")
-    texte(c, bx, by + 15, "100 % (taille réelle).", 7.5, INK, "Helvetica", ancre="g")
+    texte(c, 396, 150, "100 mm", 7, INK, "Helvetica", rot=90)
     c.setStrokeColor(INK)
     c.setLineWidth(0.5)
 
     # mode d'emploi, à gauche
-    lignes = ["Mode d'emploi", "1. Imprimez en A3, taille réelle.", "2. Posez l'objet au centre,",
-              "    face avant vers AVANT.", "3. Laissez le réglet et les 4",
-              "    repères carrés visibles.", "4. Gardez l'objet entier",
-              "    dans le cadre de la photo.", "5. Dans l'appli, touchez la vue",
-              "    sur le cube, puis photographiez."]
-    for k, s in enumerate(lignes):
-        texte(c, 30, 200 - k * 6.2, s, 8 if k else 9, INK, "Helvetica-Bold" if k == 0 else "Helvetica", ancre="g")
 
     texte(c, W - 12, 4.5, "photo-to-cad · feuille d'orientation A3 · repère : origine au centre, X vers droite, "
           "Y vers arrière · marqueurs ArUco 5x5 n° 90 à 93", 6, GRIS, "Helvetica", ancre="d")
@@ -222,10 +208,7 @@ def panneau():
     c.rect(M(cx - h), M(cy - h), M(z), M(z), stroke=1, fill=0)
     c.setLineWidth(1.5)
     c.circle(M(cx), M(cy), M(8), stroke=1, fill=0)
-    texte(c, cx, cy - h + 12, "Posez l'objet ici, sa face avant tournée vers AVANT · quadrillage 10 mm, traits forts tous les 50 mm",
-          20, GRIS, "Helvetica")
     texte(c, cx, cy - h - 62, "AVANT", 110, HexColor(COUL["avant"]))
-    texte(c, cx, cy - h - 86, "le côté où vous vous tenez", 26, INK, "Helvetica")
     texte(c, cx, cy + h + 30, "ARRIÈRE", 110, HexColor(COUL["arriere"]))
     texte(c, cx - h - 30, cy, "GAUCHE", 110, HexColor(COUL["gauche"]), rot=90)
     texte(c, cx + h + 30, cy, "DROITE", 110, HexColor(COUL["droite"]), rot=-90)
@@ -256,7 +239,7 @@ def panneau():
     c.setFillColor(INK)
     c.rect(M(240), M(172), M(100), M(8), stroke=0, fill=1)
     c.rect(M(340), M(172), M(100), M(8), stroke=1, fill=0)
-    texte(c, 240, 186, "Contrôle d'impression : cette barre doit mesurer 200 mm", 18, INK, "Helvetica", ancre="g")
+    texte(c, 240, 186, "200 mm", 18, INK, "Helvetica", ancre="g")
     texte(c, PW - 30, 6, "photo-to-cad · panneau d'orientation 1 m · repère : origine au centre, X vers droite, "
           "Y vers arrière · marqueurs ArUco 5x5 n° 94 à 97", 14, GRIS, "Helvetica", ancre="d")
     c.showPage()
