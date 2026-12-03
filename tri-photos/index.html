@@ -42,7 +42,8 @@ header p{margin:4px 0 0;color:var(--mute);font-size:14px}
 .el .lbl small{font:500 11px/1 Inter,sans-serif;opacity:.85;letter-spacing:0}
 .stagebar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap}
 .pose{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.pose button{flex:1 1 140px;font-size:14px}
+.pose button{flex:1 1 30%;font-size:14px;min-height:40px;padding:0 8px}
+.posehead{margin:12px 0 0;font-size:14px;font-weight:600}
 .pose button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hint{font-size:13px;color:var(--mute);margin:0}
 button,.btn{font:600 15px/1 Inter,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
@@ -117,9 +118,14 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
       <p class="hint" id="cubeHint">Glissez pour tourner le cube. L'avant est la face rouge.</p>
       <button type="button" id="resetView">Vue d'ensemble</button>
     </div>
-    <div class="pose" role="group" aria-label="Position de l'objet sur la feuille">
-      <button type="button" data-pose="debout" aria-pressed="true">Objet debout (recto)</button>
-      <button type="button" data-pose="couche" aria-pressed="false">Couché sur l'avant (verso)</button>
+    <p class="posehead" id="poseHead">Face posée sur la feuille</p>
+    <div class="pose" role="group" aria-labelledby="poseHead">
+      <button type="button" data-pose="debout" aria-pressed="true">Debout (recto)</button>
+      <button type="button" data-pose="avant" aria-pressed="false">Sur l'avant (verso)</button>
+      <button type="button" data-pose="arriere" aria-pressed="false">Sur l'arrière</button>
+      <button type="button" data-pose="gauche" aria-pressed="false">Sur la gauche</button>
+      <button type="button" data-pose="droite" aria-pressed="false">Sur la droite</button>
+      <button type="button" data-pose="dessus" aria-pressed="false">À l'envers</button>
     </div>
   </div>
 
@@ -356,7 +362,17 @@ $("galIn").addEventListener("change", (e) => { addFiles([...e.target.files], "ga
 // ---------- cube 3D (CSS) : cube chanfreiné, faces + arêtes + coins ----------
 const s = 100, c = 28, k = s - c;
 // objet (X droite, Y arrière, Z haut) -> écran (x droite, y bas, z vers soi) ; objet couché sur l'avant : l'avant descend contre la feuille, le dessus vient vers soi
-const css = (p) => (S.proj && S.proj.pose === "couche" ? [p[0], -p[1], p[2]] : [p[0], -p[2], -p[1]]);
+// positions de l'objet : vecteur objet (X droite, Y arrière, Z haut) -> repère feuille (X droite, Y fond, Z haut)
+const POSES = {
+  debout: { rot: (x, y, z) => [x, y, z], label: "debout", placement: "debout", side: "recto" },
+  avant: { rot: (x, y, z) => [x, -z, y], label: "couché sur l'avant", placement: "couche-sur-avant", side: "verso" },
+  arriere: { rot: (x, y, z) => [x, z, -y], label: "couché sur l'arrière", placement: "couche-sur-arriere", side: "verso" },
+  gauche: { rot: (x, y, z) => [-z, y, x], label: "couché sur la gauche", placement: "couche-sur-gauche", side: "verso" },
+  droite: { rot: (x, y, z) => [z, y, -x], label: "couché sur la droite", placement: "couche-sur-droite", side: "verso" },
+  dessus: { rot: (x, y, z) => [-x, y, -z], label: "à l'envers", placement: "a-l-envers", side: "verso" },
+};
+const poseOf = (k) => POSES[k === "couche" ? "avant" : k] || POSES.debout;
+const css = (p) => { const w = poseOf(S.proj && S.proj.pose).rot(...p); return [w[0], -w[2], -w[1]]; };   // repère feuille -> écran (x droite, y bas, z vers soi)
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const sub = (a, b) => a.map((v, i) => v - b[i]);
@@ -398,7 +414,13 @@ function applyRot() { scene.style.transform = `translateZ(-60px) rotateX(${S.rx}
 function setPose(p) {
   const changed = S.proj.pose !== p; S.proj.pose = p; saveProj(); if (changed) { buildCube(); render(); }
   document.querySelectorAll("[data-pose]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pose === p)));
-  $("cubeHint").textContent = p === "couche" ? "Objet couché : l'avant (rouge) est contre la feuille, le dessus (jaune) vers vous." : "Glissez pour tourner le cube. L'avant est la face rouge.";
+  const H = { debout: "Glissez pour tourner le cube. L'avant est la face rouge.",
+    avant: "Objet couché sur l'avant : utilisez le verso, ses couleurs correspondent au cube.",
+    arriere: "Objet couché sur l'arrière : le verso ne correspond pas en couleurs, ce n'est pas grave, la position est notée.",
+    gauche: "Objet couché sur la gauche : le verso ne correspond pas en couleurs, ce n'est pas grave, la position est notée.",
+    droite: "Objet couché sur la droite : le verso ne correspond pas en couleurs, ce n'est pas grave, la position est notée.",
+    dessus: "Objet à l'envers : le verso ne correspond pas en couleurs, ce n'est pas grave, la position est notée." };
+  $("cubeHint").textContent = H[p] || H.debout;
   if (S.sel && VID[S.sel].dir) faceTo(VID[S.sel]); else applyRot();
 }
 document.querySelectorAll("[data-pose]").forEach((b) => b.addEventListener("click", () => setPose(b.dataset.pose)));
@@ -469,7 +491,7 @@ function render() {
       ${list.length ? `<div class="photos">${list.map((p, i) => {
         const auto = p.lensAuto ? LV[p.lensAuto].t : null;
         return `<div class="ph" data-uid="${p.uid}"><img src="${urlOf(p)}" alt="Photo ${i + 1} : ${esc(v.label)}" data-zoom="${p.uid}">
-          <div><p class="meta">Photo ${i + 1}${p.pose === "couche" ? " · couché" : ""} · ${p.eq ? `≈ ${p.eq} mm équiv.` : "focale inconnue"}${p.exif && p.exif.model ? " · " + esc(p.exif.model) : ""}</p>
+          <div><p class="meta">Photo ${i + 1}${p.pose && p.pose !== "debout" ? " · " + poseOf(p.pose).label : ""} · ${p.eq ? `≈ ${p.eq} mm équiv.` : "focale inconnue"}${p.exif && p.exif.model ? " · " + esc(p.exif.model) : ""}</p>
           <div class="chips" role="group" aria-label="Objectif">${LENSES.map((l) => `<button type="button" class="chip" data-lens="${l.v}" aria-pressed="${p.lens === l.v}">${l.t}${auto && l.v === p.lensAuto ? ' <span class="auto">auto</span>' : ""}</button>`).join("")}</div>
           <input class="pnote" data-uid="${p.uid}" value="${esc(p.note)}" placeholder="Note sur cette photo" style="margin-top:8px" autocomplete="off">
           <div class="phact"><select data-move="${p.uid}" aria-label="Déplacer vers une autre vue"><option value="">Déplacer vers…</option>${opts}</select>
@@ -547,7 +569,7 @@ async function buildZip() {
     zip.file(`${base}/${file}`, p.blob);
     const l = p.lens ? LV[p.lens] : null;
     photos.push({ id, file, view: v.id, label: v.label, view_type: v.type, view_direction: v.dir ? v.dir.map((x) => +x.toFixed(4)) : null,
-      object_pose: v.flipped || p.pose === "couche" ? "flipped" : "upright", object_placement: p.pose === "couche" ? "couche-sur-avant" : "debout", sheet_side: p.pose === "couche" ? "verso" : "recto", width: p.width, height: p.height, bytes: p.bytes, mime: p.mime, sha256: await sha(p.blob),
+      object_pose: v.flipped || poseOf(p.pose) !== POSES.debout ? "flipped" : "upright", object_placement: poseOf(p.pose).placement, sheet_side: poseOf(p.pose).side, width: p.width, height: p.height, bytes: p.bytes, mime: p.mime, sha256: await sha(p.blob),
       captured_at: p.captured_at, source: p.source, original_name: p.name || null,
       lens: { label: p.lens, zoom: l ? l.zoom : null, detected: p.lensAuto, source: !p.lens ? "inconnu" : p.lens === p.lensAuto ? "exif" : "manuel",
         focal_mm: p.exif.focal ?? null, focal_35mm_eq: p.exif.f35 ?? null, digital_zoom: p.exif.dzoom ?? null, estimated_35mm_eq: p.eq, lens_model: p.exif.lens ?? null },
@@ -568,7 +590,7 @@ async function buildZip() {
       view_direction: "vecteur unitaire, dans le repère objet, qui va de l'objet vers l'appareil photo",
       view_types: "face = vue de face perpendiculaire ; arete = vue à 45° entre deux faces (3/4, plongée, contre-plongée) ; coin = vue iso entre trois faces ; detail = gros plan libre décrit dans les notes",
       object_pose: "flipped = vue par-dessous ou objet couché : ne pas mélanger ses points avec les vues upright",
-      object_placement: "debout = objet sur sa face de dessous (recto de la feuille, centre couleur dessous) ; couche-sur-avant = objet basculé de 90° vers le photographe, face avant contre la feuille, dessus vers le photographe, dessous vers le fond (verso, centre couleur avant). Les noms de vue restent ceux de l'objet.",
+      object_placement: "face de l'objet posée contre la feuille. debout = sur le dessous (recto, centre couleur dessous) ; couche-sur-avant = basculé de 90° vers le photographe, avant contre la feuille, dessus vers le photographe (verso, couleurs concordantes) ; couche-sur-arriere = basculé vers le fond, dessus vers le fond, dessous vers le photographe ; couche-sur-gauche / couche-sur-droite = roulé sur ce côté, l'avant reste vers le photographe ; a-l-envers = dessus contre la feuille, avant vers le photographe, gauche et droite inversées. Les noms de vue restent ceux de l'objet.",
       face_colors: "avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun : mêmes couleurs sur le cube et sur la feuille",
       lens: "lens.label = objectif choisi (exif = détecté dans la photo, manuel = corrigé à la main) ; focale équivalente 24×36 indicative",
     },
@@ -621,7 +643,7 @@ function setStatus(t, err) { const el = $("status"); el.textContent = t; el.clas
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
   S.proj = (await tx("meta", "readonly", (s) => s.get("projet"))) || null;
   if (!S.proj) { S.proj = newProj(); saveProj(); }
-  S.proj.viewNotes = S.proj.viewNotes || {}; S.proj.pose = S.proj.pose || "debout"; S.proj.scale = S.proj.scale || { kind: "aucun", mm: "", note: "" };
+  S.proj.viewNotes = S.proj.viewNotes || {}; S.proj.pose = S.proj.pose === "couche" ? "avant" : S.proj.pose || "debout"; S.proj.scale = S.proj.scale || { kind: "aucun", mm: "", note: "" };
   S.photos = (await tx("photos", "readonly", (s) => s.getAll())) || [];
   S.photos.sort((a, b) => a.added_at.localeCompare(b.added_at));
   if (!(await db())) setStatus("Ce navigateur ne garde pas les photos entre deux visites : exportez le zip avant de fermer.", true);
