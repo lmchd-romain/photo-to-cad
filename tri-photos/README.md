@@ -5,7 +5,9 @@ coin (8 : vues iso) est une prise de vue. On touche un élément, l'appareil pho
 dans cette vue. Export : un zip au format `photo-to-cad/project@2` (voir `docs/format-projet.md`).
 
 - `index.html` : la page (publiée comme artefact, rien à installer).
-- `feuilles_orientation.py` : génère la feuille A3 et le panneau 1 m × 1 m (PDF + JSON des repères).
+- `feuilles_orientation.py` : génère la feuille A3 et le panneau 1 m × 1 m, recto verso (PDF + JSON des repères).
+  Mêmes couleurs que les faces du cube. Recto : objet debout (centre = dessous). Verso : objet couché sur son
+  avant (centre = avant, dessus côté photographe, dessous au fond). La page a le même choix « debout / couché ».
 
 ## Choix techniques
 
@@ -22,5 +24,6 @@ dans cette vue. Export : un zip au format `photo-to-cad/project@2` (voir `docs/f
 
 `photos[].view_type` (face, arete, coin, detail), `photos[].view_direction` (vecteur objet → appareil, repère
 objet X droite, Y arrière, Z haut), `photos[].lens`, `photos[].notes`, `photos[].view_notes`, `scale_reference`,
-`view_catalog`, `rig.reference_sheet`. `rig.type` vaut `none` : les marqueurs 90-93 (A3) et 94-97 (panneau)
+`view_catalog`, `rig.reference_sheet`, `photos[].object_placement` (debout, couche-sur-avant), `photos[].sheet_side`.
+`rig.type` vaut `none` : les marqueurs A3 (recto 90-93, verso 80-83) et panneau (recto 94-97, verso 84-87)
 sont décrits dans les JSON des feuilles, pas encore exploités par l'analyse.

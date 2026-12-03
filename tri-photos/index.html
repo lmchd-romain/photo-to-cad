@@ -41,6 +41,9 @@ header p{margin:4px 0 0;color:var(--mute);font-size:14px}
 .el .lbl{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .el .lbl small{font:500 11px/1 Inter,sans-serif;opacity:.85;letter-spacing:0}
 .stagebar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pose{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.pose button{flex:1 1 140px;font-size:14px}
+.pose button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hint{font-size:13px;color:var(--mute);margin:0}
 button,.btn{font:600 15px/1 Inter,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 button:hover{border-color:var(--mute)}
@@ -114,6 +117,10 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
       <p class="hint" id="cubeHint">Glissez pour tourner le cube. L'avant est la face rouge.</p>
       <button type="button" id="resetView">Vue d'ensemble</button>
     </div>
+    <div class="pose" role="group" aria-label="Position de l'objet sur la feuille">
+      <button type="button" data-pose="debout" aria-pressed="true">Objet debout (recto)</button>
+      <button type="button" data-pose="couche" aria-pressed="false">Couché sur l'avant (verso)</button>
+    </div>
   </div>
 
   <div class="stack">
@@ -150,6 +157,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
             <li>« Prendre une photo » ouvre l'appareil photo du téléphone, avec ses objectifs (0,5×, 1×, 2×).</li>
             <li>L'objectif est lu dans la photo elle-même (focale). Vérifiez-le sous chaque photo, et corrigez-le d'un geste si besoin.</li>
             <li>Vous pouvez aussi photographier avec l'appli Appareil photo puis ranger les photos avec « Depuis la galerie ».</li>
+            <li>Feuille recto : objet debout. Verso : objet couché sur sa face avant, pour photographier le dessous. Choisissez la position sous le cube : il prend alors la même position que l'objet, avec les mêmes couleurs que la feuille.</li>
             <li>Les photos restent sur ce téléphone, dans ce navigateur. Exportez le zip pour les envoyer à l'agent. La position GPS est retirée des photos.</li>
           </ol>
         </details>
@@ -250,7 +258,7 @@ const putPhoto = (p) => tx("photos", "readwrite", (s) => s.put(p));
 const delPhoto = (uid) => tx("photos", "readwrite", (s) => s.delete(uid));
 const saveProj = () => { S.proj.updated_at = new Date().toISOString(); return tx("meta", "readwrite", (s) => s.put(S.proj, "projet")); };
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
-const newProj = () => ({ project_id: uuid(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), name: "", notes: "", scale: { kind: "aucun", mm: "", note: "" }, viewNotes: {} });
+const newProj = () => ({ project_id: uuid(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), name: "", notes: "", scale: { kind: "aucun", mm: "", note: "" }, viewNotes: {}, pose: "debout" });
 
 // ---------- EXIF : lecture de la focale, retrait du GPS ----------
 const TS = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8, 11: 4, 12: 8 };
@@ -334,7 +342,7 @@ async function addFiles(files, source) {
       const g = guessLens(x.tags);
       const p = { uid: uuid(), view: v, blob, thumb: tb, width: w, height: h, mime: blob.type, bytes: blob.size,
         name: f.name || "", source, added_at: new Date().toISOString(), captured_at: exifDate(x.tags.date) || new Date(f.lastModified || Date.now()).toISOString(),
-        exif: x.tags, gps_removed: gpsRemoved, lens: g.v, lensAuto: g.v, eq: g.eq, note: "" };
+        exif: x.tags, gps_removed: gpsRemoved, lens: g.v, lensAuto: g.v, eq: g.eq, note: "", pose: S.proj.pose || "debout" };
       await putPhoto(p); S.photos.push(p); n++;
     } catch (e) { setStatus("Une photo n'a pas pu être lue : " + (e.message || e), true); }
   }
@@ -347,7 +355,8 @@ $("galIn").addEventListener("change", (e) => { addFiles([...e.target.files], "ga
 
 // ---------- cube 3D (CSS) : cube chanfreiné, faces + arêtes + coins ----------
 const s = 100, c = 28, k = s - c;
-const css = (p) => [p[0], -p[2], -p[1]];            // objet (X droite, Y arrière, Z haut) -> écran (x droite, y bas, z vers soi)
+// objet (X droite, Y arrière, Z haut) -> écran (x droite, y bas, z vers soi) ; objet couché sur l'avant : l'avant descend contre la feuille, le dessus vient vers soi
+const css = (p) => (S.proj && S.proj.pose === "couche" ? [p[0], -p[1], p[2]] : [p[0], -p[2], -p[1]]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const sub = (a, b) => a.map((v, i) => v - b[i]);
@@ -378,16 +387,25 @@ function place(v) {
   return { W, H, clip: L.map((q) => `${(q[0] - mx).toFixed(1)}px ${(q[1] - my).toFixed(1)}px`).join(","), m: [...uu, 0, ...vv, 0, ...nn, 0, ...O, 1].map((x) => +x.toFixed(4)).join(","), shade };
 }
 const cubeViews = VIEWS.filter((v) => v.type !== "detail");
-$("scene").innerHTML = cubeViews.map((v) => {
+function buildCube() { $("scene").innerHTML = cubeViews.map((v) => {
   const g = place(v), col = v.type === "face" ? `var(--${v.keys[0]})` : "var(--edge)";
   const inner = v.type === "face" ? `<span class="lbl">${FACES.find((f) => f.key === v.keys[0]).short}</span>` : "";
   return `<div class="el ${v.type === "face" ? "f" : ""}" role="button" tabindex="0" aria-label="${esc(v.label)}" data-v="${v.id}" style="width:${g.W.toFixed(1)}px;height:${g.H.toFixed(1)}px;clip-path:polygon(${g.clip});transform:matrix3d(${g.m});background:color-mix(in srgb,${col},#000 ${g.shade}%)">${inner}<span class="n" hidden></span></div>`;
-}).join("");
+}).join(""); }
+buildCube();
 const scene = $("scene");
 function applyRot() { scene.style.transform = `translateZ(-60px) rotateX(${S.rx}deg) rotateY(${S.ry}deg)`; }
+function setPose(p) {
+  const changed = S.proj.pose !== p; S.proj.pose = p; saveProj(); if (changed) { buildCube(); render(); }
+  document.querySelectorAll("[data-pose]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pose === p)));
+  $("cubeHint").textContent = p === "couche" ? "Objet couché : l'avant (rouge) est contre la feuille, le dessus (jaune) vers vous." : "Glissez pour tourner le cube. L'avant est la face rouge.";
+  if (S.sel && VID[S.sel].dir) faceTo(VID[S.sel]); else applyRot();
+}
+document.querySelectorAll("[data-pose]").forEach((b) => b.addEventListener("click", () => setPose(b.dataset.pose)));
 function faceTo(v) {
   if (!v.dir) return;
-  const d = css(v.dir), th = Math.atan2(-d[0], d[2]) * 180 / Math.PI, r = Math.hypot(d[0], d[2]), ph = Math.atan2(d[1], r) * 180 / Math.PI;
+  const d = css(v.dir);
+  const th = Math.atan2(-d[0], d[2]) * 180 / Math.PI, r = Math.hypot(d[0], d[2]), ph = Math.atan2(d[1], r) * 180 / Math.PI;
   let ry = th; while (ry - S.ry > 180) ry -= 360; while (ry - S.ry < -180) ry += 360;
   // on garde un léger recul pour voir les voisins : la vue choisie reste face à vous
   S.ry = ry; S.rx = ph; applyRot();
@@ -451,7 +469,7 @@ function render() {
       ${list.length ? `<div class="photos">${list.map((p, i) => {
         const auto = p.lensAuto ? LV[p.lensAuto].t : null;
         return `<div class="ph" data-uid="${p.uid}"><img src="${urlOf(p)}" alt="Photo ${i + 1} : ${esc(v.label)}" data-zoom="${p.uid}">
-          <div><p class="meta">Photo ${i + 1} · ${p.eq ? `≈ ${p.eq} mm équiv.` : "focale inconnue"}${p.exif && p.exif.model ? " · " + esc(p.exif.model) : ""}</p>
+          <div><p class="meta">Photo ${i + 1}${p.pose === "couche" ? " · couché" : ""} · ${p.eq ? `≈ ${p.eq} mm équiv.` : "focale inconnue"}${p.exif && p.exif.model ? " · " + esc(p.exif.model) : ""}</p>
           <div class="chips" role="group" aria-label="Objectif">${LENSES.map((l) => `<button type="button" class="chip" data-lens="${l.v}" aria-pressed="${p.lens === l.v}">${l.t}${auto && l.v === p.lensAuto ? ' <span class="auto">auto</span>' : ""}</button>`).join("")}</div>
           <input class="pnote" data-uid="${p.uid}" value="${esc(p.note)}" placeholder="Note sur cette photo" style="margin-top:8px" autocomplete="off">
           <div class="phact"><select data-move="${p.uid}" aria-label="Déplacer vers une autre vue"><option value="">Déplacer vers…</option>${opts}</select>
@@ -508,15 +526,15 @@ $("scaleNote").oninput = (e) => { S.proj.scale.note = e.target.value; saveProj()
 $("newBtn").onclick = () => {
   $("newProj").innerHTML = `<span>Effacer les ${plural(S.photos.length, "photo", "photos")} de ce téléphone ? Exportez d'abord le zip si besoin.</span><button type="button" class="danger" id="newOk">Oui, tout effacer</button><button type="button" id="newNo">Annuler</button>`;
   $("newNo").onclick = restoreNew;
-  $("newOk").onclick = async () => { for (const p of S.photos) await delPhoto(p.uid); S.photos = []; S.proj = newProj(); S.sel = null; await saveProj(); bindProj(); restoreNew(); render(); setStatus("Nouveau projet prêt."); };
+  $("newOk").onclick = async () => { for (const p of S.photos) await delPhoto(p.uid); S.photos = []; S.proj = newProj(); S.sel = null; await saveProj(); bindProj(); setPose("debout"); restoreNew(); render(); setStatus("Nouveau projet prêt."); };
 };
 function restoreNew() { $("newProj").innerHTML = `<button type="button" class="danger" id="newBtn2">Nouveau projet</button>`; $("newBtn2").onclick = $("newBtn").onclick; }
 
 // ---------- export zip (format photo-to-cad/project@2) ----------
 const slug = (x) => (x || "objet").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 40) || "objet";
 const SHEETS = {
-  "feuille-a3": { id: "orientation-a3", label: "Feuille d'orientation A3", frame: "origine au centre de la zone objet ; X vers DROITE, Y vers ARRIÈRE, Z vers le haut", dictionary: "DICT_5X5_100", marker_ids: [90, 91, 92, 93], description_file: "tri-photos/feuille_orientation_A3.json (dépôt photo-to-cad)" },
-  "panneau-1m": { id: "orientation-1m", label: "Panneau d'orientation 1 m × 1 m", frame: "origine au centre de la zone objet ; X vers DROITE, Y vers ARRIÈRE, Z vers le haut", dictionary: "DICT_5X5_100", marker_ids: [94, 95, 96, 97], description_file: "tri-photos/panneau_orientation_1m.json (dépôt photo-to-cad)" },
+  "feuille-a3": { id: "orientation-a3", label: "Feuille d'orientation A3, recto verso", frame: "origine au centre de la zone objet ; X vers la droite, Y vers le fond, Z vers le haut", dictionary: "DICT_5X5_100", marker_ids: { recto: [90, 91, 92, 93], verso: [80, 81, 82, 83] }, description_file: "tri-photos/feuille_orientation_A3.json (dépôt photo-to-cad)" },
+  "panneau-1m": { id: "orientation-1m", label: "Panneau d'orientation 1 m × 1 m, recto verso", frame: "origine au centre de la zone objet ; X vers la droite, Y vers le fond, Z vers le haut", dictionary: "DICT_5X5_100", marker_ids: { recto: [94, 95, 96, 97], verso: [84, 85, 86, 87] }, description_file: "tri-photos/panneau_orientation_1m.json (dépôt photo-to-cad)" },
 };
 async function sha(b) { try { const h = await crypto.subtle.digest("SHA-256", await b.arrayBuffer()); return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join(""); } catch (e) { return null; } }
 async function buildZip() {
@@ -529,7 +547,7 @@ async function buildZip() {
     zip.file(`${base}/${file}`, p.blob);
     const l = p.lens ? LV[p.lens] : null;
     photos.push({ id, file, view: v.id, label: v.label, view_type: v.type, view_direction: v.dir ? v.dir.map((x) => +x.toFixed(4)) : null,
-      object_pose: v.flipped ? "flipped" : "upright", width: p.width, height: p.height, bytes: p.bytes, mime: p.mime, sha256: await sha(p.blob),
+      object_pose: v.flipped || p.pose === "couche" ? "flipped" : "upright", object_placement: p.pose === "couche" ? "couche-sur-avant" : "debout", sheet_side: p.pose === "couche" ? "verso" : "recto", width: p.width, height: p.height, bytes: p.bytes, mime: p.mime, sha256: await sha(p.blob),
       captured_at: p.captured_at, source: p.source, original_name: p.name || null,
       lens: { label: p.lens, zoom: l ? l.zoom : null, detected: p.lensAuto, source: !p.lens ? "inconnu" : p.lens === p.lensAuto ? "exif" : "manuel",
         focal_mm: p.exif.focal ?? null, focal_35mm_eq: p.exif.f35 ?? null, digital_zoom: p.exif.dzoom ?? null, estimated_35mm_eq: p.eq, lens_model: p.exif.lens ?? null },
@@ -549,7 +567,9 @@ async function buildZip() {
       object_frame: "X vers la DROITE de l'objet, Y vers l'ARRIÈRE, Z vers le HAUT ; l'avant est le côté tourné vers le photographe",
       view_direction: "vecteur unitaire, dans le repère objet, qui va de l'objet vers l'appareil photo",
       view_types: "face = vue de face perpendiculaire ; arete = vue à 45° entre deux faces (3/4, plongée, contre-plongée) ; coin = vue iso entre trois faces ; detail = gros plan libre décrit dans les notes",
-      object_pose: "flipped = vue par-dessous (objet retourné ou téléphone sous l'objet) : ne pas mélanger ses points avec les vues upright",
+      object_pose: "flipped = vue par-dessous ou objet couché : ne pas mélanger ses points avec les vues upright",
+      object_placement: "debout = objet sur sa face de dessous (recto de la feuille, centre couleur dessous) ; couche-sur-avant = objet basculé de 90° vers le photographe, face avant contre la feuille, dessus vers le photographe, dessous vers le fond (verso, centre couleur avant). Les noms de vue restent ceux de l'objet.",
+      face_colors: "avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun : mêmes couleurs sur le cube et sur la feuille",
       lens: "lens.label = objectif choisi (exif = détecté dans la photo, manuel = corrigé à la main) ; focale équivalente 24×36 indicative",
     },
     reference_heading_deg: null,
@@ -601,11 +621,11 @@ function setStatus(t, err) { const el = $("status"); el.textContent = t; el.clas
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
   S.proj = (await tx("meta", "readonly", (s) => s.get("projet"))) || null;
   if (!S.proj) { S.proj = newProj(); saveProj(); }
-  S.proj.viewNotes = S.proj.viewNotes || {}; S.proj.scale = S.proj.scale || { kind: "aucun", mm: "", note: "" };
+  S.proj.viewNotes = S.proj.viewNotes || {}; S.proj.pose = S.proj.pose || "debout"; S.proj.scale = S.proj.scale || { kind: "aucun", mm: "", note: "" };
   S.photos = (await tx("photos", "readonly", (s) => s.getAll())) || [];
   S.photos.sort((a, b) => a.added_at.localeCompare(b.added_at));
   if (!(await db())) setStatus("Ce navigateur ne garde pas les photos entre deux visites : exportez le zip avant de fermer.", true);
-  bindProj(); render();
+  bindProj(); buildCube(); setPose(S.proj.pose); render();
 })();
 (function tryDl(n) { if (window.claude && typeof window.claude.use === "function") window.claude.use("downloads").then((d) => { S.downloads = d; }).catch(() => {}); else if (n < 20) setTimeout(() => tryDl(n + 1), 250); })(0);
 window.__cube = { S, exifOf, guessLens, buildZip, VIEWS };

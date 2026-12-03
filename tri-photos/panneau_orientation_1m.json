@@ -1,9 +1,21 @@
 {
-  "schema": "photo-to-cad/reference-sheet@1",
+  "schema": "photo-to-cad/reference-sheet@2",
   "id": "orientation-1m",
-  "page": "1000x1000 mm",
+  "page_mm": [
+    1000.0,
+    1000.0
+  ],
   "units": "mm",
-  "frame": "origine au centre de la zone objet ; X vers DROITE, Y vers ARRIÈRE, Z vers le haut",
+  "double_sided": true,
+  "frame": "origine au centre de la zone objet ; X vers la droite, Y vers le fond (à l'opposé du photographe), Z vers le haut",
+  "face_colors": {
+    "avant": "#d64531",
+    "arriere": "#7a5ba6",
+    "gauche": "#2e9b5f",
+    "droite": "#2f6fd1",
+    "dessus": "#d99b12",
+    "dessous": "#8a6a4f"
+  },
   "object_zone_mm": [
     -250.0,
     -250.0,
@@ -11,134 +23,7 @@
     250.0
   ],
   "grid_mm": 10,
-  "grid_major_mm": 50,
   "dictionary": "DICT_5X5_100",
-  "markers": [
-    {
-      "id": 94,
-      "size_mm": 80.0,
-      "center_mm": [
-        -440.0,
-        440.0,
-        0.0
-      ],
-      "corners_mm": [
-        [
-          -480.0,
-          480.0,
-          0.0
-        ],
-        [
-          -400.0,
-          480.0,
-          0.0
-        ],
-        [
-          -400.0,
-          400.0,
-          0.0
-        ],
-        [
-          -480.0,
-          400.0,
-          0.0
-        ]
-      ]
-    },
-    {
-      "id": 95,
-      "size_mm": 80.0,
-      "center_mm": [
-        440.0,
-        440.0,
-        0.0
-      ],
-      "corners_mm": [
-        [
-          400.0,
-          480.0,
-          0.0
-        ],
-        [
-          480.0,
-          480.0,
-          0.0
-        ],
-        [
-          480.0,
-          400.0,
-          0.0
-        ],
-        [
-          400.0,
-          400.0,
-          0.0
-        ]
-      ]
-    },
-    {
-      "id": 96,
-      "size_mm": 80.0,
-      "center_mm": [
-        -440.0,
-        -440.0,
-        0.0
-      ],
-      "corners_mm": [
-        [
-          -480.0,
-          -400.0,
-          0.0
-        ],
-        [
-          -400.0,
-          -400.0,
-          0.0
-        ],
-        [
-          -400.0,
-          -480.0,
-          0.0
-        ],
-        [
-          -480.0,
-          -480.0,
-          0.0
-        ]
-      ]
-    },
-    {
-      "id": 97,
-      "size_mm": 80.0,
-      "center_mm": [
-        440.0,
-        -440.0,
-        0.0
-      ],
-      "corners_mm": [
-        [
-          400.0,
-          -400.0,
-          0.0
-        ],
-        [
-          480.0,
-          -400.0,
-          0.0
-        ],
-        [
-          480.0,
-          -480.0,
-          0.0
-        ],
-        [
-          400.0,
-          -480.0,
-          0.0
-        ]
-      ]
-    }
-  ],
   "rulers": [
     {
       "from_mm": [
@@ -185,15 +70,304 @@
       "graduation_mm": 1
     }
   ],
-  "print_check_bar": {
-    "from_mm": [
-      -260.0,
-      -324.0
-    ],
-    "to_mm": [
-      -60.0,
-      -324.0
-    ],
-    "length_mm": 200
-  }
+  "sides": [
+    {
+      "side": "recto",
+      "pose": "debout",
+      "object_to_sheet": "identité : X objet = X feuille, Y objet = Y feuille, Z objet = Z feuille",
+      "faces": {
+        "centre": "dessous",
+        "devant (côté photographe, -Y)": "avant",
+        "fond (+Y)": "arriere",
+        "gauche (-X)": "gauche",
+        "droite (+X)": "droite"
+      },
+      "markers": [
+        {
+          "id": 94,
+          "size_mm": 80.0,
+          "center_mm": [
+            -440.0,
+            440.0,
+            0.0
+          ],
+          "corners_mm": [
+            [
+              -480.0,
+              480.0,
+              0.0
+            ],
+            [
+              -400.0,
+              480.0,
+              0.0
+            ],
+            [
+              -400.0,
+              400.0,
+              0.0
+            ],
+            [
+              -480.0,
+              400.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": 95,
+          "size_mm": 80.0,
+          "center_mm": [
+            440.0,
+            440.0,
+            0.0
+          ],
+          "corners_mm": [
+            [
+              400.0,
+              480.0,
+              0.0
+            ],
+            [
+              480.0,
+              480.0,
+              0.0
+            ],
+            [
+              480.0,
+              400.0,
+              0.0
+            ],
+            [
+              400.0,
+              400.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": 96,
+          "size_mm": 80.0,
+          "center_mm": [
+            -440.0,
+            -440.0,
+            0.0
+          ],
+          "corners_mm": [
+            [
+              -480.0,
+              -400.0,
+              0.0
+            ],
+            [
+              -400.0,
+              -400.0,
+              0.0
+            ],
+            [
+              -400.0,
+              -480.0,
+              0.0
+            ],
+            [
+              -480.0,
+              -480.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": 97,
+          "size_mm": 80.0,
+          "center_mm": [
+            440.0,
+            -440.0,
+            0.0
+          ],
+          "corners_mm": [
+            [
+              400.0,
+              -400.0,
+              0.0
+            ],
+            [
+              480.0,
+              -400.0,
+              0.0
+            ],
+            [
+              480.0,
+              -480.0,
+              0.0
+            ],
+            [
+              400.0,
+              -480.0,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "print_check_bar": {
+        "from_mm": [
+          -260.0,
+          -324.0
+        ],
+        "to_mm": [
+          -60.0,
+          -324.0
+        ],
+        "length_mm": 200
+      }
+    },
+    {
+      "side": "verso",
+      "pose": "couche-sur-avant",
+      "object_to_sheet": "rotation de -90° autour de X : Z objet (dessus) -> -Y feuille (vers le photographe), Y objet (arrière) -> +Z feuille (vers le haut), -Y objet (avant) -> -Z feuille (contre la feuille)",
+      "faces": {
+        "centre": "avant",
+        "devant (côté photographe, -Y)": "dessus",
+        "fond (+Y)": "dessous",
+        "gauche (-X)": "gauche",
+        "droite (+X)": "droite"
+      },
+      "markers": [
+        {
+          "id": 84,
+          "size_mm": 80.0,
+          "center_mm": [
+            -440.0,
+            440.0,
+            0.0
+          ],
+          "corners_mm": [
+            [
+              -480.0,
+              480.0,
+              0.0
+            ],
+            [
+              -400.0,
+              480.0,
+              0.0
+            ],
+            [
+              -400.0,
+              400.0,
+              0.0
+            ],
+            [
+              -480.0,
+              400.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": 85,
+          "size_mm": 80.0,
+          "center_mm": [
+            440.0,
+            440.0,
+            0.0
+          ],
+          "corners_mm": [
+            [
+              400.0,
+              480.0,
+              0.0
+            ],
+            [
+              480.0,
+              480.0,
+              0.0
+            ],
+            [
+              480.0,
+              400.0,
+              0.0
+            ],
+            [
+              400.0,
+              400.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": 86,
+          "size_mm": 80.0,
+          "center_mm": [
+            -440.0,
+            -440.0,
+            0.0
+          ],
+          "corners_mm": [
+            [
+              -480.0,
+              -400.0,
+              0.0
+            ],
+            [
+              -400.0,
+              -400.0,
+              0.0
+            ],
+            [
+              -400.0,
+              -480.0,
+              0.0
+            ],
+            [
+              -480.0,
+              -480.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": 87,
+          "size_mm": 80.0,
+          "center_mm": [
+            440.0,
+            -440.0,
+            0.0
+          ],
+          "corners_mm": [
+            [
+              400.0,
+              -400.0,
+              0.0
+            ],
+            [
+              480.0,
+              -400.0,
+              0.0
+            ],
+            [
+              480.0,
+              -480.0,
+              0.0
+            ],
+            [
+              400.0,
+              -480.0,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "print_check_bar": {
+        "from_mm": [
+          -260.0,
+          -324.0
+        ],
+        "to_mm": [
+          -60.0,
+          -324.0
+        ],
+        "length_mm": 200
+      }
+    }
+  ]
 }
