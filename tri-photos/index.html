@@ -1,0 +1,613 @@
+<title>Cube photo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work : un outil de terrain, sobre, gros boutons pour le pouce
+   IDEA le « ViewCube » des logiciels de CAO : chaque face, arête et coin est une prise de vue
+   PICTURE le cube chanfreiné en 3D, manipulable au doigt, avec le nombre de photos sur chaque élément
+   COLOUR fond blanc, encre presque noire, une couleur par face (reprise sur la feuille A3), accent encre
+   TYPE Space Grotesk 700 pour les titres et le cube, Inter pour le texte
+   LAYOUT téléphone : titre, cube (≈ 45 % de l'écran), fiche de la vue choisie, liste des vues, projet ; barre d'export collée en bas.
+          ordinateur : cube à gauche (collant), fiches à droite */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121316);--ink:light-dark(#18191c,#eceef1);--mute:light-dark(#5d626b,#9ea4ad);
+--line:light-dark(#dfe2e6,#2c2f35);--soft:light-dark(#f3f4f6,#1b1d21);--card:light-dark(#ffffff,#17191c);
+--edge:light-dark(#cfd3d9,#4a4e57);--sel:light-dark(#18191c,#f4f5f7);--selink:light-dark(#ffffff,#121316);
+--avant:#d64531;--arriere:#7a5ba6;--gauche:#2e9b5f;--droite:#2f6fd1;--dessus:#d99b12;--dessous:#8a6a4f;--ok:#2e9b5f;--danger:#c33a2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,6vw,36px)}
+h2{font-size:22px}
+h3{font-size:17px}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+header.wrap{padding-top:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.main{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);padding-top:8px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.stagecol{position:sticky;top:8px}}
+.stage{position:relative;height:clamp(300px,52vh,470px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;perspective:900px;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 50% 60%,var(--soft),var(--bg) 70%)}
+.stage:active{cursor:grabbing}
+.scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.scene.drag{transition:none}
+.el{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.el.f{font:700 15px/1 "Space Grotesk",sans-serif;color:#fff;letter-spacing:.02em}
+.el.sel{background:var(--sel)!important;color:var(--selink)}
+.el .n{position:absolute;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#fff;color:#18191c;font:700 13px/22px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.el.f .n{top:10px;right:10px}
+.el .lbl{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.el .lbl small{font:500 11px/1 Inter,sans-serif;opacity:.85;letter-spacing:0}
+.stagebar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--mute);margin:0}
+button,.btn{font:600 15px/1 Inter,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:hover{border-color:var(--mute)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.el:focus-visible{outline:3px solid var(--droite);outline-offset:2px}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.big{min-height:56px;font-size:17px;flex:1 1 180px}
+button.ghost{border-color:transparent;background:transparent}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.45;cursor:default}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card)}
+.stack{display:grid;gap:16px}
+.vhead{display:flex;gap:12px;align-items:center}
+.swatch{width:40px;height:40px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;font:700 13px "Space Grotesk",sans-serif}
+.vhead p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.photos{display:grid;gap:12px;margin-top:14px}
+.ph{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;padding-top:12px;border-top:1px solid var(--line)}
+.ph img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:var(--soft);cursor:zoom-in;display:block}
+.ph .meta{font-size:13px;color:var(--mute);margin:0 0 6px;overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:0 11px;border-radius:18px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .auto{font-weight:500;opacity:.75;font-size:12px}
+.phact{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.phact select{max-width:100%}
+input,select,textarea{font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;width:100%}
+select{min-height:44px}
+textarea{min-height:76px;resize:vertical}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
+.grid2{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:560px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.empty{color:var(--mute);font-size:15px;margin:12px 0 0}
+.groups{display:grid;gap:14px}
+.groups h3{margin-bottom:8px}
+.vlist{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{min-height:38px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:500;gap:6px}
+.vchip i{width:10px;height:10px;border-radius:3px;flex:none;font-style:normal}
+.vchip b{font-weight:700}
+.vchip.has{border-color:var(--ink)}
+.vchip.cur{background:var(--ink);color:var(--bg)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.bar p{margin:0;font-size:14px;color:var(--mute)}
+.bar p b{color:var(--ink);font-size:16px}
+.status{font-size:14px;color:var(--mute);margin:6px 0 0}.status:empty{display:none}
+.status.err{color:var(--danger)}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.viewer{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px}
+.viewer img{max-width:100%;max-height:calc(100% - 70px);border-radius:8px}
+.viewer button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.small{font-size:13px;color:var(--mute)}
+.howto{margin:0;padding-left:20px;font-size:15px}
+.howto li{margin:4px 0}
+@media(prefers-reduced-motion:reduce){.scene{transition:none}}
+</style>
+
+<header class="wrap">
+  <div>
+    <h1>Cube photo</h1>
+    <p>Touchez une face, une arête ou un coin, puis prenez la photo correspondante.</p>
+  </div>
+</header>
+
+<div class="wrap main">
+  <div class="stagecol">
+    <div class="stage" id="stage" aria-label="Cube des prises de vue : glissez pour tourner, touchez pour choisir">
+      <div class="scene" id="scene"></div>
+    </div>
+    <div class="stagebar">
+      <p class="hint" id="cubeHint">Glissez pour tourner le cube. L'avant est la face rouge.</p>
+      <button type="button" id="resetView">Vue d'ensemble</button>
+    </div>
+  </div>
+
+  <div class="stack">
+    <section class="card" id="viewCard" aria-live="polite"></section>
+
+    <section class="card">
+      <h2>Toutes les vues</h2>
+      <div class="groups" id="groups" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card" id="projCard">
+      <h2>Projet</h2>
+      <div class="stack" style="margin-top:12px">
+        <label class="f" for="objName">Nom de l'objet
+          <input id="objName" placeholder="ex. support d'étagère" autocomplete="off">
+        </label>
+        <div class="grid2">
+          <label class="f" for="scaleKind">Repère d'échelle sur les photos
+            <select id="scaleKind"></select>
+          </label>
+          <label class="f" for="scaleMm" id="scaleMmLbl">Dimension connue (mm)
+            <input id="scaleMm" inputmode="decimal" placeholder="ex. 150">
+          </label>
+        </div>
+        <label class="f" for="scaleNote">Précision sur le repère
+          <input id="scaleNote" placeholder="ex. réglet posé devant l'objet, graduations vers le haut" autocomplete="off">
+        </label>
+        <label class="f" for="objNotes">Notes pour l'agent
+          <textarea id="objNotes" placeholder="ex. pièce imprimée en PLA, trous de 5 mm traversants, la face arrière est plate"></textarea>
+        </label>
+        <details>
+          <summary>Comment ça marche</summary>
+          <ol class="howto">
+            <li>« Prendre une photo » ouvre l'appareil photo du téléphone, avec ses objectifs (0,5×, 1×, 2×).</li>
+            <li>L'objectif est lu dans la photo elle-même (focale). Vérifiez-le sous chaque photo, et corrigez-le d'un geste si besoin.</li>
+            <li>Vous pouvez aussi photographier avec l'appli Appareil photo puis ranger les photos avec « Depuis la galerie ».</li>
+            <li>Les photos restent sur ce téléphone, dans ce navigateur. Exportez le zip pour les envoyer à l'agent. La position GPS est retirée des photos.</li>
+          </ol>
+        </details>
+        <div class="confirm" id="newProj">
+          <button type="button" class="danger" id="newBtn">Nouveau projet</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <p><b id="totPhotos">0 photo</b><br><span id="totViews">aucune vue</span></p>
+    <button class="primary big" id="exportBtn" type="button" style="flex:0 1 auto">Exporter le zip</button>
+  </div>
+  <div class="wrap"><p class="status" id="status" role="status"></p></div>
+</div>
+
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="galIn" accept="image/*" multiple hidden>
+<div class="viewer" id="viewer" hidden><img id="viewerImg" alt=""><button type="button" id="viewerClose">Fermer</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const APP = { name: "cube-photo", version: "1.0.0" };
+
+// ---------- catalogue des vues (repère objet : X vers la droite, Y vers l'arrière, Z vers le haut) ----------
+const FACES = [
+  { id: "face", key: "avant", label: "Face avant", short: "AVANT", n: [0, -1, 0] },
+  { id: "arriere", key: "arriere", label: "Face arrière", short: "ARRIÈRE", n: [0, 1, 0] },
+  { id: "gauche", key: "gauche", label: "Côté gauche", short: "GAUCHE", n: [-1, 0, 0] },
+  { id: "droite", key: "droite", label: "Côté droit", short: "DROITE", n: [1, 0, 0] },
+  { id: "dessus", key: "dessus", label: "Dessus", short: "DESSUS", n: [0, 0, 1] },
+  { id: "dessous", key: "dessous", label: "Dessous", short: "DESSOUS", n: [0, 0, -1] },
+];
+const FN = Object.fromEntries(FACES.map((f) => [f.key, f]));
+const nom = { avant: "avant", arriere: "arrière", gauche: "gauche", droite: "droite", dessus: "dessus", dessous: "dessous" };
+const ab = { avant: "a", arriere: "ar", gauche: "g", droite: "d" };
+const add = (a, b) => a.map((v, i) => v + b[i]);
+const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
+const EDGES = [], CORNERS = [];
+for (const [p, q] of [["avant", "droite"], ["avant", "gauche"], ["arriere", "droite"], ["arriere", "gauche"]])
+  EDGES.push({ id: `34-${p}-${q}`, keys: [p, q], label: `3/4 ${nom[p]}-${nom[q]}`, hint: "vue de trois quarts, à hauteur de l'objet" });
+for (const s of ["avant", "arriere", "gauche", "droite"]) {
+  EDGES.push({ id: `plongee-${s}`, keys: [s, "dessus"], label: `Plongée ${nom[s]}`, hint: `vue à 45° par-dessus, côté ${nom[s]}` });
+  EDGES.push({ id: `contre-plongee-${s}`, keys: [s, "dessous"], label: `Contre-plongée ${nom[s]}`, hint: `vue à 45° par-dessous, côté ${nom[s]}` });
+}
+for (const p of ["avant", "arriere"]) for (const q of ["droite", "gauche"]) for (const z of ["dessus", "dessous"]) {
+  const base = `iso-${ab[p]}${ab[q]}`;
+  CORNERS.push({ id: z === "dessus" ? base : base + "-bas", keys: [p, q, z],
+    label: `Iso ${nom[p]}-${nom[q]} ${z === "dessus" ? "haut" : "bas"}`, hint: z === "dessus" ? "vue isométrique, par-dessus" : "vue isométrique, par-dessous" });
+}
+const VIEWS = [];
+FACES.forEach((f) => VIEWS.push({ id: f.id, type: "face", label: f.label, hint: "vue de face, bien perpendiculaire", keys: [f.key], dir: f.n }));
+EDGES.forEach((e) => VIEWS.push({ ...e, type: "arete", dir: norm(e.keys.map((k) => FN[k].n).reduce(add)) }));
+CORNERS.forEach((c) => VIEWS.push({ ...c, type: "coin", dir: norm(c.keys.map((k) => FN[k].n).reduce(add)) }));
+VIEWS.push({ id: "detail", type: "detail", label: "Détails et gros plans", hint: "trous, filetages, inscriptions… décrivez chaque photo", keys: [], dir: null });
+VIEWS.forEach((v, i) => { v.idx = i + 1; v.flipped = !!v.dir && v.dir[2] < -0.1; });
+const VID = Object.fromEntries(VIEWS.map((v) => [v.id, v]));
+const colorOf = (v) => v.keys.length ? `var(--${v.keys[0]})` : "var(--mute)";
+
+// ---------- état ----------
+const S = { sel: null, photos: [], proj: null, rx: -24, ry: -34, downloads: null, pending: null };
+const SCALES = [
+  { v: "aucun", t: "Aucun repère", mm: null },
+  { v: "reglet", t: "Réglet ou règle graduée", mm: null },
+  { v: "piece-1e", t: "Pièce de 1 € (23,25 mm)", mm: 23.25 },
+  { v: "piece-2e", t: "Pièce de 2 € (25,75 mm)", mm: 25.75 },
+  { v: "piece-50c", t: "Pièce de 50 centimes (24,25 mm)", mm: 24.25 },
+  { v: "feuille-a3", t: "Feuille d'orientation A3", mm: null },
+  { v: "panneau-1m", t: "Panneau d'orientation 1 m", mm: null },
+  { v: "carte", t: "Carte bancaire (85,6 × 53,98 mm)", mm: 85.6 },
+  { v: "autre", t: "Autre objet de taille connue", mm: null },
+];
+$("scaleKind").innerHTML = SCALES.map((s) => `<option value="${s.v}">${esc(s.t)}</option>`).join("");
+
+// ---------- stockage local (IndexedDB) ----------
+let dbP = null;
+function db() {
+  if (!dbP) dbP = new Promise((res) => {
+    try {
+      const r = indexedDB.open("cube-photo", 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore("photos", { keyPath: "uid" }); r.result.createObjectStore("meta"); };
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+  return dbP;
+}
+async function tx(store, mode, fn) {
+  const d = await db(); if (!d) return null;
+  return new Promise((res) => { try { const t = d.transaction(store, mode); const r = fn(t.objectStore(store)); t.oncomplete = () => res(r && r.result); t.onerror = () => res(null); } catch (e) { res(null); } });
+}
+const putPhoto = (p) => tx("photos", "readwrite", (s) => s.put(p));
+const delPhoto = (uid) => tx("photos", "readwrite", (s) => s.delete(uid));
+const saveProj = () => { S.proj.updated_at = new Date().toISOString(); return tx("meta", "readwrite", (s) => s.put(S.proj, "projet")); };
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+const newProj = () => ({ project_id: uuid(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), name: "", notes: "", scale: { kind: "aucun", mm: "", note: "" }, viewNotes: {} });
+
+// ---------- EXIF : lecture de la focale, retrait du GPS ----------
+const TS = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8, 11: 4, 12: 8 };
+function exifOf(buf) {
+  const dv = new DataView(buf), out = { tags: {}, gpsRemoved: false };
+  if (dv.byteLength < 4 || dv.getUint16(0) !== 0xFFD8) return out;
+  let o = 2;
+  while (o + 4 < dv.byteLength) {
+    const m = dv.getUint16(o), len = dv.getUint16(o + 2);
+    if (m === 0xFFE1 && dv.getUint32(o + 4) === 0x45786966) {
+      const t = o + 10, le = dv.getUint16(t) === 0x4949;
+      const u16 = (p) => dv.getUint16(p, le), u32 = (p) => dv.getUint32(p, le);
+      const ifd = (p) => { const r = {}; if (p + 2 > dv.byteLength) return r; const n = u16(p); for (let i = 0; i < n; i++) { const e = p + 2 + i * 12; if (e + 12 > dv.byteLength) break; const type = u16(e + 2), cnt = u32(e + 4), size = (TS[type] || 1) * cnt; r[u16(e)] = { e, type, cnt, size, at: size <= 4 ? e + 8 : t + u32(e + 8) }; } return r; };
+      const val = (x) => { if (!x || x.at + x.size > dv.byteLength) return null; if (x.type === 2) { let s = ""; for (let i = 0; i < x.cnt; i++) { const c = dv.getUint8(x.at + i); if (!c) break; s += String.fromCharCode(c); } return s.trim(); } if (x.type === 3) return u16(x.at); if (x.type === 4) return u32(x.at); if (x.type === 5 || x.type === 10) { const d = u32(x.at + 4); return d ? u32(x.at) / d : null; } if (x.type === 11) return dv.getFloat32(x.at, le); if (x.type === 12) return dv.getFloat64(x.at, le); return null; };
+      const i0 = ifd(t + u32(t + 4));
+      out.tags.make = val(i0[0x010F]); out.tags.model = val(i0[0x0110]);
+      if (i0[0x8769]) { const ex = ifd(t + val(i0[0x8769])); out.tags.focal = val(ex[0x920A]); out.tags.f35 = val(ex[0xA405]); out.tags.dzoom = val(ex[0xA404]); out.tags.lens = val(ex[0xA434]); out.tags.date = val(ex[0x9003]); }
+      if (i0[0x8825]) out.gps = { entry: i0[0x8825].e, ifd: t + val(i0[0x8825]), le };
+      return out;
+    }
+    if (m === 0xFFDA) break;
+    o += 2 + len;
+  }
+  return out;
+}
+function stripGps(buf, gps) {
+  const b = new Uint8Array(buf.slice(0)), dv = new DataView(b.buffer), le = gps.le;
+  try {
+    const n = dv.getUint16(gps.ifd, le), t0 = gps.entry; // entrée GPS dans l'IFD0
+    const tiff = gps.ifd - (dv.getUint32(gps.entry + 8, le));
+    for (let i = 0; i < n; i++) {
+      const e = gps.ifd + 2 + i * 12, size = (TS[dv.getUint16(e + 2, le)] || 1) * dv.getUint32(e + 4, le);
+      if (size > 4) { const at = tiff + dv.getUint32(e + 8, le); if (at + size <= b.length) b.fill(0, at, at + size); }
+      b.fill(0, e + 8, e + 12);
+    }
+    dv.setUint16(t0, 0xEA1C, le); // l'IFD0 ne pointe plus vers un bloc GPS (balise neutre « Padding »)
+    return { buf: b.buffer, removed: true };
+  } catch (e) { return { buf, removed: false }; }
+}
+// Objectifs : classés par focale équivalente 24×36 (Pixel 9 : ultra grand-angle ≈ 12-14 mm, principal ≈ 25 mm, 2× = recadrage ≈ 50 mm)
+const LENSES = [
+  { v: "ultra-grand-angle", t: "0,5×", long: "ultra grand-angle (0,5×)", zoom: 0.5 },
+  { v: "x1", t: "1×", long: "principal (1×)", zoom: 1 },
+  { v: "x2", t: "2×", long: "2×", zoom: 2 },
+  { v: "x5", t: "5×", long: "5×", zoom: 5 },
+  { v: "autre", t: "Autre", long: "autre zoom", zoom: null },
+];
+const LV = Object.fromEntries(LENSES.map((l) => [l.v, l]));
+function guessLens(x) {
+  let eq = x.f35 || null;
+  if (!eq && x.focal) eq = x.focal < 3.2 ? 13 : x.focal * 3.6;   // repli : focale réelle (capteur principal ≈ 6,9 mm)
+  if (eq && x.dzoom && x.dzoom > 1.05 && eq <= 35) eq = eq * x.dzoom;
+  if (!eq) return { v: null, eq: null };
+  const v = eq <= 18 ? "ultra-grand-angle" : eq <= 36 ? "x1" : eq <= 75 ? "x2" : eq <= 150 ? "x5" : "autre";
+  return { v, eq: Math.round(eq) };
+}
+
+// ---------- ajout de photos ----------
+async function thumb(blob) {
+  try {
+    const bmp = await createImageBitmap(blob, { imageOrientation: "from-image" });
+    const k = Math.min(1, 360 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const w = bmp.width, h = bmp.height; bmp.close && bmp.close();
+    const tb = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.8));
+    return { tb, w, h };
+  } catch (e) { return { tb: null, w: null, h: null }; }
+}
+async function addFiles(files, source) {
+  const v = S.pending || S.sel; if (!v || !files.length) return;
+  setStatus(`Ajout de ${files.length} photo${files.length > 1 ? "s" : ""}…`);
+  let n = 0;
+  for (const f of files) {
+    try {
+      let buf = await f.arrayBuffer();
+      const x = exifOf(buf); let gpsRemoved = false;
+      if (x.gps) { const r = stripGps(buf, x.gps); buf = r.buf; gpsRemoved = r.removed; }
+      const blob = new Blob([buf], { type: f.type || "image/jpeg" });
+      const { tb, w, h } = await thumb(blob);
+      const g = guessLens(x.tags);
+      const p = { uid: uuid(), view: v, blob, thumb: tb, width: w, height: h, mime: blob.type, bytes: blob.size,
+        name: f.name || "", source, added_at: new Date().toISOString(), captured_at: exifDate(x.tags.date) || new Date(f.lastModified || Date.now()).toISOString(),
+        exif: x.tags, gps_removed: gpsRemoved, lens: g.v, lensAuto: g.v, eq: g.eq, note: "" };
+      await putPhoto(p); S.photos.push(p); n++;
+    } catch (e) { setStatus("Une photo n'a pas pu être lue : " + (e.message || e), true); }
+  }
+  S.pending = null; render();
+  if (n) setStatus(`${n} photo${n > 1 ? "s" : ""} rangée${n > 1 ? "s" : ""} dans « ${VID[v].label} ».`);
+}
+function exifDate(s) { const m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(s || ""); return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}` : null; }
+$("camIn").addEventListener("change", (e) => { addFiles([...e.target.files], "appareil-photo-natif"); e.target.value = ""; });
+$("galIn").addEventListener("change", (e) => { addFiles([...e.target.files], "galerie"); e.target.value = ""; });
+
+// ---------- cube 3D (CSS) : cube chanfreiné, faces + arêtes + coins ----------
+const s = 100, c = 28, k = s - c;
+const css = (p) => [p[0], -p[2], -p[1]];            // objet (X droite, Y arrière, Z haut) -> écran (x droite, y bas, z vers soi)
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const sub = (a, b) => a.map((v, i) => v - b[i]);
+const mul = (a, f) => a.map((v) => v * f);
+function polyOf(v) {
+  const n = v.keys.map((q) => FN[q].n);
+  if (v.type === "face") {
+    const a = n[0].findIndex((x) => x !== 0), o = [0, 1, 2].filter((i) => i !== a);
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => { const r = mul(n[0], s); r[o[0]] = p * k; r[o[1]] = q * k; return r; });
+  }
+  if (v.type === "arete") {
+    const e3 = [0, 1, 2].map((i) => (n[0][i] === 0 && n[1][i] === 0 ? 1 : 0));
+    const A = add(mul(n[0], s), mul(n[1], k)), B = add(mul(n[0], k), mul(n[1], s));
+    return [sub(A, mul(e3, k)), add(A, mul(e3, k)), add(B, mul(e3, k)), sub(B, mul(e3, k))];
+  }
+  const sum = n.reduce(add);
+  return n.map((ni) => add(mul(sum, k), mul(ni, c)));
+}
+function place(v) {
+  const P = polyOf(v).map(css), cen = norm(P.reduce(add).map((x) => x / P.length)), nn = cen;
+  let down = Math.abs(nn[1]) > 0.9 ? [0, 0, nn[1] < 0 ? 1 : -1] : [0, 1, 0];
+  let vv = norm(sub(down, mul(nn, dot(down, nn)))), uu = cross(vv, nn);
+  const L = P.map((p) => [dot(p, uu), dot(p, vv)]);
+  const mx = Math.min(...L.map((q) => q[0])), my = Math.min(...L.map((q) => q[1]));
+  const W = Math.max(...L.map((q) => q[0])) - mx, H = Math.max(...L.map((q) => q[1])) - my;
+  const O = add(add(mul(uu, mx), mul(vv, my)), mul(nn, dot(P[0], nn)));
+  const light = norm([0.35, -0.8, 0.6]), shade = Math.round(Math.max(0, 1 - (0.75 + 0.25 * dot(nn, light))) * 60);
+  return { W, H, clip: L.map((q) => `${(q[0] - mx).toFixed(1)}px ${(q[1] - my).toFixed(1)}px`).join(","), m: [...uu, 0, ...vv, 0, ...nn, 0, ...O, 1].map((x) => +x.toFixed(4)).join(","), shade };
+}
+const cubeViews = VIEWS.filter((v) => v.type !== "detail");
+$("scene").innerHTML = cubeViews.map((v) => {
+  const g = place(v), col = v.type === "face" ? `var(--${v.keys[0]})` : "var(--edge)";
+  const inner = v.type === "face" ? `<span class="lbl">${FACES.find((f) => f.key === v.keys[0]).short}</span>` : "";
+  return `<div class="el ${v.type === "face" ? "f" : ""}" role="button" tabindex="0" aria-label="${esc(v.label)}" data-v="${v.id}" style="width:${g.W.toFixed(1)}px;height:${g.H.toFixed(1)}px;clip-path:polygon(${g.clip});transform:matrix3d(${g.m});background:color-mix(in srgb,${col},#000 ${g.shade}%)">${inner}<span class="n" hidden></span></div>`;
+}).join("");
+const scene = $("scene");
+function applyRot() { scene.style.transform = `translateZ(-60px) rotateX(${S.rx}deg) rotateY(${S.ry}deg)`; }
+function faceTo(v) {
+  if (!v.dir) return;
+  const d = css(v.dir), th = Math.atan2(-d[0], d[2]) * 180 / Math.PI, r = Math.hypot(d[0], d[2]), ph = Math.atan2(d[1], r) * 180 / Math.PI;
+  let ry = th; while (ry - S.ry > 180) ry -= 360; while (ry - S.ry < -180) ry += 360;
+  // on garde un léger recul pour voir les voisins : la vue choisie reste face à vous
+  S.ry = ry; S.rx = ph; applyRot();
+}
+applyRot();
+// glisser pour tourner, toucher pour choisir
+let drag = null;
+$("stage").addEventListener("pointerdown", (e) => {
+  drag = { x: e.clientX, y: e.clientY, rx: S.rx, ry: S.ry, moved: false, t: e.target.closest(".el") };
+  try { $("stage").setPointerCapture(e.pointerId); } catch (_) {}
+});
+$("stage").addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 8) return;
+  drag.moved = true; scene.classList.add("drag");
+  S.ry = drag.ry + dx * 0.5; S.rx = Math.max(-90, Math.min(90, drag.rx - dy * 0.5)); applyRot();
+});
+const endDrag = () => { if (!drag) return; scene.classList.remove("drag"); if (!drag.moved && drag.t) select(drag.t.dataset.v, true); drag = null; };
+$("stage").addEventListener("pointerup", endDrag);
+$("stage").addEventListener("pointercancel", () => { drag = null; scene.classList.remove("drag"); });
+scene.addEventListener("keydown", (e) => { const t = e.target.closest(".el"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(t.dataset.v, true); } });
+$("resetView").addEventListener("click", () => { S.rx = -24; S.ry = -34; applyRot(); });
+
+function select(id, fromCube) {
+  S.sel = id; const v = VID[id];
+  if (fromCube !== "keep") faceTo(v);
+  render();
+  if (!fromCube && window.matchMedia("(max-width:899px)").matches) $("stage").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ---------- rendu ----------
+const byView = () => { const m = {}; S.photos.forEach((p) => (m[p.view] = m[p.view] || []).push(p)); return m; };
+const urls = new Map();
+const urlOf = (p) => { if (!urls.has(p.uid)) urls.set(p.uid, URL.createObjectURL(p.thumb || p.blob)); return urls.get(p.uid); };
+const plural = (n, a, b) => `${n} ${n > 1 ? b : a}`;
+function render() {
+  const bv = byView();
+  scene.querySelectorAll(".el").forEach((el) => {
+    const n = (bv[el.dataset.v] || []).length, b = el.querySelector(".n");
+    b.hidden = !n; b.textContent = n; el.classList.toggle("sel", el.dataset.v === S.sel);
+  });
+  // liste des vues
+  const grp = [["face", "Faces"], ["arete", "Arêtes : 3/4 et plongées"], ["coin", "Coins : vues iso"], ["detail", "Autres"]];
+  $("groups").innerHTML = grp.map(([t, h]) => `<div><h3>${h}</h3><div class="vlist">${VIEWS.filter((v) => v.type === t).map((v) => {
+    const n = (bv[v.id] || []).length;
+    return `<button type="button" class="vchip ${n ? "has" : ""} ${S.sel === v.id ? "cur" : ""}" data-pick="${v.id}"><i style="background:${colorOf(v)}"></i>${esc(v.label)}${n ? ` <b>${n}</b>` : ""}</button>`;
+  }).join("")}</div></div>`).join("");
+  // fiche de la vue choisie
+  const vc = $("viewCard");
+  if (!S.sel) {
+    vc.innerHTML = `<h2>Choisissez une vue</h2><p class="empty">Touchez une face, une arête (vue 3/4 ou plongée) ou un coin (vue iso) du cube. Le cube se tourne alors comme le téléphone doit voir l'objet.</p>
+      <div class="row"><button class="big" type="button" data-pick="face">Commencer par la face avant</button></div>`;
+  } else {
+    const v = VID[S.sel], list = bv[v.id] || [];
+    const opts = VIEWS.map((o) => `<option value="${o.id}">${esc(o.label)}</option>`).join("");
+    vc.innerHTML = `<div class="vhead"><div class="swatch" style="background:${colorOf(v)}">${list.length || ""}</div><div><h2>${esc(v.label)}</h2><p>${esc(v.hint)}${v.flipped ? " · objet retourné ou téléphone par-dessous" : ""}</p></div></div>
+      <div class="row"><button class="primary big" type="button" id="shoot">Prendre une photo</button><button class="big" type="button" id="gal">Depuis la galerie</button></div>
+      <label class="f" for="vnote" style="margin-top:14px">Note sur cette vue
+        <input id="vnote" value="${esc(S.proj.viewNotes[v.id] || "")}" placeholder="${v.type === "detail" ? "ex. gros plan du trou fileté M4, côté droit" : "ex. réglet posé le long du bord inférieur"}" autocomplete="off"></label>
+      ${list.length ? `<div class="photos">${list.map((p, i) => {
+        const auto = p.lensAuto ? LV[p.lensAuto].t : null;
+        return `<div class="ph" data-uid="${p.uid}"><img src="${urlOf(p)}" alt="Photo ${i + 1} : ${esc(v.label)}" data-zoom="${p.uid}">
+          <div><p class="meta">Photo ${i + 1} · ${p.eq ? `≈ ${p.eq} mm équiv.` : "focale inconnue"}${p.exif && p.exif.model ? " · " + esc(p.exif.model) : ""}</p>
+          <div class="chips" role="group" aria-label="Objectif">${LENSES.map((l) => `<button type="button" class="chip" data-lens="${l.v}" aria-pressed="${p.lens === l.v}">${l.t}${auto && l.v === p.lensAuto ? ' <span class="auto">auto</span>' : ""}</button>`).join("")}</div>
+          <input class="pnote" data-uid="${p.uid}" value="${esc(p.note)}" placeholder="Note sur cette photo" style="margin-top:8px" autocomplete="off">
+          <div class="phact"><select data-move="${p.uid}" aria-label="Déplacer vers une autre vue"><option value="">Déplacer vers…</option>${opts}</select>
+          <span class="confirm" data-delwrap="${p.uid}"><button type="button" class="ghost danger" data-del="${p.uid}">Supprimer</button></span></div></div></div>`;
+      }).join("")}</div>` : `<p class="empty">Aucune photo pour cette vue.${v.type === "face" ? " Placez le téléphone bien en face, à la hauteur du milieu de l'objet." : ""}</p>`}`;
+    $("shoot").onclick = () => { S.pending = v.id; $("camIn").click(); };
+    $("gal").onclick = () => { S.pending = v.id; $("galIn").click(); };
+    $("vnote").oninput = (e) => { S.proj.viewNotes[v.id] = e.target.value; saveProj(); };
+  }
+  const tot = S.photos.length, nv = Object.keys(bv).length, faces = FACES.filter((f) => bv[f.id]).length;
+  $("totPhotos").textContent = plural(tot, "photo", "photos");
+  $("totViews").textContent = nv ? `${plural(nv, "vue", "vues")} · ${faces}/6 faces` : "aucune vue";
+  $("exportBtn").disabled = !tot;
+}
+document.addEventListener("click", (e) => {
+  const pk = e.target.closest("[data-pick]"); if (pk) { select(pk.dataset.pick, false); return; }
+  const ln = e.target.closest("[data-lens]");
+  if (ln) { const uid = ln.closest(".ph").dataset.uid, p = S.photos.find((q) => q.uid === uid); p.lens = ln.dataset.lens; putPhoto(p); render(); return; }
+  const z = e.target.closest("[data-zoom]");
+  if (z) { const p = S.photos.find((q) => q.uid === z.dataset.zoom); const u = URL.createObjectURL(p.blob); $("viewerImg").src = u; $("viewer").hidden = false; return; }
+  const d = e.target.closest("[data-del]");
+  if (d) { const w = d.parentElement; w.innerHTML = `Supprimer ? <button type="button" class="danger" data-delok="${d.dataset.del}">Oui</button><button type="button" data-delno>Non</button>`; return; }
+  if (e.target.closest("[data-delno]")) { render(); return; }
+  const ok = e.target.closest("[data-delok]");
+  if (ok) { const uid = ok.dataset.delok; S.photos = S.photos.filter((q) => q.uid !== uid); delPhoto(uid); if (urls.has(uid)) { URL.revokeObjectURL(urls.get(uid)); urls.delete(uid); } render(); setStatus("Photo supprimée."); }
+});
+document.addEventListener("change", (e) => {
+  const m = e.target.closest("[data-move]");
+  if (m && m.value) { const p = S.photos.find((q) => q.uid === m.dataset.move); p.view = m.value; putPhoto(p); render(); setStatus(`Photo déplacée vers « ${VID[m.value].label} ».`); }
+});
+document.addEventListener("input", (e) => {
+  const n = e.target.closest(".pnote");
+  if (n) { const p = S.photos.find((q) => q.uid === n.dataset.uid); p.note = n.value; clearTimeout(p._t); p._t = setTimeout(() => putPhoto(p), 400); }
+});
+$("viewerClose").onclick = () => { $("viewer").hidden = true; URL.revokeObjectURL($("viewerImg").src); };
+$("viewer").onclick = (e) => { if (e.target === $("viewer")) $("viewerClose").onclick(); };
+
+// ---------- projet ----------
+function bindProj() {
+  $("objName").value = S.proj.name; $("objNotes").value = S.proj.notes;
+  $("scaleKind").value = S.proj.scale.kind; $("scaleMm").value = S.proj.scale.mm; $("scaleNote").value = S.proj.scale.note;
+  scaleUi();
+}
+function scaleUi() {
+  const sc = SCALES.find((x) => x.v === $("scaleKind").value);
+  $("scaleMmLbl").hidden = !(sc.v === "autre" || sc.v === "reglet");
+  $("scaleMmLbl").firstChild.textContent = sc.v === "reglet" ? "Longueur du réglet (mm, facultatif)" : "Dimension connue (mm)";
+}
+$("objName").oninput = (e) => { S.proj.name = e.target.value; saveProj(); };
+$("objNotes").oninput = (e) => { S.proj.notes = e.target.value; saveProj(); };
+$("scaleKind").onchange = (e) => { S.proj.scale.kind = e.target.value; scaleUi(); saveProj(); };
+$("scaleMm").oninput = (e) => { S.proj.scale.mm = e.target.value; saveProj(); };
+$("scaleNote").oninput = (e) => { S.proj.scale.note = e.target.value; saveProj(); };
+$("newBtn").onclick = () => {
+  $("newProj").innerHTML = `<span>Effacer les ${plural(S.photos.length, "photo", "photos")} de ce téléphone ? Exportez d'abord le zip si besoin.</span><button type="button" class="danger" id="newOk">Oui, tout effacer</button><button type="button" id="newNo">Annuler</button>`;
+  $("newNo").onclick = restoreNew;
+  $("newOk").onclick = async () => { for (const p of S.photos) await delPhoto(p.uid); S.photos = []; S.proj = newProj(); S.sel = null; await saveProj(); bindProj(); restoreNew(); render(); setStatus("Nouveau projet prêt."); };
+};
+function restoreNew() { $("newProj").innerHTML = `<button type="button" class="danger" id="newBtn2">Nouveau projet</button>`; $("newBtn2").onclick = $("newBtn").onclick; }
+
+// ---------- export zip (format photo-to-cad/project@2) ----------
+const slug = (x) => (x || "objet").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 40) || "objet";
+const SHEETS = {
+  "feuille-a3": { id: "orientation-a3", label: "Feuille d'orientation A3", frame: "origine au centre de la zone objet ; X vers DROITE, Y vers ARRIÈRE, Z vers le haut", dictionary: "DICT_5X5_100", marker_ids: [90, 91, 92, 93], description_file: "tri-photos/feuille_orientation_A3.json (dépôt photo-to-cad)" },
+  "panneau-1m": { id: "orientation-1m", label: "Panneau d'orientation 1 m × 1 m", frame: "origine au centre de la zone objet ; X vers DROITE, Y vers ARRIÈRE, Z vers le haut", dictionary: "DICT_5X5_100", marker_ids: [94, 95, 96, 97], description_file: "tri-photos/panneau_orientation_1m.json (dépôt photo-to-cad)" },
+};
+async function sha(b) { try { const h = await crypto.subtle.digest("SHA-256", await b.arrayBuffer()); return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join(""); } catch (e) { return null; } }
+async function buildZip() {
+  if (typeof JSZip === "undefined") throw new Error("la bibliothèque zip n'a pas pu se charger (réseau ?)");
+  const P = S.proj, bv = byView(), now = new Date().toISOString();
+  const base = slug(P.name) + "_" + P.created_at.slice(0, 10), zip = new JSZip(), photos = [];
+  for (const v of VIEWS) for (const [i, p] of (bv[v.id] || []).entries()) {
+    const ext = /png/.test(p.mime) ? "png" : /heic|heif/.test(p.mime) ? "heic" : /webp/.test(p.mime) ? "webp" : "jpg";
+    const id = `${String(v.idx).padStart(2, "0")}_${v.id}_${i + 1}`, file = `photos/${id}.${ext}`;
+    zip.file(`${base}/${file}`, p.blob);
+    const l = p.lens ? LV[p.lens] : null;
+    photos.push({ id, file, view: v.id, label: v.label, view_type: v.type, view_direction: v.dir ? v.dir.map((x) => +x.toFixed(4)) : null,
+      object_pose: v.flipped ? "flipped" : "upright", width: p.width, height: p.height, bytes: p.bytes, mime: p.mime, sha256: await sha(p.blob),
+      captured_at: p.captured_at, source: p.source, original_name: p.name || null,
+      lens: { label: p.lens, zoom: l ? l.zoom : null, detected: p.lensAuto, source: !p.lens ? "inconnu" : p.lens === p.lensAuto ? "exif" : "manuel",
+        focal_mm: p.exif.focal ?? null, focal_35mm_eq: p.exif.f35 ?? null, digital_zoom: p.exif.dzoom ?? null, estimated_35mm_eq: p.eq, lens_model: p.exif.lens ?? null },
+      notes: p.note || null, view_notes: P.viewNotes[v.id] || null, gps_removed: p.gps_removed,
+      target: v.dir ? { direction_object_frame: v.dir.map((x) => +x.toFixed(4)) } : null, measured: null, alignment: "unknown" });
+  }
+  const sc = SCALES.find((x) => x.v === P.scale.kind), mm = parseFloat(String(P.scale.mm).replace(",", "."));
+  const sheet = SHEETS[P.scale.kind] || null, model = S.photos.map((p) => p.exif && p.exif.model).find(Boolean) || null;
+  const man = {
+    schema: "photo-to-cad/project@2", project_id: P.project_id, object: { name: P.name || null, notes: P.notes || null },
+    created_at: P.created_at, updated_at: now, status: FACES.every((f) => bv[f.id]) ? "complete" : "capturing",
+    app: { ...APP, user_agent: navigator.userAgent },
+    rig: { board_set: "none", label: sheet ? sheet.label : "Sans mire (photos libres, triées par vue)", type: "none", dictionary: sheet ? sheet.dictionary : "none", units: "mm", world_frame: "repère objet", boards: [], reference_sheet: sheet },
+    scale_reference: { kind: P.scale.kind, label: sc.t, size_mm: sc.mm ?? (isFinite(mm) ? mm : null), notes: P.scale.note || null },
+    lighting: { mode: "unknown", notes: null }, camera: { device_label: model, intrinsics: null },
+    conventions: {
+      object_frame: "X vers la DROITE de l'objet, Y vers l'ARRIÈRE, Z vers le HAUT ; l'avant est le côté tourné vers le photographe",
+      view_direction: "vecteur unitaire, dans le repère objet, qui va de l'objet vers l'appareil photo",
+      view_types: "face = vue de face perpendiculaire ; arete = vue à 45° entre deux faces (3/4, plongée, contre-plongée) ; coin = vue iso entre trois faces ; detail = gros plan libre décrit dans les notes",
+      object_pose: "flipped = vue par-dessous (objet retourné ou téléphone sous l'objet) : ne pas mélanger ses points avec les vues upright",
+      lens: "lens.label = objectif choisi (exif = détecté dans la photo, manuel = corrigé à la main) ; focale équivalente 24×36 indicative",
+    },
+    reference_heading_deg: null,
+    view_catalog: VIEWS.map((v) => ({ view: v.id, label: v.label, type: v.type, direction: v.dir ? v.dir.map((x) => +x.toFixed(4)) : null })),
+    sequence: VIEWS.map((v) => ({ view: v.id, label: v.label, target: v.dir ? { direction_object_frame: v.dir.map((x) => +x.toFixed(4)) } : null, taken: !!bv[v.id], photos: (bv[v.id] || []).length })),
+    photos, videos: [],
+  };
+  zip.file(`${base}/projet.json`, JSON.stringify(man, null, 2));
+  zip.file(`${base}/LISEZMOI.md`, readme(man));
+  const blob = await zip.generateAsync({ type: "blob", compression: "STORE" }, (m) => setStatus("Préparation du zip… " + Math.round(m.percent) + " %"));
+  return { blob, name: base + ".zip" };
+}
+function readme(m) {
+  const lines = m.photos.map((p) => `| ${p.file} | ${p.label} | ${p.lens.label ? LV[p.lens.label].long : "?"} | ${(p.notes || p.view_notes || "").replace(/\|/g, "/")} |`);
+  return `# ${m.object.name || "Objet"} : photos triées par vue
+
+Projet exporté par Cube photo (${m.photos.length} photos). Le détail complet est dans projet.json (format photo-to-cad/project@2).
+
+- Repère objet : X vers la droite, Y vers l'arrière, Z vers le haut. L'avant est le côté tourné vers le photographe.
+- Chaque photo porte sa vue (face, 3/4, plongée, iso…), la direction de prise de vue et l'objectif utilisé.
+- Repère d'échelle : ${m.scale_reference.label}${m.scale_reference.size_mm ? ` (${m.scale_reference.size_mm} mm)` : ""}${m.scale_reference.notes ? ` : ${m.scale_reference.notes}` : ""}.
+${m.object.notes ? `- Notes : ${m.object.notes}\n` : ""}
+| Fichier | Vue | Objectif | Note |
+| --- | --- | --- | --- |
+${lines.join("\n")}
+`;
+}
+async function exportZip() {
+  const b = $("exportBtn"); b.disabled = true;
+  try {
+    const z = await buildZip();
+    if (S.downloads) {
+      try { await S.downloads.save({ filename: z.name, data: z.blob }); setStatus("Zip proposé à l'enregistrement : " + z.name); return; }
+      catch (e) {
+        if (e && e.code === "declined") { setStatus("Enregistrement annulé."); return; }
+        if (e && e.code === "host_unavailable") { setStatus("L'appli Claude ne peut pas enregistrer de fichier : ouvrez cette page dans Chrome pour exporter.", true); return; }
+      }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(z.blob); a.download = z.name; document.body.appendChild(a); a.click(); a.remove();
+    setStatus("Zip prêt : " + z.name);
+  } catch (e) { setStatus("Export impossible : " + (e.message || e), true); }
+  finally { b.disabled = !S.photos.length; }
+}
+$("exportBtn").onclick = exportZip;
+function setStatus(t, err) { const el = $("status"); el.textContent = t; el.classList.toggle("err", !!err); }
+
+// ---------- démarrage ----------
+(async () => {
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+  S.proj = (await tx("meta", "readonly", (s) => s.get("projet"))) || null;
+  if (!S.proj) { S.proj = newProj(); saveProj(); }
+  S.proj.viewNotes = S.proj.viewNotes || {}; S.proj.scale = S.proj.scale || { kind: "aucun", mm: "", note: "" };
+  S.photos = (await tx("photos", "readonly", (s) => s.getAll())) || [];
+  S.photos.sort((a, b) => a.added_at.localeCompare(b.added_at));
+  if (!(await db())) setStatus("Ce navigateur ne garde pas les photos entre deux visites : exportez le zip avant de fermer.", true);
+  bindProj(); render();
+})();
+(function tryDl(n) { if (window.claude && typeof window.claude.use === "function") window.claude.use("downloads").then((d) => { S.downloads = d; }).catch(() => {}); else if (n < 20) setTimeout(() => tryDl(n + 1), 250); })(0);
+window.__cube = { S, exifOf, guessLens, buildZip, VIEWS };
+}
+</script>
