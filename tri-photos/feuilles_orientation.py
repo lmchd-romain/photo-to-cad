@@ -56,7 +56,7 @@ FORMATS = {
            "marques": [(20, 900), (900, 900), (20, 20), (900, 20)],
            "regles": [(200, 22, 600, False, 1), (200, 978, 600, False, -1), (22, 200, 600, True, 1),
                       (978, 200, 600, True, -1)], "regle_fs": 34, "regle_t": 16, "regle_pas": 50,
-           "barre": {"x": 240, "y": 172, "long": 200, "ep": 8, "vertical": False, "fs": 18},
+           "barre": {"x": 400, "y": 92, "long": 200, "ep": 8, "vertical": False, "fs": 18},
            "pied_fs": 14, "titre": "panneau d'orientation 1 m"},
 }
 
