@@ -1,0 +1,61 @@
+{
+  "epaisseur_mm": 19.0,
+  "plaques": {
+    "plaque1": [
+      {
+        "panneau": "dessous",
+        "decoupe_mm": [
+          380.0,
+          20.0,
+          1000.0,
+          1000.0
+        ],
+        "dessin_origine_mm": [
+          380.0,
+          20.0
+        ]
+      },
+      {
+        "panneau": "mur de côté gauche",
+        "decoupe_mm": [
+          1420.0,
+          20.0,
+          1000.0,
+          1019.0
+        ],
+        "dessin_origine_mm": [
+          1420.0,
+          39.0
+        ]
+      }
+    ],
+    "plaque2": [
+      {
+        "panneau": "mur de côté droit",
+        "decoupe_mm": [
+          342.0,
+          20.0,
+          1000.0,
+          1019.0
+        ],
+        "dessin_origine_mm": [
+          342.0,
+          39.0
+        ]
+      },
+      {
+        "panneau": "mur arrière",
+        "decoupe_mm": [
+          1382.0,
+          20.0,
+          1038.0,
+          1019.0
+        ],
+        "dessin_origine_mm": [
+          1401.0,
+          39.0
+        ]
+      }
+    ]
+  }
+}

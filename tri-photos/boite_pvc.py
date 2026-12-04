@@ -12,9 +12,9 @@ tous les marqueurs des trois panneaux dans un seul repère.
 
 Repère de la boîte (le même que celui du panneau de dessous) : origine au centre du dessous, sur sa surface
 imprimée ; X vers la droite, Y vers le fond, Z vers le haut ; mm.
-Assemblage supposé : les murs sont posés au sol, contre les bords du dessous (à l'extérieur), face imprimée vers
-l'intérieur. Leur face intérieure est donc à Y = +500 (arrière) et X = -500 ou +500 (côté), et leur bord bas
-est à Z = -e, e étant l'épaisseur du PVC du dessous (3 mm par défaut, à mesurer).
+Assemblage (mélaminé 19 mm, Cabineo X, voir plaques_pvc.py) : les murs sont posés au sol contre les chants du
+dessous, face imprimée vers l'intérieur. Leur face intérieure est à Y = +500 (arrière) et X = -500 ou +500 (côté) ;
+leur dessin de 1000 × 1000 commence au niveau du dessus du dessous (Z = 0), les EPAISSEUR mm du bas étant cachés.
 """
 import json
 from pathlib import Path
@@ -26,19 +26,21 @@ from feuilles_orientation import COUL, FORMATS, NOM, M, page
 ICI = Path(__file__).parent
 L = 1000.0                       # côté d'un panneau
 MK = 80.0                        # côté des marqueurs
-EPAISSEUR = 3.0                  # épaisseur du PVC du dessous (mm), à mesurer
+EPAISSEUR = 19.0                 # mélaminé blanc 19 mm (Romain, 2026-12-04)
 # marqueurs : 4 par face imprimée, identifiants libres du dictionnaire 5x5 (0-71 mires, 80-97 feuilles et dessous)
 IDS = {"arriere": [72, 73, 74, 75], "gauche": [76, 77, 78, 79], "droite": [88, 89, 98, 99]}
 
 
-def monde(face, u, v, e=EPAISSEUR):
-    """Point (u, v) du panneau imprimé (u vers la droite, v vers le haut, vu de l'intérieur) -> repère de la boîte."""
+def monde(face, u, v):
+    """Point (u, v) du dessin d'un mur (u vers la droite, v vers le haut, vu de l'intérieur) -> repère de la boîte.
+    Le dessin commence au niveau du dessus du dessous (v = 0 -> Z = 0) : les murs, posés au sol, ont EPAISSEUR mm de
+    plus en bas, cachés par le chant du dessous (voir plaques_pvc.py)."""
     if face == "arriere":
-        return [u - L / 2, L / 2, v - e]
+        return [u - L / 2, L / 2, v]
     if face == "gauche":                              # vu de l'intérieur, la droite du mur gauche est le fond
-        return [-L / 2, u - L / 2, v - e]
+        return [-L / 2, u - L / 2, v]
     if face == "droite":                              # vu de l'intérieur, la droite du mur droit est l'avant
-        return [L / 2, L / 2 - u, v - e]
+        return [L / 2, L / 2 - u, v]
     raise ValueError(face)
 
 
@@ -64,9 +66,9 @@ def mur(c, face, bord_libre=None):
                           "center_mm": [round(a, 2) for a in monde(face, *cu)]})
     bandes = FACES_MUR[face]
     return {"face": face, "plane": {"arriere": "Y = +500", "gauche": "X = -500", "droite": "X = +500"}[face],
-            "panel_to_box": {"arriere": "X = u - 500, Y = 500, Z = v - e",
-                             "gauche": "X = -500, Y = u - 500, Z = v - e",
-                             "droite": "X = 500, Y = 500 - u, Z = v - e"}[face],
+            "panel_to_box": {"arriere": "X = u - 500, Y = 500, Z = v",
+                             "gauche": "X = -500, Y = u - 500, Z = v",
+                             "droite": "X = 500, Y = 500 - u, Z = v"}[face],
             "layout": {"centre": bandes["centre"], "bas (contre le dessous)": bandes["devant"], "haut": bandes["fond"],
                        "gauche (vu de l'intérieur)": bandes["gauche"], "droite (vu de l'intérieur)": bandes["droite"]},
             "markers": marqueurs}
@@ -87,9 +89,10 @@ def main():
     desc = {
         "schema": "photo-to-cad/reference-box@1", "id": "boite-pvc-1m", "units": "mm", "dictionary": "DICT_5X5_100",
         "frame": "origine au centre du dessous, sur sa surface imprimée ; X vers la droite, Y vers le fond, Z vers le haut",
-        "pvc_thickness_mm": EPAISSEUR,
-        "assembly": "murs posés au sol contre les bords du dessous, à l'extérieur, face imprimée vers l'intérieur ; "
-                    "Z des murs = hauteur sur le panneau - épaisseur du PVC du dessous",
+        "panel_thickness_mm": EPAISSEUR, "material": "mélaminé blanc 19 mm, assemblage Cabineo X",
+        "assembly": "murs posés au sol contre les chants du dessous, face imprimée vers l'intérieur ; le dessin de "
+                    "chaque mur commence au niveau du dessus du dessous (Z = hauteur sur le dessin) ; mur arrière "
+                    "plus large (1000 + 2 × 19) qui couvre le bout du mur de côté",
         "face_colors": COUL,
         "panels": {
             "dessous": {"file": "panneau_orientation_1m.pdf",

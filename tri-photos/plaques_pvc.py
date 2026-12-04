@@ -1,56 +1,76 @@
-"""Plaques PVC 2440 × 1220 : fichiers d'impression (avec bord perdu et trait de coupe) et de découpe CNC calés.
+"""Plaques 2440 × 1220 : fichiers d'impression et d'usinage CNC de la boîte en mélaminé blanc 19 mm.
 
-Les trois panneaux de 1 m de la boîte sont imprimés à plat, sans marge, sur des plaques de 2440 × 1220, puis
-détourés à la CNC. Deux plaques :
-  - plaque 1 : dessous (panneau d'orientation) à gauche, mur de côté (côté gauche de la boîte) à droite ;
-    (recto seul pour l'instant : passer recto_verso à True pour imprimer aussi les versos)
-  - plaque 2 : mur de côté droit à gauche, mur arrière à droite (2 murs de côté : la boîte s'ouvre d'un côté ou de
-    l'autre).
+La boîte : un dessous de 1000 × 1000, deux murs de côté (on en monte un, à gauche ou à droite) et un mur arrière,
+assemblés par des Cabineo X (Lamello) pour monter et démonter vite, toujours au même endroit.
 
-Repère commun impression / découpe : origine au coin bas-gauche de la plaque vue côté recto, X le long des
-2440 mm, Y le long des 1220 mm, mm. Les panneaux sont calés en bas à droite, à MARGE mm des bords, ECART mm
-entre eux ; la découpe se cale sur ce coin. Le verso se retourne autour de cet axe vertical (gauche <-> droite, le bas reste en bas) :
-il est dessiné vu de son côté, donc en miroir des positions du recto, et chaque panneau garde le même bord en bas.
+Assemblage (repère de la boîte : origine au centre du dessus du dessous, X droite, Y fond, Z haut, mm) :
+  - le dessous est posé au sol : X, Y dans [-500, 500], Z dans [-E, 0] ;
+  - un mur de côté est posé au sol contre le chant gauche (ou droit) du dessous : face intérieure en X = -500
+    (ou +500), Y dans [-500, 500], Z dans [-E, 1000] ; il fait donc 1000 × (1000 + E) ;
+  - le mur arrière est posé au sol contre le chant arrière du dessous et couvre le bout des murs de côté : face
+    intérieure en Y = 500, X dans [-500 - E, 500 + E], Z dans [-E, 1000] ; il fait (1000 + 2E) × (1000 + E).
+Le dessin de 1000 × 1000 de chaque mur commence au niveau du dessus du dessous (Z = 0) : les bandes de E mm en
+bas (et sur les côtés du mur arrière), cachées par les chants, prolongent simplement les bandes de couleur.
+
+Cabineo X : le boîtier se loge dans la face NON imprimée de la pièce dont le chant vient contre l'autre, la vis
+sort par ce chant, à mi-épaisseur, et entre dans la face de l'autre pièce :
+  - dessous -> murs : 3 par chant (gauche, droit, arrière), boîtiers sous le dessous ;
+  - mur de côté -> mur arrière : 3 au chant arrière du mur de côté, boîtiers sur sa face extérieure.
+La forme exacte des poches vient des macros CAO de Lamello : les fichiers ne donnent que les positions.
+
+Repère des plaques : origine au coin bas-gauche de la plaque, face imprimée vers le haut, mm. Panneaux calés en bas
+à droite, à MARGE mm des bords, ECART mm entre eux.
 
 Sorties (dossier plaques/) :
-  plaque{1,2}_visuel.pdf et plaque{1,2}_trait_coupe.pdf, même page (la plaque entière), superposables :
-     visuel seul, et trait de coupe seul ; visuels avec BORD_PERDU mm de bord perdu, trait de coupe
-      rouge (couleur d'accompagnement « CutContour », 0,5 pt, en surimpression) ; rien d'autre (ni contour,
-      ni cible, ni texte) ;
-  plaque{1,2}_decoupe.dxf / .svg : mêmes coordonnées ; calques DECOUPE (carrés de 1000), PLAQUE (contour 2440 × 1220, à ne pas usiner) ;
-  plaques_apercu.png (assemblé à part à partir des PDF) : les plaques dessinées avec leurs panneaux.
+  plaqueN_visuel.pdf : le visuel en CMJN, BORD_PERDU mm de bord perdu ;
+  plaqueN_trait_coupe.pdf / .dxf : le trait de coupe rouge seul (CutContour dans le PDF, calque DECOUPE dans le DXF) ;
+  plaqueN_usinage_face.dxf : face imprimée vers le haut : DECOUPE, CABINEO_VIS (points d'entrée des vis dans les
+      faces, dans les bandes cachées), PLAQUE (contour, à ne pas usiner) ;
+  plaqueN_usinage_dos.dxf : plaque retournée gauche-droite (x -> 2440 - x), face non imprimée vers le haut :
+      DECOUPE, CABINEO_BOITIER (point de sortie de chaque vis sur le chant + trait vers l'intérieur = axe du boîtier),
+      PLAQUE.
 """
+import json
 from pathlib import Path
 
-from reportlab.lib.colors import CMYKColorSep, HexColor, black, white
-from reportlab.pdfgen import canvas
+from reportlab.lib.colors import CMYKColorSep
 
-from boite_pvc import FACES_MUR, IDS
+from boite_pvc import EPAISSEUR as E, FACES_MUR, IDS
 from feuilles_orientation import COUL, FACES_IMPRIMEES, FORMATS, TEINTE_BANDE, M, CanvasCMJN, page, polygone
 
 ICI = Path(__file__).parent
 SORTIE = ICI / "plaques"
-PW, PH = 2440.0, 1220.0          # plaque PVC
-L = 1000.0                       # panneau
+PW, PH = 2440.0, 1220.0          # plaque
+L = 1000.0                       # dessin d'un panneau
 MARGE = 20.0                     # des panneaux aux bords droit et bas de la plaque
 ECART = 40.0                     # entre deux panneaux
 BORD_PERDU = 5.0
-Y0 = MARGE                       # panneaux calés en bas à droite de la plaque
-X_DROITE = PW - MARGE - L        # 1420
-X_GAUCHE = X_DROITE - ECART - L  # 380
 COUPE = CMYKColorSep(0, 1, 1, 0, spotName="CutContour")   # rouge, couleur d'accompagnement des RIP de découpe
-CIBLES = []                      # pas de cibles imprimées : la découpe se cale sur le coin bas-droit de la plaque
-CIBLE_D = 10.0
+POS = (100.0, 500.0, 900.0)      # Cabineo le long de chaque jonction, depuis le bord du dessin
 
-# panneaux posés sur chaque plaque : (nom, x du bord gauche côté recto, page à dessiner au recto, au verso)
+# panneaux : surplus de découpe autour du dessin (gauche, droite, bas, haut), vu côté imprimé
+SURPLUS = {("dessous", "recto"): (0, 0, 0, 0), ("mur", "gauche"): (0, 0, E, 0), ("mur", "droite"): (0, 0, E, 0),
+           ("mur", "arriere"): (E, E, E, 0)}
 PLAQUES = {
-    "plaque1": {"recto_verso": False, "panneaux": [   # recto seul pour l'instant (Romain, 2026-12-04)
-        ("dessous", X_GAUCHE, ("dessous", "recto"), ("dessous", "verso")),
-        ("mur de côté", X_DROITE, ("mur", "gauche"), ("mur", "droite"))]},
-    "plaque2": {"recto_verso": False, "panneaux": [
-        ("mur de côté droit", X_GAUCHE, ("mur", "droite"), None),   # 4e carré : le côté se monte à gauche ou à droite
-        ("mur arrière", X_DROITE, ("mur", "arriere"), None)]},
+    "plaque1": [("dessous", ("dessous", "recto")), ("mur de côté gauche", ("mur", "gauche"))],
+    "plaque2": [("mur de côté droit", ("mur", "droite")), ("mur arrière", ("mur", "arriere"))],
 }
+
+
+def cabineo(quoi):
+    """Positions des Cabineo dans le repère du dessin (u, v), vu côté imprimé.
+    Renvoie (boitiers, vis) : boitiers = [(u, v, du, dv)] point de sortie de la vis sur le chant et direction vers
+    l'intérieur de la pièce (le boîtier est sur l'autre face) ; vis = [(u, v)] points d'entrée dans la face imprimée."""
+    m = -E / 2
+    if quoi == ("dessous", "recto"):        # chants gauche, droit et arrière (fond = haut du dessin)
+        return ([(0, p, 1, 0) for p in POS] + [(L, p, -1, 0) for p in POS] + [(p, L, 0, -1) for p in POS]), []
+    if quoi == ("mur", "gauche"):           # vu de l'intérieur, la droite du mur gauche est le fond
+        return [(L, p, -1, 0) for p in POS], [(p, m) for p in POS]
+    if quoi == ("mur", "droite"):           # vu de l'intérieur, la gauche du mur droit est le fond
+        return [(0, p, 1, 0) for p in POS], [(p, m) for p in POS]
+    if quoi == ("mur", "arriere"):          # reçoit le dessous (en bas) et un mur de côté de chaque côté
+        return [], [(p, m) for p in POS] + [(m, p) for p in POS] + [(L - m, p) for p in POS]
+    raise ValueError(quoi)
 
 
 def dessiner(c, quoi):
@@ -62,107 +82,117 @@ def dessiner(c, quoi):
         page(c, F, cote, pose=FACES_MUR[cote], ids=IDS[cote], fin=False)
 
 
-def panneau(c, nom_form, quoi, x0, y0):
-    """Le panneau posé en (x0, y0), avec son bord perdu : les 4 bandes prolongées vers l'extérieur de BORD_PERDU mm,
-    onglets compris (les diagonales des coins continuent tout droit), dessinées sous le panneau qui les recouvre."""
+def placer(panneaux):
+    """Rectangles de découpe (x, y, w, h) et origines des dessins, calés en bas à droite de la plaque."""
+    out, x = [], PW - MARGE
+    for titre, quoi in reversed(panneaux):
+        g, d, b, h = SURPLUS[quoi]
+        w, ht = L + g + d, L + b + h
+        x -= w
+        out.append({"titre": titre, "quoi": quoi, "coupe": (x, MARGE, w, ht), "dessin": (x + g, MARGE + b)})
+        x -= ECART
+    return out[::-1]
+
+
+def panneau(c, p):
+    """Le dessin, avec ses 4 bandes prolongées sous lui jusqu'au bord de la découpe + le bord perdu (onglets compris)."""
     F = FORMATS["1m"]
-    genre, cote = quoi
+    genre, cote = p["quoi"]
     pose = FACES_IMPRIMEES[cote] if genre == "dessous" else FACES_MUR[cote]
-    h, e = F["zone"] / 2, F["bande"] + BORD_PERDU
+    g, d, b, ht = SURPLUS[p["quoi"]]
+    og, od, ob, oh = [F["bande"] + s + BORD_PERDU for s in (g, d, b, ht)]
+    h = F["zone"] / 2
+    x0, y0 = p["dessin"]
     c.saveState()
     c.translate(M(x0 + F["cx"]), M(y0 + F["cy"]))
     for place, pts in {
-        "devant": [(-h, -h), (h, -h), (h + e, -h - e), (-h - e, -h - e)],
-        "fond": [(-h, h), (h, h), (h + e, h + e), (-h - e, h + e)],
-        "gauche": [(-h, -h), (-h, h), (-h - e, h + e), (-h - e, -h - e)],
-        "droite": [(h, -h), (h, h), (h + e, h + e), (h + e, -h - e)],
+        "devant": [(-h, -h), (h, -h), (h + od, -h - ob), (-h - og, -h - ob)],
+        "fond": [(-h, h), (h, h), (h + od, h + oh), (-h - og, h + oh)],
+        "gauche": [(-h, -h), (-h, h), (-h - og, h + oh), (-h - og, -h - ob)],
+        "droite": [(h, -h), (h, h), (h + od, h + oh), (h + od, -h - ob)],
     }.items():
         polygone(c, pts, COUL[pose[place]], TEINTE_BANDE)
     c.restoreState()
     c.saveState()
     c.translate(M(x0), M(y0))
-    dessiner(c, quoi)
+    dessiner(c, p["quoi"])
     c.restoreState()
 
 
-def face_plaque(c, nom, face, panneaux, miroir, visuel=True, coupe=True):
-    c.setPageSize((M(PW), M(PH)))
-    X = (lambda x, w=0: PW - x - w) if miroir else (lambda x, w=0: x)
-    for i, (titre, x, quoi_r, quoi_v) in enumerate(panneaux if visuel else []):
-        quoi = quoi_v if miroir else quoi_r
-        panneau(c, f"{nom}_{face}_{i}", quoi, X(x, L), Y0)
-    # trait de coupe rouge
-    if not coupe:
-        c.showPage()
-        return
-    c.saveState()
-    c.setStrokeColor(COUPE)
-    c.setStrokeOverprint(True)
-    c.setLineWidth(0.5)
-    for _, x, *_ in panneaux:
-        c.rect(M(X(x, L)), M(Y0), M(L), M(L), stroke=1, fill=0)
-    c.restoreState()
-    # rien d'autre sur la plaque : ni contour, ni cible, ni texte (Romain, 2026-12-04)
+def pdf(chemin, places, visuel):
+    c = CanvasCMJN(str(chemin), pagesize=(M(PW), M(PH)))
+    c.setTitle(f"{chemin.stem} - {PW:.0f} x {PH:.0f}")
+    if visuel:
+        for p in places:
+            panneau(c, p)
+    else:
+        c.setStrokeColor(COUPE)
+        c.setStrokeOverprint(True)
+        c.setLineWidth(0.5)
+        for p in places:
+            x, y, w, h = p["coupe"]
+            c.rect(M(x), M(y), M(w), M(h), stroke=1, fill=0)
     c.showPage()
+    c.save()
 
 
-def dxf(chemin, panneaux, contour=True):
-    """contour=False : le trait de coupe rouge seul (un calque, rien d'autre)."""
-    lignes = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
-              "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "3"]
-    calques = (("DECOUPE", 1), ("CIBLES", 5), ("PLAQUE", 8)) if contour else (("DECOUPE", 1),)
-    lignes[-1] = str(len(calques))
-    for nom, coul in calques:
-        lignes += ["0", "LAYER", "2", nom, "70", "0", "62", str(coul), "6", "CONTINUOUS"]
-    lignes += ["0", "ENDTAB", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"]
+def dxf(chemin, places, calques, dos=False):
+    """calques : sous-ensemble de DECOUPE, PLAQUE, CABINEO_VIS, CABINEO_BOITIER. dos : plaque retournée (x -> PW - x)."""
+    COULEURS = {"DECOUPE": 1, "PLAQUE": 8, "CABINEO_VIS": 5, "CABINEO_BOITIER": 3}
+    X = (lambda x: PW - x) if dos else (lambda x: x)
+    t = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
+         "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", str(len(calques))]
+    for n in calques:
+        t += ["0", "LAYER", "2", n, "70", "0", "62", str(COULEURS[n]), "6", "CONTINUOUS"]
+    t += ["0", "ENDTAB", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"]
 
-    def carre(calque, x, y, w, h):
-        pts = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
-        out = ["0", "POLYLINE", "8", calque, "62", "1" if calque == "DECOUPE" else "8", "66", "1", "70", "1", "10", "0", "20", "0", "30", "0"]
+    def poly(calque, pts):
+        o = ["0", "POLYLINE", "8", calque, "62", str(COULEURS[calque]), "66", "1", "70", "1", "10", "0", "20", "0", "30", "0"]
         for px, py in pts:
-            out += ["0", "VERTEX", "8", calque, "10", f"{px:.3f}", "20", f"{py:.3f}", "30", "0"]
-        return out + ["0", "SEQEND", "8", calque]
+            o += ["0", "VERTEX", "8", calque, "10", f"{X(px):.3f}", "20", f"{py:.3f}", "30", "0"]
+        return o + ["0", "SEQEND", "8", calque]
 
-    for _, x, *_ in panneaux:
-        lignes += carre("DECOUPE", x, Y0, L, L)
-    for cx, cy in CIBLES:
-        lignes += ["0", "CIRCLE", "8", "CIBLES", "10", f"{cx:.3f}", "20", f"{cy:.3f}", "30", "0", "40", f"{CIBLE_D / 2:.3f}"]
-        lignes += ["0", "POINT", "8", "CIBLES", "10", f"{cx:.3f}", "20", f"{cy:.3f}", "30", "0"]
-    if contour:
-        lignes += carre("PLAQUE", 0, 0, PW, PH)
-    lignes += ["0", "ENDSEC", "0", "EOF"]
-    chemin.write_text("\n".join(lignes) + "\n")
+    def ligne(calque, a, b):
+        return ["0", "LINE", "8", calque, "62", str(COULEURS[calque]), "10", f"{X(a[0]):.3f}", "20", f"{a[1]:.3f}", "30", "0",
+                "11", f"{X(b[0]):.3f}", "21", f"{b[1]:.3f}", "31", "0"]
 
-
-def svg(chemin, panneaux):
-    def y(v):
-        return PH - v   # SVG : Y vers le bas
-    el = [f'<rect id="plaque" x="0" y="0" width="{PW:g}" height="{PH:g}" fill="none" stroke="#9a9a9a" stroke-width="0.5"/>']
-    for titre, x, *_ in panneaux:
-        el.append(f'<rect class="decoupe" x="{x:g}" y="{y(Y0 + L):g}" width="{L:g}" height="{L:g}" fill="none" '
-                  f'stroke="#ff0000" stroke-width="0.2"><title>{titre}</title></rect>')
-    for cx, cy in CIBLES:
-        el.append(f'<circle class="cible" cx="{cx:g}" cy="{y(cy):g}" r="{CIBLE_D / 2:g}" fill="none" stroke="#0000ff" stroke-width="0.2"/>')
-    chemin.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{PW:g}mm" height="{PH:g}mm" '
-                      f'viewBox="0 0 {PW:g} {PH:g}">\n<!-- origine du fichier DXF : coin bas-gauche de la plaque, côté recto -->\n'
-                      + "\n".join(el) + "\n</svg>\n")
+    for p in places:
+        x, y, w, h = p["coupe"]
+        if "DECOUPE" in calques:
+            t += poly("DECOUPE", [(x, y), (x + w, y), (x + w, y + h), (x, y + h)])
+        ox, oy = p["dessin"]
+        boitiers, vis = cabineo(p["quoi"])
+        if "CABINEO_VIS" in calques:
+            for u, v in vis:
+                t += ["0", "CIRCLE", "8", "CABINEO_VIS", "62", "5", "10", f"{X(ox + u):.3f}", "20", f"{oy + v:.3f}", "30", "0", "40", "2.5"]
+                t += ["0", "POINT", "8", "CABINEO_VIS", "10", f"{X(ox + u):.3f}", "20", f"{oy + v:.3f}", "30", "0"]
+        if "CABINEO_BOITIER" in calques:
+            for u, v, du, dv in boitiers:
+                a = (ox + u, oy + v)
+                t += ["0", "POINT", "8", "CABINEO_BOITIER", "10", f"{X(a[0]):.3f}", "20", f"{a[1]:.3f}", "30", "0"]
+                t += ligne("CABINEO_BOITIER", a, (a[0] + 40 * du, a[1] + 40 * dv))
+    if "PLAQUE" in calques:
+        t += poly("PLAQUE", [(0, 0), (PW, 0), (PW, PH), (0, PH)])
+    t += ["0", "ENDSEC", "0", "EOF"]
+    chemin.write_text("\n".join(t) + "\n")
 
 
 def main():
     SORTIE.mkdir(exist_ok=True)
-    for nom, P in PLAQUES.items():
-        # deux PDF de même format, superposables : le visuel seul (à imprimer) et le trait de coupe seul
-        for suffixe, visuel, coupe in (("visuel", True, False), ("trait_coupe", False, True)):
-            c = CanvasCMJN(str(SORTIE / f"{nom}_{suffixe}.pdf"), pagesize=(M(PW), M(PH)))
-            c.setTitle(f"{nom} - {suffixe.replace('_', ' ')} - PVC {PW:.0f} x {PH:.0f}")
-            face_plaque(c, nom, "recto", P["panneaux"], False, visuel, coupe)
-            if P["recto_verso"]:
-                face_plaque(c, nom, "verso", P["panneaux"], True, visuel, coupe)
-            c.save()
-        dxf(SORTIE / f"{nom}_decoupe.dxf", P["panneaux"])
-        dxf(SORTIE / f"{nom}_trait_coupe.dxf", P["panneaux"], contour=False)
-        svg(SORTIE / f"{nom}_decoupe.svg", P["panneaux"])
-        print(nom)
+    for ancien in list(SORTIE.glob("*_decoupe.*")):
+        ancien.unlink()
+    resume = {}
+    for nom, panneaux in PLAQUES.items():
+        places = placer(panneaux)
+        pdf(SORTIE / f"{nom}_visuel.pdf", places, True)
+        pdf(SORTIE / f"{nom}_trait_coupe.pdf", places, False)
+        dxf(SORTIE / f"{nom}_trait_coupe.dxf", places, ["DECOUPE"])
+        dxf(SORTIE / f"{nom}_usinage_face.dxf", places, ["DECOUPE", "CABINEO_VIS", "PLAQUE"])
+        dxf(SORTIE / f"{nom}_usinage_dos.dxf", places, ["DECOUPE", "CABINEO_BOITIER", "PLAQUE"], dos=True)
+        resume[nom] = [{"panneau": p["titre"], "decoupe_mm": [round(v, 2) for v in p["coupe"]],
+                        "dessin_origine_mm": list(p["dessin"])} for p in places]
+        print(nom, [(p["titre"], p["coupe"][2], p["coupe"][3]) for p in places])
+    (SORTIE / "plaques.json").write_text(json.dumps({"epaisseur_mm": E, "plaques": resume}, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

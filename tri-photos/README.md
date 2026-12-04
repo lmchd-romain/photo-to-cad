@@ -42,17 +42,17 @@ droite 88, 89, 98, 99. Les textes des feuilles se lisent depuis le côté qu'ils
 Panneaux 1 m (dessous et murs) : carré central blanc de 800 mm, bandes de 100 mm jusqu'au bord (les couleurs se rejoignent
 aux jonctions de la boîte), réglets 0-800 mm dans les bandes (servent aussi de contrôle d'impression), repères de 64 mm dans les coins.
 
-## Plaques PVC 2440 × 1220 (impression + découpe CNC)
+## Plaques 2440 × 1220 : mélaminé blanc 19 mm, impression + usinage CNC
 
-`python3 plaques_pvc.py` refait le dossier `plaques/` : les trois panneaux de la boîte imprimés sans marge sur deux
-plaques de 2440 × 1220, puis détourés à la CNC.
+`python3 plaques_pvc.py` refait le dossier `plaques/` (détails et repères dans l'en-tête du script).
 
-- Plaque 1 : dessous à gauche, mur de côté (côté gauche) à droite. Plaque 2 : mur de côté droit
-  à gauche, mur arrière à droite (deux murs de côté : on monte celui qu'on veut). Recto seul pour
-  l'instant (`recto_verso` dans `PLAQUES` pour ajouter les versos).
-- Panneaux calés en bas à droite de la plaque, à 20 mm des bords, 40 mm entre eux ; la découpe se cale sur ce coin.
-- `plaqueN_visuel.pdf` (bord perdu 5 mm, tout en CMJN, noir = K seul) et `plaqueN_trait_coupe.pdf` (trait rouge « CutContour » seul), superposables,
-  rien d'autre (ni contour, ni cible, ni texte).
-- `plaqueN_trait_coupe.dxf` : le trait de coupe rouge seul (calque DECOUPE).
-- `plaqueN_decoupe.dxf` / `.svg` : mêmes coordonnées (origine coin bas-gauche, côté recto, mm). Calques DECOUPE et
-  PLAQUE (contour, à ne pas usiner).
+- Boîte : dessous 1000 × 1000, murs de côté 1000 × 1019 (un seul monté, à gauche ou à droite), mur arrière
+  1038 × 1019 ; murs posés au sol contre les chants du dessous, assemblés par Cabineo X (3 par jonction). Le dessin
+  des murs commence au niveau du dessus du dessous ; les 19 mm cachés prolongent les bandes.
+- Plaque 1 : dessous + mur de côté gauche. Plaque 2 : mur de côté droit + mur arrière. Calés en bas à droite,
+  20 mm des bords, 40 mm entre panneaux.
+- `plaqueN_visuel.pdf` (CMJN, bord perdu 5 mm), `plaqueN_trait_coupe.pdf` / `.dxf` (trait rouge seul).
+- `plaqueN_usinage_face.dxf` (face imprimée dessus) : découpe + entrées des vis Cabineo (calque CABINEO_VIS).
+- `plaqueN_usinage_dos.dxf` (plaque retournée gauche-droite) : découpe + position des boîtiers Cabineo
+  (calque CABINEO_BOITIER : point de sortie de la vis sur le chant, trait = axe du boîtier). Poches à générer avec
+  les macros CAO Lamello.

@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 ICI = Path(__file__).parent
-E = 3.0
+E = 0.0   # le dessin des murs commence au niveau du dessus du dessous (bandes de 19 mm cachées)
 DPI = 72
 
 
