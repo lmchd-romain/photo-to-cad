@@ -491,8 +491,8 @@
       ]
     },
     "cote": {
-      "file": "mur_cote_1m.pdf",
-      "double_sided": true,
+      "file": "plaques/ (deux panneaux séparés)",
+      "double_sided": false,
       "sides": {
         "recto": {
           "face": "gauche",
@@ -917,7 +917,7 @@
           "placed": "à droite du dessous"
         }
       },
-      "note": "un seul mur de côté : le projet indique s'il est à gauche ou à droite"
+      "note": "deux murs de côté imprimés chacun d'un seul côté (gauche, droit) ; un seul est monté : le projet indique s'il est à gauche ou à droite"
     }
   }
 }

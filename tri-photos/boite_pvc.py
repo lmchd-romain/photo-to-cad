@@ -96,10 +96,11 @@ def main():
                         "sides": {s["side"]: {"pose": s["pose"], "markers": s["markers"]} for s in dessous["sides"]},
                         "note": "repère du panneau = repère de la boîte (z = 0)"},
             "arriere": {"file": "mur_arriere_1m.pdf", **arriere},
-            "cote": {"file": "mur_cote_1m.pdf", "double_sided": True,
+            "cote": {"file": "plaques/ (deux panneaux séparés)", "double_sided": False,
                      "sides": {"recto": {**gauche, "placed": "à gauche du dessous"},
                                "verso": {**droite, "placed": "à droite du dessous"}},
-                     "note": "un seul mur de côté : le projet indique s'il est à gauche ou à droite"},
+                     "note": "deux murs de côté imprimés chacun d'un seul côté (gauche, droit) ; un seul est monté : "
+                             "le projet indique s'il est à gauche ou à droite"},
         },
     }
     (ICI / "boite_pvc_1m.json").write_text(json.dumps(desc, indent=2, ensure_ascii=False))

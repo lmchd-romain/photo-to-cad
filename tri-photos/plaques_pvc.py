@@ -4,7 +4,8 @@ Les trois panneaux de 1 m de la boîte sont imprimés à plat, sans marge, sur d
 détourés à la CNC. Deux plaques :
   - plaque 1 : dessous (panneau d'orientation) à gauche, mur de côté (côté gauche de la boîte) à droite ;
     (recto seul pour l'instant : passer recto_verso à True pour imprimer aussi les versos)
-  - plaque 2 : mur arrière en bas à droite, le reste de la plaque est libre.
+  - plaque 2 : mur de côté droit à gauche, mur arrière à droite (2 murs de côté : la boîte s'ouvre d'un côté ou de
+    l'autre).
 
 Repère commun impression / découpe : origine au coin bas-gauche de la plaque vue côté recto, X le long des
 2440 mm, Y le long des 1220 mm, mm. Les panneaux sont calés en bas à droite, à MARGE mm des bords, ECART mm
@@ -46,6 +47,7 @@ PLAQUES = {
         ("dessous", X_GAUCHE, ("dessous", "recto"), ("dessous", "verso")),
         ("mur de côté", X_DROITE, ("mur", "gauche"), ("mur", "droite"))]},
     "plaque2": {"recto_verso": False, "panneaux": [
+        ("mur de côté droit", X_GAUCHE, ("mur", "droite"), None),   # 4e carré : le côté se monte à gauche ou à droite
         ("mur arrière", X_DROITE, ("mur", "arriere"), None)]},
 }
 
