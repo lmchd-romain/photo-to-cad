@@ -13,7 +13,8 @@ entre eux ; la découpe se cale sur ce coin. Le verso se retourne autour de cet 
 il est dessiné vu de son côté, donc en miroir des positions du recto, et chaque panneau garde le même bord en bas.
 
 Sorties (dossier plaques/) :
-  plaque{1,2}_impression.pdf : page = la plaque entière ; visuels avec BORD_PERDU mm de bord perdu, trait de coupe
+  plaque{1,2}_visuel.pdf et plaque{1,2}_trait_coupe.pdf, même page (la plaque entière), superposables :
+     visuel seul, et trait de coupe seul ; visuels avec BORD_PERDU mm de bord perdu, trait de coupe
       rouge (couleur d'accompagnement « CutContour », 0,5 pt, en surimpression) ; rien d'autre (ni contour,
       ni cible, ni texte) ;
   plaque{1,2}_decoupe.dxf / .svg : mêmes coordonnées ; calques DECOUPE (carrés de 1000), PLAQUE (contour 2440 × 1220, à ne pas usiner) ;
@@ -83,14 +84,16 @@ def panneau(c, nom_form, quoi, x0, y0):
             c.restoreState()
 
 
-def face_plaque(c, nom, face, panneaux, miroir):
+def face_plaque(c, nom, face, panneaux, miroir, visuel=True, coupe=True):
     c.setPageSize((M(PW), M(PH)))
     X = (lambda x, w=0: PW - x - w) if miroir else (lambda x, w=0: x)
-    for i, (titre, x, quoi_r, quoi_v) in enumerate(panneaux):
+    for i, (titre, x, quoi_r, quoi_v) in enumerate(panneaux if visuel else []):
         quoi = quoi_v if miroir else quoi_r
         panneau(c, f"{nom}_{face}_{i}", quoi, X(x, L), Y0)
     # trait de coupe rouge
     c.saveState()
+    if not coupe:
+        panneaux = []
     c.setStrokeColor(COUPE)
     c.setStrokeOverprint(True)
     c.setLineWidth(0.5)
@@ -142,12 +145,14 @@ def svg(chemin, panneaux):
 def main():
     SORTIE.mkdir(exist_ok=True)
     for nom, P in PLAQUES.items():
-        c = canvas.Canvas(str(SORTIE / f"{nom}_impression.pdf"), pagesize=(M(PW), M(PH)))
-        c.setTitle(f"{nom} - impression PVC {PW:.0f} x {PH:.0f}")
-        face_plaque(c, nom, "recto", P["panneaux"], False)
-        if P["recto_verso"]:
-            face_plaque(c, nom, "verso", P["panneaux"], True)
-        c.save()
+        # deux PDF de même format, superposables : le visuel seul (à imprimer) et le trait de coupe seul
+        for suffixe, visuel, coupe in (("visuel", True, False), ("trait_coupe", False, True)):
+            c = canvas.Canvas(str(SORTIE / f"{nom}_{suffixe}.pdf"), pagesize=(M(PW), M(PH)))
+            c.setTitle(f"{nom} - {suffixe.replace('_', ' ')} - PVC {PW:.0f} x {PH:.0f}")
+            face_plaque(c, nom, "recto", P["panneaux"], False, visuel, coupe)
+            if P["recto_verso"]:
+                face_plaque(c, nom, "verso", P["panneaux"], True, visuel, coupe)
+            c.save()
         dxf(SORTIE / f"{nom}_decoupe.dxf", P["panneaux"])
         svg(SORTIE / f"{nom}_decoupe.svg", P["panneaux"])
         print(nom)
