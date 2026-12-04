@@ -55,7 +55,7 @@ FORMATS = {
            "ids": {"recto": [94, 95, 96, 97], "verso": [84, 85, 86, 87]},
            "marques": [(20, 900), (900, 900), (20, 20), (900, 20)],
            "regles": [(200, 22, 600, False, 1), (200, 978, 600, False, -1), (22, 200, 600, True, 1),
-                      (978, 200, 600, True, -1)], "regle_fs": 34, "regle_t": 16, "regle_pas": 50,
+                      (978, 200, 600, True, -1)], "regle_fs": 40, "regle_t": 12, "regle_pas": 50,
            "barre": {"x": 400, "y": 92, "long": 200, "ep": 8, "vertical": False, "fs": 18},
            "pied_fs": 14, "titre": "panneau d'orientation 1 m"},
 }
@@ -82,22 +82,34 @@ def texte(c, x, y, s, size, color=INK, font="Helvetica-Bold", ancre="c", rot=0):
 
 
 def regle(c, x0, y0, longueur, vertical, sens, fs, t10, pas=10):
-    """Réglet gradué en mm ; sens = 1 traits vers le haut/la droite, -1 vers le bas/la gauche."""
+    """Réglet ; sens = 1 traits vers le haut/la droite, -1 vers le bas/la gauche.
+
+    pas = 10 : graduations au mm, chiffres tous les 10 mm (A3).
+    pas = 50 : gros réglet pour impression grand format : traits tous les 10 mm, trait long et chiffre tous les
+    50 mm (chaque chiffre est au bout de son trait long).
+    Les chiffres se lisent depuis le bord où est le réglet (pied des chiffres vers ce bord)."""
     c.setStrokeColor(INK)
-    lw10, lw1 = (1.6, 0.6) if pas > 10 else (0.35, 0.2)
-    for k in range(int(longueur) + 1):
-        t = sens * (t10 if k % 10 == 0 else t10 * 5 / 8 if k % 5 == 0 else t10 * 2.5 / 8)
-        c.setLineWidth(lw10 if k % 10 == 0 else lw1)
-        # les chiffres se lisent depuis le bord où est le réglet (pied des chiffres vers ce bord)
+    gros = pas > 10
+    for k in range(0, int(longueur) + 1, 10 if gros else 1):
+        if gros:
+            num = k % pas == 0
+            t = sens * (t10 * 2 if num else t10)
+            c.setLineWidth(3.5 if num else 2)
+        else:
+            num = k % 10 == 0
+            t = sens * (t10 if k % 10 == 0 else t10 * 5 / 8 if k % 5 == 0 else t10 * 2.5 / 8)
+            c.setLineWidth(0.35 if k % 10 == 0 else 0.2)
         if vertical:
             c.line(M(x0), M(y0 + k), M(x0 + t), M(y0 + k))
-            if k % pas == 0 and k:
-                texte(c, x0 + t + sens * 1.5, y0 + k, str(k), fs, font="Helvetica-Bold" if pas > 10 else "Helvetica", rot=-90 if sens > 0 else 90)
+            if num and k:
+                texte(c, x0 + t + sens * 2, y0 + k, str(k), fs, font="Helvetica-Bold" if gros else "Helvetica",
+                      rot=-90 if sens > 0 else 90)
         else:
             c.line(M(x0 + k), M(y0), M(x0 + k), M(y0 + t))
-            if k % pas == 0 and k:
-                texte(c, x0 + k, y0 + t + sens * 1.5, str(k), fs, font="Helvetica-Bold" if pas > 10 else "Helvetica", rot=0 if sens > 0 else 180)
-    c.setLineWidth(0.5)
+            if num and k:
+                texte(c, x0 + k, y0 + t + sens * 2, str(k), fs, font="Helvetica-Bold" if gros else "Helvetica",
+                      rot=0 if sens > 0 else 180)
+    c.setLineWidth(3 if gros else 0.5)
     if vertical:
         c.line(M(x0), M(y0), M(x0), M(y0 + longueur))
     else:
@@ -177,8 +189,6 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
     mk = F["mark"]
     for i, (x, y) in zip(ids, F["marques"]):
         c.drawImage(marker_png(i), M(x), M(y), M(mk), M(mk))
-        texte(c, x + mk / 2, y + mk + F["pied_fs"] * 0.25 if y < cy else y - F["pied_fs"] * 0.6, str(i),
-              F["pied_fs"], GRIS, "Helvetica")
         marqueurs.append({"id": i, "size_mm": mk, "center_mm": [round(x + mk / 2 - cx, 2), round(y + mk / 2 - cy, 2), 0.0],
                           "corners_mm": [[round(x - cx, 2), round(y + mk - cy, 2), 0.0],
                                          [round(x + mk - cx, 2), round(y + mk - cy, 2), 0.0],
@@ -200,9 +210,7 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
         c.rect(M(B["x"] + demi), M(B["y"]), M(demi), M(B["ep"]), stroke=1, fill=0)
         texte(c, B["x"], B["y"] + B["ep"] + 6, f"{B['long']:.0f} mm", B["fs"], INK, "Helvetica", ancre="g")
         barre = {"from_mm": [B["x"] - cx, B["y"] + B["ep"] / 2 - cy], "to_mm": [B["x"] + B["long"] - cx, B["y"] + B["ep"] / 2 - cy]}
-    pied = pied or (f"photo-to-cad · {F['titre']} · {cote} : objet {'debout' if cote == 'recto' else 'couché sur son avant'}"
-                    f" · ArUco 5x5 n° {ids[0]} à {ids[-1]}")
-    texte(c, F["W"] - F["pied_fs"], F["pied_fs"] * 0.3 + 1, pied, F["pied_fs"], GRIS, "Helvetica", ancre="d")
+    # pas de texte de pied ni de numéro sous les marqueurs (demande de Romain) : le programme lit le code lui-même
     c.showPage()
     return {"side": cote, "pose": pose.get("pose"), "object_to_sheet": pose.get("object_to_sheet"),
             "faces": {"centre": pose["centre"], "devant (côté photographe, -Y)": pose["devant"],
