@@ -28,3 +28,12 @@ objet X droite, Y arrière, Z haut), `photos[].lens`, `photos[].notes`, `photos[
 `view_catalog`, `rig.reference_sheet`, `photos[].object_placement` (debout, couche-sur-avant|arriere|gauche|droite, a-l-envers), `photos[].sheet_side`.
 `rig.type` vaut `none` : les marqueurs A3 (recto 90-93, verso 80-83) et panneau (recto 94-97, verso 84-87)
 sont décrits dans les JSON des feuilles, pas encore exploités par l'analyse.
+
+## Boîte PVC 1 m (dessous, arrière, côté)
+
+`boite_pvc.py` génère `mur_arriere_1m.pdf` (ARRIÈRE, violet) et `mur_cote_1m.pdf` (recto GAUCHE vert, verso DROITE
+bleu). Avec `panneau_orientation_1m.pdf` posé au sol, ils forment l'intérieur d'un cube, qui sert aussi de fond
+photo. `boite_pvc_1m.json` donne les coins de tous les marqueurs dans le repère de la boîte (origine au centre du
+dessous, X droite, Y fond, Z haut). Assemblage supposé : murs posés au sol contre les bords du dessous, à
+l'extérieur ; `pvc_thickness_mm` (3 mm par défaut) est à mesurer. Marqueurs : arrière 72-75, gauche 76-79,
+droite 88, 89, 98, 99. Les textes des feuilles se lisent depuis le côté qu'ils nomment.

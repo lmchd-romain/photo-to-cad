@@ -87,15 +87,15 @@ def regle(c, x0, y0, longueur, vertical, sens, fs, t10):
     for k in range(int(longueur) + 1):
         t = sens * (t10 if k % 10 == 0 else t10 * 5 / 8 if k % 5 == 0 else t10 * 2.5 / 8)
         c.setLineWidth(0.35 if k % 10 == 0 else 0.2)
+        # les chiffres se lisent depuis le bord où est le réglet (pied des chiffres vers ce bord)
         if vertical:
             c.line(M(x0), M(y0 + k), M(x0 + t), M(y0 + k))
             if k % 10 == 0 and k:
-                texte(c, x0 + t + sens * 1.5, y0 + k - fs / 6, str(k), fs, font="Helvetica",
-                      ancre="g" if sens > 0 else "d")
+                texte(c, x0 + t + sens * 1.5, y0 + k, str(k), fs, font="Helvetica", rot=-90 if sens > 0 else 90)
         else:
             c.line(M(x0 + k), M(y0), M(x0 + k), M(y0 + t))
             if k % 10 == 0 and k:
-                texte(c, x0 + k, y0 + t + (1.5 if sens > 0 else -fs / 2.2), str(k), fs, font="Helvetica")
+                texte(c, x0 + k, y0 + t + sens * 1.5, str(k), fs, font="Helvetica", rot=0 if sens > 0 else 180)
     c.setLineWidth(0.5)
     if vertical:
         c.line(M(x0), M(y0), M(x0), M(y0 + longueur))
@@ -153,9 +153,10 @@ def page(c, F, cote):
     d = b * 0.42
     n = F["nom_pt"]
     texte(c, cx, cy - h - d - n * 0.13, NOM[pose["devant"]], n, HexColor(COUL[pose["devant"]]))
-    texte(c, cx, cy + h + d - n * 0.13, NOM[pose["fond"]], n, HexColor(COUL[pose["fond"]]))
-    texte(c, cx - h - d - n * 0.13, cy, NOM[pose["gauche"]], n, HexColor(COUL[pose["gauche"]]), rot=90)
-    texte(c, cx + h + d + n * 0.13, cy, NOM[pose["droite"]], n, HexColor(COUL[pose["droite"]]), rot=-90)
+    # chaque nom se lit depuis son côté : pied des lettres vers le bord de la feuille
+    texte(c, cx, cy + h + d + n * 0.13, NOM[pose["fond"]], n, HexColor(COUL[pose["fond"]]), rot=180)
+    texte(c, cx - h - d - n * 0.13, cy, NOM[pose["gauche"]], n, HexColor(COUL[pose["gauche"]]), rot=-90)
+    texte(c, cx + h + d + n * 0.13, cy, NOM[pose["droite"]], n, HexColor(COUL[pose["droite"]]), rot=90)
     # diagonales : vues entre deux bandes
     for sx, sy, a, z in [(-1, -1, "devant", "gauche"), (1, -1, "devant", "droite"),
                          (-1, 1, "fond", "gauche"), (1, 1, "fond", "droite")]:
@@ -164,8 +165,8 @@ def page(c, F, cote):
                M(cy + sy * (h + b + 4 * F["coin_pt"] / 8)))
         lab = f"{NOM[pose[a]].lower()}-{NOM[pose[z]].lower()}"
         r = h + b + 5 * F["coin_pt"] / 8
-        texte(c, cx + sx * r, cy + sy * r + (F["coin_pt"] * 0.08 if sy > 0 else -F["coin_pt"] * 0.32), lab,
-              F["coin_pt"], INK, "Helvetica-Bold", ancre="g" if sx > 0 else "d")
+        rot = {(-1, -1): -45, (1, -1): 45, (-1, 1): -135, (1, 1): 135}[(sx, sy)]   # lisible depuis ce coin
+        texte(c, cx + sx * r, cy + sy * r, lab, F["coin_pt"], INK, "Helvetica-Bold", rot=rot)
     # réglets
     for x0, y0, lg, vert, sens in F["regles"]:
         regle(c, x0, y0, lg, vert, sens, F["regle_fs"], F["regle_t"])

@@ -150,6 +150,9 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
           <label class="f" for="scaleMm" id="scaleMmLbl">Dimension connue (mm)
             <input id="scaleMm" inputmode="decimal" placeholder="ex. 150">
           </label>
+          <label class="f" for="wallSide" id="wallSideLbl" hidden>Mur de côté de la boîte
+            <select id="wallSide"><option value="gauche">À gauche (face GAUCHE)</option><option value="droite">À droite (face DROITE)</option></select>
+          </label>
         </div>
         <label class="f" for="scaleNote">Précision sur le repère
           <input id="scaleNote" placeholder="ex. réglet posé devant l'objet, graduations vers le haut" autocomplete="off">
@@ -239,6 +242,7 @@ const SCALES = [
   { v: "piece-50c", t: "Pièce de 50 centimes (24,25 mm)", mm: 24.25 },
   { v: "feuille-a3", t: "Feuille d'orientation A3", mm: null },
   { v: "panneau-1m", t: "Panneau d'orientation 1 m", mm: null },
+  { v: "boite-pvc-1m", t: "Boîte PVC 1 m (dessous, arrière, côté)", mm: null },
   { v: "carte", t: "Carte bancaire (85,6 × 53,98 mm)", mm: 85.6 },
   { v: "autre", t: "Autre objet de taille connue", mm: null },
 ];
@@ -532,14 +536,16 @@ $("viewer").onclick = (e) => { if (e.target === $("viewer")) $("viewerClose").on
 // ---------- projet ----------
 function bindProj() {
   $("objName").value = S.proj.name; $("objNotes").value = S.proj.notes;
-  $("scaleKind").value = S.proj.scale.kind; $("scaleMm").value = S.proj.scale.mm; $("scaleNote").value = S.proj.scale.note;
+  $("scaleKind").value = S.proj.scale.kind; $("scaleMm").value = S.proj.scale.mm; $("scaleNote").value = S.proj.scale.note; $("wallSide").value = S.proj.scale.wall || "gauche";
   scaleUi();
 }
 function scaleUi() {
   const sc = SCALES.find((x) => x.v === $("scaleKind").value);
   $("scaleMmLbl").hidden = !(sc.v === "autre" || sc.v === "reglet");
   $("scaleMmLbl").firstChild.textContent = sc.v === "reglet" ? "Longueur du réglet (mm, facultatif)" : "Dimension connue (mm)";
+  $("wallSideLbl").hidden = sc.v !== "boite-pvc-1m";
 }
+$("wallSide").onchange = (e) => { S.proj.scale.wall = e.target.value; saveProj(); };
 $("objName").oninput = (e) => { S.proj.name = e.target.value; saveProj(); };
 $("objNotes").oninput = (e) => { S.proj.notes = e.target.value; saveProj(); };
 $("scaleKind").onchange = (e) => { S.proj.scale.kind = e.target.value; scaleUi(); saveProj(); };
@@ -556,6 +562,7 @@ function restoreNew() { $("newProj").innerHTML = `<button type="button" class="d
 const slug = (x) => (x || "objet").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 40) || "objet";
 const SHEETS = {
   "feuille-a3": { id: "orientation-a3", label: "Feuille d'orientation A3, recto verso", frame: "origine au centre de la zone objet ; X vers la droite, Y vers le fond, Z vers le haut", dictionary: "DICT_5X5_100", marker_ids: { recto: [90, 91, 92, 93], verso: [80, 81, 82, 83] }, description_file: "tri-photos/feuille_orientation_A3.json (dépôt photo-to-cad)" },
+  "boite-pvc-1m": { id: "boite-pvc-1m", label: "Boîte PVC 1 m : dessous (panneau d'orientation recto verso), mur arrière, un mur de côté", frame: "origine au centre du dessous, sur sa surface ; X vers la droite, Y vers le fond, Z vers le haut", dictionary: "DICT_5X5_100", marker_ids: { dessous_recto: [94, 95, 96, 97], dessous_verso: [84, 85, 86, 87], mur_arriere: [72, 73, 74, 75], mur_gauche: [76, 77, 78, 79], mur_droite: [88, 89, 98, 99] }, description_file: "tri-photos/boite_pvc_1m.json (dépôt photo-to-cad) : position de tous les marqueurs dans le repère de la boîte" },
   "panneau-1m": { id: "orientation-1m", label: "Panneau d'orientation 1 m × 1 m, recto verso", frame: "origine au centre de la zone objet ; X vers la droite, Y vers le fond, Z vers le haut", dictionary: "DICT_5X5_100", marker_ids: { recto: [94, 95, 96, 97], verso: [84, 85, 86, 87] }, description_file: "tri-photos/panneau_orientation_1m.json (dépôt photo-to-cad)" },
 };
 async function sha(b) { try { const h = await crypto.subtle.digest("SHA-256", await b.arrayBuffer()); return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join(""); } catch (e) { return null; } }
@@ -582,7 +589,7 @@ async function buildZip() {
     schema: "photo-to-cad/project@2", project_id: P.project_id, object: { name: P.name || null, notes: P.notes || null },
     created_at: P.created_at, updated_at: now, status: FACES.every((f) => bv[f.id]) ? "complete" : "capturing",
     app: { ...APP, user_agent: navigator.userAgent },
-    rig: { board_set: "none", label: sheet ? sheet.label : "Sans mire (photos libres, triées par vue)", type: "none", dictionary: sheet ? sheet.dictionary : "none", units: "mm", world_frame: "repère objet", boards: [], reference_sheet: sheet },
+    rig: { board_set: "none", label: sheet ? sheet.label : "Sans mire (photos libres, triées par vue)", type: "none", dictionary: sheet ? sheet.dictionary : "none", units: "mm", world_frame: "repère objet", boards: [], reference_sheet: sheet && P.scale.kind === "boite-pvc-1m" ? { ...sheet, side_wall: P.scale.wall || "gauche" } : sheet },
     scale_reference: { kind: P.scale.kind, label: sc.t, size_mm: sc.mm ?? (isFinite(mm) ? mm : null), notes: P.scale.note || null },
     lighting: { mode: "unknown", notes: null }, camera: { device_label: model, intrinsics: null },
     conventions: {
