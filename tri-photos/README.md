@@ -38,3 +38,6 @@ photo. `boite_pvc_1m.json` donne les coins de tous les marqueurs dans le repère
 dessous, X droite, Y fond, Z haut). Assemblage supposé : murs posés au sol contre les bords du dessous, à
 l'extérieur ; `pvc_thickness_mm` (3 mm par défaut) est à mesurer. Marqueurs : arrière 72-75, gauche 76-79,
 droite 88, 89, 98, 99. Les textes des feuilles se lisent depuis le côté qu'ils nomment.
+
+Panneaux 1 m (dessous et murs) : carré central de 700 mm, bandes de 150 mm jusqu'au bord (les couleurs se rejoignent
+aux jonctions de la boîte), réglets 0-700 mm dans les bandes (servent aussi de contrôle d'impression), repères dans les coins.

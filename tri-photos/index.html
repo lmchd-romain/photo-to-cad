@@ -613,8 +613,8 @@ async function buildZip() {
 }
 const SCALE_INFO = {
   "feuille-a3": "- Feuille A3 : carré central de 160 mm quadrillé tous les 10 mm, réglets gradués au mm, 4 marqueurs ArUco 5x5 de 30 mm. Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun.",
-  "panneau-1m": "- Panneau 1 m : carré central de 500 mm quadrillé tous les 10 mm (traits forts tous les 50 mm), réglets avec un trait tous les 10 mm et un chiffre tous les 50 mm, 4 marqueurs ArUco 5x5 de 80 mm. Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun.",
-  "boite-pvc-1m": "- Boîte PVC 1 m : dessous et murs de 1 m, chacun avec un carré central de 500 mm quadrillé tous les 10 mm (traits forts tous les 50 mm), réglets avec un trait tous les 10 mm et un chiffre tous les 50 mm, 4 marqueurs ArUco 5x5 de 80 mm par panneau (positions exactes dans tri-photos/boite_pvc_1m.json). Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun.",
+  "panneau-1m": "- Panneau 1 m : carré central de 700 mm quadrillé tous les 10 mm (traits forts tous les 50 mm), bandes de couleur jusqu'au bord, réglets de 0 à 700 mm le long des 4 bords (un trait tous les 10 mm, un chiffre tous les 50 mm), 4 marqueurs ArUco 5x5 de 80 mm dans les coins. Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun.",
+  "boite-pvc-1m": "- Boîte PVC 1 m : dessous et murs de 1 m, chacun avec un carré central de 700 mm quadrillé tous les 10 mm (traits forts tous les 50 mm), bandes de couleur jusqu'au bord, réglets de 0 à 700 mm le long des 4 bords (un trait tous les 10 mm, un chiffre tous les 50 mm), 4 marqueurs ArUco 5x5 de 80 mm par panneau (positions exactes dans tri-photos/boite_pvc_1m.json). Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun.",
 };
 function readme(m) {
   const lines = m.photos.map((p) => `| ${p.file} | ${p.label} | ${p.lens.label ? LV[p.lens.label].long : "?"} | ${(p.notes || p.view_notes || "").replace(/\|/g, "/")} |`);

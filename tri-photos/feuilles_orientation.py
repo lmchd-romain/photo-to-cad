@@ -50,14 +50,14 @@ FORMATS = {
            "regles": [(70, 10, 280, False, 1), (10, 75, 150, True, 1)], "regle_fs": 6, "regle_t": 8,
            "barre": {"x": 400, "y": 100, "long": 100, "ep": 4, "vertical": True, "fs": 7},
            "pied_fs": 6, "titre": "feuille d'orientation A3"},
-    "1m": {"fichier": "panneau_orientation_1m", "W": 1000.0, "H": 1000.0, "cx": 500.0, "cy": 500.0, "zone": 500.0,
-           "bande": 100.0, "mark": 80.0, "nom_pt": 110, "coin_pt": 28, "centre_pt": 40, "grille_forte": 50,
+    # 1 m : bandes jusqu'au bord, réglets et repères dans les bandes -> carré central de 700 mm
+    "1m": {"fichier": "panneau_orientation_1m", "W": 1000.0, "H": 1000.0, "cx": 500.0, "cy": 500.0, "zone": 700.0,
+           "bande": 150.0, "plein": True, "nom_centre": 55.0, "mark": 80.0, "nom_pt": 110, "coin_pt": 28,
+           "centre_pt": 40, "grille_forte": 50,
            "ids": {"recto": [94, 95, 96, 97], "verso": [84, 85, 86, 87]},
-           "marques": [(20, 900), (900, 900), (20, 20), (900, 20)],
-           "regles": [(200, 22, 600, False, 1), (200, 978, 600, False, -1), (22, 200, 600, True, 1),
-                      (978, 200, 600, True, -1)], "regle_fs": 40, "regle_t": 12, "regle_pas": 50,
-           "barre": {"x": 400, "y": 92, "long": 200, "ep": 8, "vertical": False, "fs": 24},
-           "barre2": {"x": 92, "y": 400, "long": 200, "ep": 8, "vertical": True, "fs": 24},
+           "marques": [(85, 885), (885, 885), (85, 85), (885, 85)],
+           "regles": [(150, 8, 700, False, 1), (150, 992, 700, False, -1), (8, 150, 700, True, 1),
+                      (992, 150, 700, True, -1)], "regle_fs": 36, "regle_t": 12, "regle_pas": 50,
            "pied_fs": 14, "titre": "panneau d'orientation 1 m"},
 }
 
@@ -172,15 +172,16 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
     c.rect(M(cx - h), M(cy - h), M(2 * h), M(2 * h), stroke=1, fill=0)
     # noms des bandes (le centre se reconnaît à sa couleur ; l'objet le cache de toute façon)
     n = F["nom_pt"]
-    m = b / 2 + n * 0.3528 * 0.36          # milieu de la bande + demi-hauteur des capitales : texte centré dans la bande
+    centre_nom = F.get("nom_centre", b / 2)   # distance du bord du carré au milieu du nom (le réglet occupe le bord sur 1 m)
+    m = centre_nom + n * 0.3528 * 0.36          # + demi-hauteur des capitales : texte centré
     texte(c, cx, cy - h - m, NOM[pose["devant"]], n, fonce(pose["devant"]))
     # chaque nom se lit depuis son côté : pied des lettres vers le bord de la feuille
     texte(c, cx, cy + h + m, NOM[pose["fond"]], n, fonce(pose["fond"]), rot=180)
     texte(c, cx - h - m, cy, NOM[pose["gauche"]], n, fonce(pose["gauche"]), rot=-90)
     texte(c, cx + h + m, cy, NOM[pose["droite"]], n, fonce(pose["droite"]), rot=90)
-    # diagonales : vues entre deux bandes
-    for sx, sy, a, z in [(-1, -1, "devant", "gauche"), (1, -1, "devant", "droite"),
-                         (-1, 1, "fond", "gauche"), (1, 1, "fond", "droite")]:
+    # diagonales : vues entre deux bandes (pas sur le grand format, où les coins portent les repères)
+    for sx, sy, a, z in ([] if F.get("plein") else  [(-1, -1, "devant", "gauche"), (1, -1, "devant", "droite"),
+                         (-1, 1, "fond", "gauche"), (1, 1, "fond", "droite")]):
         c.setLineWidth(0.6 if F["zone"] < 300 else 2)
         c.line(M(cx + sx * h), M(cy + sy * h), M(cx + sx * (h + b + 4 * F["coin_pt"] / 8)),
                M(cy + sy * (h + b + 4 * F["coin_pt"] / 8)))
@@ -195,6 +196,9 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
     marqueurs = []
     mk = F["mark"]
     for i, (x, y) in zip(ids, F["marques"]):
+        if F.get("plein"):                    # marge blanche autour du repère, posé dans le coin coloré
+            c.setFillColor(white)
+            c.rect(M(x - 15), M(y - 15), M(mk + 30), M(mk + 30), stroke=0, fill=1)
         c.drawImage(marker_png(i), M(x), M(y), M(mk), M(mk))
         marqueurs.append({"id": i, "size_mm": mk, "center_mm": [round(x + mk / 2 - cx, 2), round(y + mk / 2 - cy, 2), 0.0],
                           "corners_mm": [[round(x - cx, 2), round(y + mk - cy, 2), 0.0],
@@ -204,7 +208,7 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
     # barres de contrôle d'impression : une horizontale, une verticale sur le grand format (l'échelle d'une
     # imprimante peut différer entre les deux sens)
     barres = []
-    for B in [F["barre"]] + ([F["barre2"]] if "barre2" in F else []):
+    for B in ([F["barre"]] if "barre" in F else []) + ([F["barre2"]] if "barre2" in F else []):
         c.setFillColor(INK)
         c.setStrokeColor(INK)
         c.setLineWidth(0.5)
