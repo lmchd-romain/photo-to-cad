@@ -1,30 +1,45 @@
 {
   "epaisseur_mm": 19.0,
+  "assemblage": "onglets 45° + Clamex P",
   "plaques": {
     "plaque1": [
       {
         "panneau": "dessous",
-        "decoupe_mm": [
-          380.0,
+        "face_imprimee_mm": [
+          342.0,
           20.0,
           1000.0,
           1000.0
         ],
+        "empreinte_mm": [
+          323.0,
+          20.0,
+          1038.0,
+          1019.0
+        ],
+        "onglets": "gdh",
         "dessin_origine_mm": [
-          380.0,
+          342.0,
           20.0
         ]
       },
       {
         "panneau": "mur de côté gauche",
-        "decoupe_mm": [
-          1420.0,
-          20.0,
+        "face_imprimee_mm": [
+          1401.0,
+          39.0,
           1000.0,
+          1000.0
+        ],
+        "empreinte_mm": [
+          1401.0,
+          20.0,
+          1019.0,
           1019.0
         ],
+        "onglets": "bd",
         "dessin_origine_mm": [
-          1420.0,
+          1401.0,
           39.0
         ]
       }
@@ -32,12 +47,19 @@
     "plaque2": [
       {
         "panneau": "mur de côté droit",
-        "decoupe_mm": [
+        "face_imprimee_mm": [
           342.0,
-          20.0,
+          39.0,
           1000.0,
+          1000.0
+        ],
+        "empreinte_mm": [
+          323.0,
+          20.0,
+          1019.0,
           1019.0
         ],
+        "onglets": "bg",
         "dessin_origine_mm": [
           342.0,
           39.0
@@ -45,12 +67,19 @@
       },
       {
         "panneau": "mur arrière",
-        "decoupe_mm": [
+        "face_imprimee_mm": [
+          1401.0,
+          39.0,
+          1000.0,
+          1000.0
+        ],
+        "empreinte_mm": [
           1382.0,
           20.0,
           1038.0,
           1019.0
         ],
+        "onglets": "bgd",
         "dessin_origine_mm": [
           1401.0,
           39.0

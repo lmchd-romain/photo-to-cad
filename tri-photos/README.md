@@ -44,15 +44,12 @@ aux jonctions de la boîte), réglets 0-800 mm dans les bandes (servent aussi de
 
 ## Plaques 2440 × 1220 : mélaminé blanc 19 mm, impression + usinage CNC
 
-`python3 plaques_pvc.py` refait le dossier `plaques/` (détails et repères dans l'en-tête du script).
+`python3 plaques_pvc.py` refait le dossier `plaques/` (détails dans l'en-tête du script).
 
-- Boîte : dessous 1000 × 1000, murs de côté 1000 × 1019 (un seul monté, à gauche ou à droite), mur arrière
-  1038 × 1019 ; murs posés au sol contre les chants du dessous, assemblés par Cabineo X (3 par jonction). Le dessin
-  des murs commence au niveau du dessus du dessous ; les 19 mm cachés prolongent les bandes.
-- Plaque 1 : dessous + mur de côté gauche. Plaque 2 : mur de côté droit + mur arrière. Calés en bas à droite,
-  20 mm des bords, 40 mm entre panneaux.
+- Quatre panneaux au même format : faces imprimées de 1000 × 1000, dessin inchangé. Assemblage en onglet à 45°
+  (dessous : chants gauche, droit, arrière ; murs de côté : bas et arrière ; mur arrière : bas, gauche, droite),
+  tenu par des Clamex P démontables, 3 par onglet (100, 500, 900 mm). Les faces arrière débordent de 19 mm sur
+  les chants en onglet.
+- Plaque 1 : dessous + mur de côté gauche. Plaque 2 : mur de côté droit + mur arrière.
 - `plaqueN_visuel.pdf` (CMJN, bord perdu 5 mm), `plaqueN_trait_coupe.pdf` / `.dxf` (trait rouge seul).
-- `plaqueN_usinage_face.dxf` (face imprimée dessus) : découpe + entrées des vis Cabineo (calque CABINEO_VIS).
-- `plaqueN_usinage_dos.dxf` (plaque retournée gauche-droite) : découpe + position des boîtiers Cabineo
-  (calque CABINEO_BOITIER : point de sortie de la vis sur le chant, trait = axe du boîtier). Poches à générer avec
-  les macros CAO Lamello.
+- `plaqueN_usinage.dxf` : DECOUPE_DROITE, CHANFREIN_45, EMPREINTE (face arrière), CLAMEX, PLAQUE.
