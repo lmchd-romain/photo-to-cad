@@ -107,16 +107,19 @@ def face_plaque(c, nom, face, panneaux, miroir, visuel=True, coupe=True):
     c.showPage()
 
 
-def dxf(chemin, panneaux):
+def dxf(chemin, panneaux, contour=True):
+    """contour=False : le trait de coupe rouge seul (un calque, rien d'autre)."""
     lignes = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
               "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "3"]
-    for nom, coul in (("DECOUPE", 1), ("CIBLES", 5), ("PLAQUE", 8)):
+    calques = (("DECOUPE", 1), ("CIBLES", 5), ("PLAQUE", 8)) if contour else (("DECOUPE", 1),)
+    lignes[-1] = str(len(calques))
+    for nom, coul in calques:
         lignes += ["0", "LAYER", "2", nom, "70", "0", "62", str(coul), "6", "CONTINUOUS"]
     lignes += ["0", "ENDTAB", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"]
 
     def carre(calque, x, y, w, h):
         pts = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
-        out = ["0", "POLYLINE", "8", calque, "66", "1", "70", "1", "10", "0", "20", "0", "30", "0"]
+        out = ["0", "POLYLINE", "8", calque, "62", "1" if calque == "DECOUPE" else "8", "66", "1", "70", "1", "10", "0", "20", "0", "30", "0"]
         for px, py in pts:
             out += ["0", "VERTEX", "8", calque, "10", f"{px:.3f}", "20", f"{py:.3f}", "30", "0"]
         return out + ["0", "SEQEND", "8", calque]
@@ -126,7 +129,8 @@ def dxf(chemin, panneaux):
     for cx, cy in CIBLES:
         lignes += ["0", "CIRCLE", "8", "CIBLES", "10", f"{cx:.3f}", "20", f"{cy:.3f}", "30", "0", "40", f"{CIBLE_D / 2:.3f}"]
         lignes += ["0", "POINT", "8", "CIBLES", "10", f"{cx:.3f}", "20", f"{cy:.3f}", "30", "0"]
-    lignes += carre("PLAQUE", 0, 0, PW, PH)
+    if contour:
+        lignes += carre("PLAQUE", 0, 0, PW, PH)
     lignes += ["0", "ENDSEC", "0", "EOF"]
     chemin.write_text("\n".join(lignes) + "\n")
 
@@ -157,6 +161,7 @@ def main():
                 face_plaque(c, nom, "verso", P["panneaux"], True, visuel, coupe)
             c.save()
         dxf(SORTIE / f"{nom}_decoupe.dxf", P["panneaux"])
+        dxf(SORTIE / f"{nom}_trait_coupe.dxf", P["panneaux"], contour=False)
         svg(SORTIE / f"{nom}_decoupe.svg", P["panneaux"])
         print(nom)
 

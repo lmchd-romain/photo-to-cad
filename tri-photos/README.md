@@ -53,5 +53,6 @@ plaques de 2440 × 1220, puis détourés à la CNC.
 - Panneaux calés en bas à droite de la plaque, à 20 mm des bords, 40 mm entre eux ; la découpe se cale sur ce coin.
 - `plaqueN_visuel.pdf` (bord perdu 5 mm) et `plaqueN_trait_coupe.pdf` (trait rouge « CutContour » seul), superposables,
   rien d'autre (ni contour, ni cible, ni texte).
+- `plaqueN_trait_coupe.dxf` : le trait de coupe rouge seul (calque DECOUPE).
 - `plaqueN_decoupe.dxf` / `.svg` : mêmes coordonnées (origine coin bas-gauche, côté recto, mm). Calques DECOUPE et
   PLAQUE (contour, à ne pas usiner).
