@@ -66,22 +66,25 @@ def panneau(c, nom_form, quoi, x0, y0):
     """Le panneau posé en (x0, y0), avec un bord perdu obtenu en reflétant ses bords (dessiné 9 fois, découpé
     par des masques ; pas de Form XObject : reportlab n'y range pas les transparences)."""
     b = BORD_PERDU
-    # (zone de bord perdu, symétrie en x, en y) : 4 bords et 4 coins reflétés, puis le panneau lui-même
-    for sx in (-1, 0, 1):
-        for sy in (-1, 0, 1):
-            c.saveState()
-            zx = {-1: (x0 - b, b), 0: (x0, L), 1: (x0 + L, b)}[sx]
-            zy = {-1: (y0 - b, b), 0: (y0, L), 1: (y0 + L, b)}[sy]
+    R = 1.5   # recouvrement : chaque copie reflétée est décalée de R mm vers l'intérieur et passe sous le panneau,
+    #           dessiné ensuite par-dessus : sans cela les deux bords lissés tombent au même endroit et les
+    #           visionneuses montrent un filet blanc sur le trait de coupe
+    # 4 bords et 4 coins reflétés d'abord, puis le panneau lui-même, sans masque, par-dessus
+    for sx, sy in [(sx, sy) for sx in (-1, 0, 1) for sy in (-1, 0, 1) if (sx, sy) != (0, 0)] + [(0, 0)]:
+        c.saveState()
+        if (sx, sy) != (0, 0):
+            zx = {-1: (x0 - b, b + R), 0: (x0, L), 1: (x0 + L - R, b + R)}[sx]
+            zy = {-1: (y0 - b, b + R), 0: (y0, L), 1: (y0 + L - R, b + R)}[sy]
             p = c.beginPath()
             p.rect(M(zx[0]), M(zy[0]), M(zx[1]), M(zy[1]))
             c.clipPath(p, stroke=0, fill=0)
-            # u -> x0 - u à gauche, x0 + 2L - u à droite, x0 + u au milieu (idem en y)
-            tx = {-1: x0, 0: x0, 1: x0 + 2 * L}[sx]
-            ty = {-1: y0, 0: y0, 1: y0 + 2 * L}[sy]
-            c.translate(M(tx), M(ty))
-            c.scale(-1 if sx else 1, -1 if sy else 1)
-            dessiner(c, quoi)
-            c.restoreState()
+        # u -> x0 + R - u à gauche, x0 + 2L - R - u à droite, x0 + u au milieu (idem en y)
+        tx = {-1: x0 + R, 0: x0, 1: x0 + 2 * L - R}[sx]
+        ty = {-1: y0 + R, 0: y0, 1: y0 + 2 * L - R}[sy]
+        c.translate(M(tx), M(ty))
+        c.scale(-1 if sx else 1, -1 if sy else 1)
+        dessiner(c, quoi)
+        c.restoreState()
 
 
 def face_plaque(c, nom, face, panneaux, miroir, visuel=True, coupe=True):

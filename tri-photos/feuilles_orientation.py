@@ -129,10 +129,12 @@ def polygone(c, pts, couleur, alpha):
     for x, y in pts[1:]:
         p.lineTo(M(x), M(y))
     p.close()
-    c.setFillColor(HexColor(couleur))
-    c.setFillAlpha(alpha)
+    # teinte opaque (couleur mélangée au blanc) plutôt qu'une transparence : même rendu sur fond blanc, et pas
+    # d'aplatissement de transparence chez l'imprimeur (source de filets blancs)
+    h = couleur.lstrip("#")
+    mix = "".join(f"{round(255 - alpha * (255 - int(h[i:i + 2], 16))):02x}" for i in (0, 2, 4))
+    c.setFillColor(HexColor("#" + mix))
     c.drawPath(p, stroke=0, fill=1)
-    c.setFillAlpha(1)
 
 
 def page(c, F, cote, pose=None, ids=None, pied=None, fin=True):
