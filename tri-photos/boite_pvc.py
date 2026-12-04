@@ -1,11 +1,11 @@
 """Boîte PVC 1 m : le panneau de dessous (panneau_orientation_1m.pdf) + un mur arrière + un mur de côté.
 
 Les trois panneaux de 1 m × 1 m forment l'intérieur d'un cube ouvert vers le photographe, qui sert aussi de fond
-photo. Chaque mur a la couleur de la face de l'objet qui le regarde quand l'objet est debout (mêmes couleurs que
-le cube de la page « Cube photo ») :
-  - mur arrière : ARRIÈRE (violet), une seule face imprimée ;
-  - mur de côté, recto verso : GAUCHE (vert) d'un côté, DROITE (bleu) de l'autre ; on le place à gauche ou à
-    droite du dessous, face imprimée correspondante vers l'intérieur.
+photo. Chaque mur a la même mise en page que le dessous : un carré central à la couleur de sa face et 4 bandes aux
+couleurs des faces voisines, vues de l'intérieur (mêmes couleurs que le cube de la page « Cube photo ») :
+  - mur arrière : centre ARRIÈRE, bas DESSOUS, haut DESSUS, gauche GAUCHE, droite DROITE ;
+  - mur de côté, recto verso : centre GAUCHE (bandes AVANT à gauche, ARRIÈRE à droite) d'un côté, centre DROITE
+    (ARRIÈRE à gauche, AVANT à droite) de l'autre ; on le place à gauche ou à droite du dessous.
 
 Produit mur_arriere_1m.pdf, mur_cote_1m.pdf (recto gauche, verso droite) et boite_pvc_1m.json : la position de
 tous les marqueurs des trois panneaux dans un seul repère.
@@ -19,19 +19,16 @@ est à Z = -e, e étant l'épaisseur du PVC du dessous (3 mm par défaut, à mes
 import json
 from pathlib import Path
 
-from reportlab.lib.colors import HexColor, white
 from reportlab.pdfgen import canvas
 
-from feuilles_orientation import COUL, GRIS, INK, NOM, M, marker_png, regle, texte
+from feuilles_orientation import COUL, FORMATS, NOM, M, page
 
 ICI = Path(__file__).parent
 L = 1000.0                       # côté d'un panneau
 MK = 80.0                        # côté des marqueurs
 EPAISSEUR = 3.0                  # épaisseur du PVC du dessous (mm), à mesurer
-TEINTE = 0.24
 # marqueurs : 4 par face imprimée, identifiants libres du dictionnaire 5x5 (0-71 mires, 80-97 feuilles et dessous)
 IDS = {"arriere": [72, 73, 74, 75], "gauche": [76, 77, 78, 79], "droite": [88, 89, 98, 99]}
-COINS = [(20, 900), (900, 900), (20, 20), (900, 20)]          # coin bas-gauche de chaque marqueur (haut-g, haut-d, bas-g, bas-d)
 
 
 def monde(face, u, v, e=EPAISSEUR):
@@ -45,67 +42,45 @@ def monde(face, u, v, e=EPAISSEUR):
     raise ValueError(face)
 
 
-def mur(c, face, bord_libre):
-    """Une face imprimée de mur ; bord_libre = côté (« g » ou « d ») qui n'est pas contre un autre mur."""
-    c.setFillColor(white)
-    c.rect(0, 0, M(L), M(L), stroke=0, fill=1)
-    c.setFillColor(HexColor(COUL[face]))
-    c.setFillAlpha(TEINTE)
-    c.rect(0, 0, M(L), M(L), stroke=0, fill=1)
-    c.setFillAlpha(1)
-    # quadrillage léger : 10 mm très pâle, 50 mm un peu plus marqué (le mur sert aussi de fond photo)
-    c.setStrokeColor(INK)
-    for k in range(0, int(L) + 1, 10):
-        fort = k % 50 == 0
-        c.setStrokeAlpha(0.22 if fort else 0.07)
-        c.setLineWidth(0.8 if fort else 0.3)
-        c.line(M(k), 0, M(k), M(L))
-        c.line(0, M(k), M(L), M(k))
-    c.setStrokeAlpha(1)
-    # nom de la face, en haut, au-dessus de l'objet
-    texte(c, L / 2, 860, NOM[face], 150, HexColor(COUL[face]))
-    # réglets : le long du bas (contre le dessous) et du bord libre
-    regle(c, 200, 22, 600, False, 1, 14, 14)
-    if bord_libre == "g":
-        regle(c, 22, 200, 600, True, 1, 14, 14)
-    else:
-        regle(c, L - 22, 200, 600, True, -1, 14, 14)
-    # marqueurs
+# même mise en page que le panneau de dessous : carré central = la face du mur, bandes = faces voisines,
+# vues depuis l'intérieur de la boîte (bas de page = contre le dessous)
+FACES_MUR = {
+    "arriere": {"centre": "arriere", "devant": "dessous", "fond": "dessus", "gauche": "gauche", "droite": "droite"},
+    "gauche": {"centre": "gauche", "devant": "dessous", "fond": "dessus", "gauche": "avant", "droite": "arriere"},
+    "droite": {"centre": "droite", "devant": "dessous", "fond": "dessus", "gauche": "arriere", "droite": "avant"},
+}
+
+
+def mur(c, face, bord_libre=None):
+    F = FORMATS["1m"]
+    d = page(c, F, face, pose=FACES_MUR[face], ids=IDS[face],
+             pied=f"photo-to-cad · boîte PVC 1 m · mur {NOM[face].lower()} · ArUco 5x5 n° {', '.join(map(str, IDS[face]))}")
     marqueurs = []
-    for i, (x, y) in zip(IDS[face], COINS):
-        c.drawImage(marker_png(i), M(x), M(y), M(MK), M(MK))
-        texte(c, x + MK / 2, y + MK + 4 if y < L / 2 else y - 10, str(i), 14, GRIS, "Helvetica")
-        coins = [(x, y + MK), (x + MK, y + MK), (x + MK, y), (x, y)]          # ordre ArUco : haut-g, haut-d, bas-d, bas-g
-        marqueurs.append({"id": i, "size_mm": MK,
-                          "corners_on_panel_mm": [list(p) for p in coins],
+    for m in d["markers"]:
+        coins = [(x + F["cx"], y + F["cy"]) for x, y, _ in m["corners_mm"]]
+        cu = (coins[0][0] + coins[1][0]) / 2, (coins[0][1] + coins[3][1]) / 2
+        marqueurs.append({"id": m["id"], "size_mm": m["size_mm"], "corners_on_panel_mm": [list(p) for p in coins],
                           "corners_mm": [[round(a, 2) for a in monde(face, *p)] for p in coins],
-                          "center_mm": [round(a, 2) for a in monde(face, x + MK / 2, y + MK / 2)]})
-    # barre de contrôle d'impression (200 mm), en haut
-    c.setFillColor(INK)
-    c.setStrokeColor(INK)
-    c.setLineWidth(0.5)
-    c.rect(M(150), M(930), M(100), M(8), stroke=0, fill=1)
-    c.rect(M(250), M(930), M(100), M(8), stroke=1, fill=0)
-    texte(c, 150, 944, "200 mm", 18, INK, "Helvetica", ancre="g")
-    texte(c, L - 14, 5, f"photo-to-cad · boîte PVC 1 m · mur {NOM[face].lower()} · ArUco 5x5 n° {', '.join(map(str, IDS[face]))}",
-          14, GRIS, "Helvetica", ancre="d")
-    c.showPage()
+                          "center_mm": [round(a, 2) for a in monde(face, *cu)]})
+    bandes = FACES_MUR[face]
     return {"face": face, "plane": {"arriere": "Y = +500", "gauche": "X = -500", "droite": "X = +500"}[face],
             "panel_to_box": {"arriere": "X = u - 500, Y = 500, Z = v - e",
                              "gauche": "X = -500, Y = u - 500, Z = v - e",
                              "droite": "X = 500, Y = 500 - u, Z = v - e"}[face],
+            "layout": {"centre": bandes["centre"], "bas (contre le dessous)": bandes["devant"], "haut": bandes["fond"],
+                       "gauche (vu de l'intérieur)": bandes["gauche"], "droite (vu de l'intérieur)": bandes["droite"]},
             "markers": marqueurs}
 
 
 def main():
     c = canvas.Canvas(str(ICI / "mur_arriere_1m.pdf"), pagesize=(M(L), M(L)))
     c.setTitle("Boîte PVC 1 m - mur arrière")
-    arriere = mur(c, "arriere", "d")             # le bord gauche du mur arrière touche le mur de côté s'il est à gauche
+    arriere = mur(c, "arriere")
     c.save()
     c = canvas.Canvas(str(ICI / "mur_cote_1m.pdf"), pagesize=(M(L), M(L)))
     c.setTitle("Boîte PVC 1 m - mur de côté (recto gauche, verso droite)")
-    gauche = mur(c, "gauche", "g")               # bord libre = l'avant, à gauche vu de l'intérieur
-    droite = mur(c, "droite", "d")               # bord libre = l'avant, à droite vu de l'intérieur
+    gauche = mur(c, "gauche")
+    droite = mur(c, "droite")
     c.save()
 
     dessous = json.loads((ICI / "panneau_orientation_1m.json").read_text())

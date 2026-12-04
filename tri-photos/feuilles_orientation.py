@@ -115,8 +115,10 @@ def polygone(c, pts, couleur, alpha):
     c.setFillAlpha(1)
 
 
-def page(c, F, cote):
-    pose = FACES_IMPRIMEES[cote]
+def page(c, F, cote, pose=None, ids=None, pied=None):
+    """Une face imprimée : carré central + 4 bandes. pose = faces au centre, devant (bas de page), fond (haut), gauche, droite."""
+    pose = pose or FACES_IMPRIMEES[cote]
+    ids = ids or F["ids"][cote]
     cx, cy, h, b = F["cx"], F["cy"], F["zone"] / 2, F["bande"]
     # zone objet : fond blanc puis teinte de la face posée contre la feuille
     c.setFillColor(white)
@@ -173,7 +175,7 @@ def page(c, F, cote):
     # marqueurs
     marqueurs = []
     mk = F["mark"]
-    for i, (x, y) in zip(F["ids"][cote], F["marques"]):
+    for i, (x, y) in zip(ids, F["marques"]):
         c.drawImage(marker_png(i), M(x), M(y), M(mk), M(mk))
         texte(c, x + mk / 2, y + mk + F["pied_fs"] * 0.25 if y < cy else y - F["pied_fs"] * 0.6, str(i),
               F["pied_fs"], GRIS, "Helvetica")
@@ -198,11 +200,11 @@ def page(c, F, cote):
         c.rect(M(B["x"] + demi), M(B["y"]), M(demi), M(B["ep"]), stroke=1, fill=0)
         texte(c, B["x"], B["y"] + B["ep"] + 6, f"{B['long']:.0f} mm", B["fs"], INK, "Helvetica", ancre="g")
         barre = {"from_mm": [B["x"] - cx, B["y"] + B["ep"] / 2 - cy], "to_mm": [B["x"] + B["long"] - cx, B["y"] + B["ep"] / 2 - cy]}
-    texte(c, F["W"] - F["pied_fs"], F["pied_fs"] * 0.3 + 1, f"photo-to-cad · {F['titre']} · {cote} : objet "
-          f"{'debout' if cote == 'recto' else 'couché sur son avant'} · ArUco 5x5 n° {F['ids'][cote][0]} à {F['ids'][cote][-1]}",
-          F["pied_fs"], GRIS, "Helvetica", ancre="d")
+    pied = pied or (f"photo-to-cad · {F['titre']} · {cote} : objet {'debout' if cote == 'recto' else 'couché sur son avant'}"
+                    f" · ArUco 5x5 n° {ids[0]} à {ids[-1]}")
+    texte(c, F["W"] - F["pied_fs"], F["pied_fs"] * 0.3 + 1, pied, F["pied_fs"], GRIS, "Helvetica", ancre="d")
     c.showPage()
-    return {"side": cote, "pose": pose["pose"], "object_to_sheet": pose["object_to_sheet"],
+    return {"side": cote, "pose": pose.get("pose"), "object_to_sheet": pose.get("object_to_sheet"),
             "faces": {"centre": pose["centre"], "devant (côté photographe, -Y)": pose["devant"],
                       "fond (+Y)": pose["fond"], "gauche (-X)": pose["gauche"], "droite (+X)": pose["droite"]},
             "markers": marqueurs, "print_check_bar": {**barre, "length_mm": B["long"]}}

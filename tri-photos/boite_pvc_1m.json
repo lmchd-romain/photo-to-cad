@@ -284,13 +284,20 @@
       "face": "arriere",
       "plane": "Y = +500",
       "panel_to_box": "X = u - 500, Y = 500, Z = v - e",
+      "layout": {
+        "centre": "arriere",
+        "bas (contre le dessous)": "dessous",
+        "haut": "dessus",
+        "gauche (vu de l'intérieur)": "gauche",
+        "droite (vu de l'intérieur)": "droite"
+      },
       "markers": [
         {
           "id": 72,
           "size_mm": 80.0,
           "corners_on_panel_mm": [
             [
-              20,
+              20.0,
               980.0
             ],
             [
@@ -299,11 +306,11 @@
             ],
             [
               100.0,
-              900
+              900.0
             ],
             [
-              20,
-              900
+              20.0,
+              900.0
             ]
           ],
           "corners_mm": [
@@ -339,7 +346,7 @@
           "size_mm": 80.0,
           "corners_on_panel_mm": [
             [
-              900,
+              900.0,
               980.0
             ],
             [
@@ -348,11 +355,11 @@
             ],
             [
               980.0,
-              900
+              900.0
             ],
             [
-              900,
-              900
+              900.0,
+              900.0
             ]
           ],
           "corners_mm": [
@@ -388,7 +395,7 @@
           "size_mm": 80.0,
           "corners_on_panel_mm": [
             [
-              20,
+              20.0,
               100.0
             ],
             [
@@ -397,11 +404,11 @@
             ],
             [
               100.0,
-              20
+              20.0
             ],
             [
-              20,
-              20
+              20.0,
+              20.0
             ]
           ],
           "corners_mm": [
@@ -437,7 +444,7 @@
           "size_mm": 80.0,
           "corners_on_panel_mm": [
             [
-              900,
+              900.0,
               100.0
             ],
             [
@@ -446,11 +453,11 @@
             ],
             [
               980.0,
-              20
+              20.0
             ],
             [
-              900,
-              20
+              900.0,
+              20.0
             ]
           ],
           "corners_mm": [
@@ -491,13 +498,20 @@
           "face": "gauche",
           "plane": "X = -500",
           "panel_to_box": "X = -500, Y = u - 500, Z = v - e",
+          "layout": {
+            "centre": "gauche",
+            "bas (contre le dessous)": "dessous",
+            "haut": "dessus",
+            "gauche (vu de l'intérieur)": "avant",
+            "droite (vu de l'intérieur)": "arriere"
+          },
           "markers": [
             {
               "id": 76,
               "size_mm": 80.0,
               "corners_on_panel_mm": [
                 [
-                  20,
+                  20.0,
                   980.0
                 ],
                 [
@@ -506,11 +520,11 @@
                 ],
                 [
                   100.0,
-                  900
+                  900.0
                 ],
                 [
-                  20,
-                  900
+                  20.0,
+                  900.0
                 ]
               ],
               "corners_mm": [
@@ -546,7 +560,7 @@
               "size_mm": 80.0,
               "corners_on_panel_mm": [
                 [
-                  900,
+                  900.0,
                   980.0
                 ],
                 [
@@ -555,11 +569,11 @@
                 ],
                 [
                   980.0,
-                  900
+                  900.0
                 ],
                 [
-                  900,
-                  900
+                  900.0,
+                  900.0
                 ]
               ],
               "corners_mm": [
@@ -595,7 +609,7 @@
               "size_mm": 80.0,
               "corners_on_panel_mm": [
                 [
-                  20,
+                  20.0,
                   100.0
                 ],
                 [
@@ -604,11 +618,11 @@
                 ],
                 [
                   100.0,
-                  20
+                  20.0
                 ],
                 [
-                  20,
-                  20
+                  20.0,
+                  20.0
                 ]
               ],
               "corners_mm": [
@@ -644,7 +658,7 @@
               "size_mm": 80.0,
               "corners_on_panel_mm": [
                 [
-                  900,
+                  900.0,
                   100.0
                 ],
                 [
@@ -653,11 +667,11 @@
                 ],
                 [
                   980.0,
-                  20
+                  20.0
                 ],
                 [
-                  900,
-                  20
+                  900.0,
+                  20.0
                 ]
               ],
               "corners_mm": [
@@ -695,13 +709,20 @@
           "face": "droite",
           "plane": "X = +500",
           "panel_to_box": "X = 500, Y = 500 - u, Z = v - e",
+          "layout": {
+            "centre": "droite",
+            "bas (contre le dessous)": "dessous",
+            "haut": "dessus",
+            "gauche (vu de l'intérieur)": "arriere",
+            "droite (vu de l'intérieur)": "avant"
+          },
           "markers": [
             {
               "id": 88,
               "size_mm": 80.0,
               "corners_on_panel_mm": [
                 [
-                  20,
+                  20.0,
                   980.0
                 ],
                 [
@@ -710,11 +731,11 @@
                 ],
                 [
                   100.0,
-                  900
+                  900.0
                 ],
                 [
-                  20,
-                  900
+                  20.0,
+                  900.0
                 ]
               ],
               "corners_mm": [
@@ -750,7 +771,7 @@
               "size_mm": 80.0,
               "corners_on_panel_mm": [
                 [
-                  900,
+                  900.0,
                   980.0
                 ],
                 [
@@ -759,11 +780,11 @@
                 ],
                 [
                   980.0,
-                  900
+                  900.0
                 ],
                 [
-                  900,
-                  900
+                  900.0,
+                  900.0
                 ]
               ],
               "corners_mm": [
@@ -799,7 +820,7 @@
               "size_mm": 80.0,
               "corners_on_panel_mm": [
                 [
-                  20,
+                  20.0,
                   100.0
                 ],
                 [
@@ -808,11 +829,11 @@
                 ],
                 [
                   100.0,
-                  20
+                  20.0
                 ],
                 [
-                  20,
-                  20
+                  20.0,
+                  20.0
                 ]
               ],
               "corners_mm": [
@@ -848,7 +869,7 @@
               "size_mm": 80.0,
               "corners_on_panel_mm": [
                 [
-                  900,
+                  900.0,
                   100.0
                 ],
                 [
@@ -857,11 +878,11 @@
                 ],
                 [
                   980.0,
-                  20
+                  20.0
                 ],
                 [
-                  900,
-                  20
+                  900.0,
+                  20.0
                 ]
               ],
               "corners_mm": [

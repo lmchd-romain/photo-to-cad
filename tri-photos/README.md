@@ -31,8 +31,9 @@ sont décrits dans les JSON des feuilles, pas encore exploités par l'analyse.
 
 ## Boîte PVC 1 m (dessous, arrière, côté)
 
-`boite_pvc.py` génère `mur_arriere_1m.pdf` (ARRIÈRE, violet) et `mur_cote_1m.pdf` (recto GAUCHE vert, verso DROITE
-bleu). Avec `panneau_orientation_1m.pdf` posé au sol, ils forment l'intérieur d'un cube, qui sert aussi de fond
+`boite_pvc.py` génère `mur_arriere_1m.pdf` et `mur_cote_1m.pdf` (recto GAUCHE, verso DROITE), sur le même modèle
+que le dessous : carré central à la couleur du mur, 4 bandes aux couleurs des faces voisines vues de l'intérieur
+(bas = DESSOUS, haut = DESSUS). Avec `panneau_orientation_1m.pdf` posé au sol, ils forment l'intérieur d'un cube, qui sert aussi de fond
 photo. `boite_pvc_1m.json` donne les coins de tous les marqueurs dans le repère de la boîte (origine au centre du
 dessous, X droite, Y fond, Z haut). Assemblage supposé : murs posés au sol contre les bords du dessous, à
 l'extérieur ; `pvc_thickness_mm` (3 mm par défaut) est à mesurer. Marqueurs : arrière 72-75, gauche 76-79,
