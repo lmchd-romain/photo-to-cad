@@ -33,7 +33,7 @@ NOM = {"avant": "AVANT", "arriere": "ARRIÈRE", "gauche": "GAUCHE", "droite": "D
 INK = HexColor("#1c1d21")
 GRIS = HexColor("#9aa0a6")
 TEINTE_BANDE = 1.0               # bandes en couleur pleine
-TEINTE_CENTRE = 0.18
+TEINTE_CENTRE = 0.0              # carré central blanc : fond neutre pour la photo (Romain, 2026-12-04)
 
 # pose de l'objet sur chaque face imprimée : quelle face de l'objet est au centre, devant, au fond, à gauche, à droite
 FACES_IMPRIMEES = {
