@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--ARTIFACT-START-->
+<title>Site et espace client Mire</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Photographiez une pièce sur la mire. Mire mesure ses cotes et vous rend un modèle STEP et STL, ou laisse Claude le construire dans Fusion 360.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<!--ARTIFACT-HEAD-END-->
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#accueil" aria-label="Mire, accueil"><svg class="brand-mark" viewBox="366.67 366.67 733.34 733.34" aria-hidden="true"><path class="ink" d="M366.67 366.67h366.67v366.67h366.67v366.67h-366.67v-366.67h-366.67z"/><circle class="gap" cx="733.33" cy="733.33" r="117.33"/><circle class="pt" cx="733.33" cy="733.33" r="84.33"/></svg>Mire</a>
+    <span class="tag-provisoire" title="Le nom du produit n'est pas encore choisi">nom provisoire</span>
+    <nav class="site-nav" id="nav-site" aria-label="Site">
+      <a class="lnk" href="#fonctionnement">Fonctionnement</a>
+      <a class="lnk" href="#offres">Offres</a>
+      <a class="lnk" href="#kit">Le kit</a>
+      <a class="lnk" href="#faq">Questions</a>
+      <a class="btn btn-sm" href="#projets">Espace client</a>
+      <a class="btn btn-sm" href="#liste">Liste d'attente</a>
+    </nav>
+    <nav class="site-nav" id="nav-app" aria-label="Retour au site" hidden>
+      <a class="lnk" href="#accueil">Le site</a>
+    </nav>
+  </div>
+</header>
+
+<div id="landing">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Le pied à coulisse de l'IA</p>
+        <h1 style="margin-top:.9rem">Photographiez la pièce. Recevez <em>ses vraies cotes</em> et son modèle 3D.</h1>
+        <p class="lead">Posez l'objet dans la boîte à mires, suivez la capture guidée sur votre téléphone. Mire mesure chaque cote avec sa marge d'erreur et vous rend un fichier STEP et STL. Vous avez déjà Claude ? Il construit le modèle dans Fusion 360 à partir des mêmes mesures.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#liste">Rejoindre la liste d'attente</a>
+          <a class="btn" href="#fonctionnement">Voir comment ça marche</a>
+        </div>
+        <div class="hero-facts"><span>cotes mesurées, pas estimées</span><span>STEP · STL</span><span>7 à 12 photos guidées</span><span>connecteur Claude inclus en Pro</span></div>
+      </div>
+
+      <div class="pipeline" aria-label="Démonstration du parcours">
+        <div class="stage">
+          <div class="stage-head"><span class="eyebrow"><b>1</b> · Capture</span><span class="pill pill-plain">téléphone</span></div>
+          <div class="phone"><div id="demo-phone" style="height:100%"></div><div class="phone-hud" id="demo-hud"></div></div>
+          <div class="shots" id="demo-shots" aria-hidden="true"></div>
+          <p class="muted" style="font-size:.8rem">Le guide indique l'angle suivant. Chaque photo part toute seule vers votre compte.</p>
+        </div>
+        <div class="stage">
+          <div class="stage-head"><span class="eyebrow"><b>2</b> · Mesure</span><span class="pill pill-ok">18 marqueurs</span></div>
+          <div class="panel panel-pad" style="display:grid;gap:.7rem">
+            <dl class="kv" style="font-size:.85rem">
+              <dt>Largeur</dt><dd>84,0 ± 0,2 mm</dd>
+              <dt>Profondeur</dt><dd>42,0 ± 0,2 mm</dd>
+              <dt>Hauteur</dt><dd>64,0 ± 0,3 mm</dd>
+              <dt>Épaisseur</dt><dd>4,0 ± 0,1 mm</dd>
+            </dl>
+            <p class="muted mono" style="font-size:.72rem">12 vues · reprojection 0,31 px · mire Boîte M</p>
+          </div>
+          <div class="chat">
+            <div class="bubble me">Modélise le support d'étagère de ce matin.</div>
+            <div class="bubble ai"><div class="tool"><span>projet.lire</span><span>mesure.cotes</span></div><p style="margin-top:.4rem">J'ai les cotes mesurées. Je crée l'esquisse et l'extrusion dans Fusion 360.</p></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-head"><span class="eyebrow"><b>3</b> · Modèle</span><span class="pill pill-accent">STEP · STL</span></div>
+          <div class="cad" id="demo-cad"></div>
+          <p class="muted" style="font-size:.8rem">Le modèle est superposé aux photos pour le vérifier. Écart moyen ici : <span class="mono">0,12 mm</span>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="s-fonctionnement">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Fonctionnement</p><h2>Trois gestes, du réel au fichier</h2></div>
+      <div class="steps">
+        <div class="step"><span class="step-n">01</span><h3>Posez l'objet sur la mire</h3><p>La boîte a trois faces à marqueurs : le fond, l'arrière et un côté. Le plateau tournant au centre fait pivoter l'objet par crans. Sans le kit, imprimez les mires PDF gratuites.</p></div>
+        <div class="step"><span class="step-n">02</span><h3>Suivez la capture guidée</h3><p>L'app affiche l'angle à viser et vérifie que les marqueurs sont lisibles. Il faut 7 à 12 photos selon la pièce. S'il manque une vue, l'app vous la redemande.</p></div>
+        <div class="step"><span class="step-n">03</span><h3>Récupérez le modèle</h3><p>Dans l'app, générez un STEP et un STL en un clic, sans logiciel de CAO. Ou demandez à Claude, sur votre PC, de construire la pièce dans Fusion 360 : il lit vos projets par le connecteur.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap why">
+      <div>
+        <p class="eyebrow">Mesuré, pas estimé</p>
+        <h2 style="margin-top:.7rem">Une IA qui regarde une photo devine les dimensions. Mire les mesure.</h2>
+        <p class="lead" style="margin-top:1rem">Chaque photo voit des marqueurs dont on connaît la taille au dixième de millimètre. Le moteur de mesure calcule la position du téléphone, corrige l'objectif et triangule chaque arête. Claude reçoit des cotes avec leur marge, au lieu de les inventer.</p>
+        <ul>
+          <li><b>Échelle</b><span>Cases de 30 mm, marqueurs de 22 mm. Une règle de 100 mm sur chaque feuille vérifie l'impression.</span></li>
+          <li><b>Position</b><span>Chaque face a ses propres numéros de marqueurs, donc une photo qui en voit deux situe le téléphone dans la boîte.</span></li>
+          <li><b>Contrôle</b><span>Le modèle est reprojeté sur les photos d'origine. Tant que l'écart dépasse la tolérance, il est corrigé.</span></li>
+          <li><b>Kit calibré</b><span>Le fond rigide du kit est contrôlé en usine et livré avec son fichier de calibration, plus précis qu'une feuille imprimée.</span></li>
+        </ul>
+      </div>
+      <figure class="board-fig" style="margin:0">
+        <canvas id="board-canvas" aria-label="Extrait de la mire du fond de la boîte, avec la taille des cases et des marqueurs"></canvas>
+        <figcaption>Extrait de la mire du fond · dictionnaire 5×5 · repère : origine au coin avant gauche, X à droite, Y vers l'arrière, Z vers le haut</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="s-offres">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Offres</p><h2>Commencez gratuitement, payez quand vous modélisez</h2><p class="lead">Les tarifs ci-dessous sont des exemples de travail, pas encore arrêtés. Un modèle complet coûte 2 crédits, une retouche (« allonge de 5 mm ») 1 crédit.</p></div>
+      <div class="plans" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
+        <div class="plan">
+          <div class="plan-top"><h3>Gratuit</h3><span class="price">0 €</span></div>
+          <ul>
+            <li>Capture guidée sur téléphone</li>
+            <li>Mires PDF à imprimer</li>
+            <li>Export zip : photos et projet.json</li>
+            <li>Serveur MCP local pour Claude</li>
+          </ul>
+          <a class="btn" href="#liste">Être prévenu du lancement</a>
+        </div>
+        <div class="plan featured">
+          <div class="plan-top"><h3>Pro</h3><span class="price">10 € <small>/ mois · exemple</small></span></div>
+          <ul>
+            <li>20 crédits par mois, soit 10 modèles STEP et STL</li>
+            <li>Cotes mesurées avec leur marge d'erreur</li>
+            <li>Envoi automatique des photos vers le cloud</li>
+            <li>Historique des projets et des modèles</li>
+            <li>Connecteur Claude lié à votre compte</li>
+          </ul>
+          <a class="btn" href="#liste">Rejoindre la liste d'attente</a>
+        </div>
+        <div class="plan">
+          <div class="plan-top"><h3>Crédits en plus</h3><span class="price">Packs</span></div>
+          <ul>
+            <li>Pour les mois chargés, sans changer d'offre</li>
+            <li>Valables 12 mois</li>
+            <li>Utilisables aussi en Gratuit</li>
+          </ul>
+          <p class="muted" style="font-size:.8rem">Prix des packs fixé après mesure du coût réel d'une génération.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="s-kit">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Le kit physique</p><h2>Une boîte à mires, trois tailles</h2><p class="lead">Boîte trois faces, plateau fixe à marqueurs et plateau tournant central. Le support de téléphone se fixe en MagSafe ou par pince, écran vers vous. Bras et lumière se rajoutent en modules.</p></div>
+      <div class="kit">
+        <div class="size"><span class="sz">S</span><p class="muted">Petites pièces, boutons, connecteurs</p><dl><dt>Boîte carrée</dt><dd>160 × 160 × 160 mm</dd><dt>Plateau tournant</dt><dd>Ø 100 mm</dd><dt>Charge max.</dt><dd>1 kg</dd><dt>Avec socle motorisé</dt><dd>180 × 180 mm</dd></dl></div>
+        <div class="size" style="border:2px solid var(--ink)"><span class="sz">M</span><p class="muted">La taille de lancement, la plus polyvalente</p><dl><dt>Boîte carrée</dt><dd>240 × 240 × 240 mm</dd><dt>Plateau tournant</dt><dd>Ø 160 mm</dd><dt>Charge max.</dt><dd>2 kg</dd><dt>Avec socle motorisé</dt><dd>260 × 260 mm</dd></dl></div>
+        <div class="size"><span class="sz">L</span><p class="muted">Boîtiers, pièces de meuble, outillage</p><dl><dt>Boîte carrée</dt><dd>360 × 360 × 360 mm</dd><dt>Plateau tournant</dt><dd>Ø 250 mm</dd><dt>Charge max.</dt><dd>5 kg</dd><dt>Avec socle motorisé</dt><dd>380 × 380 mm</dd></dl></div>
+      </div>
+      <div class="kit-note"><span class="pill pill-plain">Starter manuel : 49 à 79 € (estimation)</span><span class="pill pill-plain">Sans kit : mires PDF à imprimer en A4 ou A3</span><span class="pill pill-plain">Module bras</span><span class="pill pill-plain">Module lumière</span><span class="pill pill-plain">Version motorisée : campagne Kickstarter envisagée</span></div>
+    </div>
+  </section>
+
+  <section class="section waitlist" id="s-liste">
+    <div class="wrap waitlist-grid">
+      <div style="display:grid;gap:1rem">
+        <p class="eyebrow" style="color:inherit;opacity:.7">Liste d'attente</p>
+        <h2>Soyez parmi les premiers à mesurer avec Mire</h2>
+        <p class="muted">Nous ouvrons l'app par vagues. Les inscrits reçoivent les mires, l'accès bêta et l'annonce du kit avant tout le monde. Un e-mail par étape, pas plus.</p>
+      </div>
+      <div>
+        <form class="wl-form" id="wl-form" novalidate>
+          <div class="field"><label for="wl-email">Adresse e-mail</label><input id="wl-email" type="email" placeholder="prenom@exemple.fr" autocomplete="email" required></div>
+          <div class="field"><span class="label" id="wl-int">Ce qui vous intéresse</span>
+            <div class="chips" role="group" aria-labelledby="wl-int">
+              <label class="chip"><input type="checkbox" name="interest" value="app" checked><span>L'app et les modèles</span></label>
+              <label class="chip"><input type="checkbox" name="interest" value="claude"><span>Le connecteur Claude</span></label>
+              <label class="chip"><input type="checkbox" name="interest" value="kit_S"><span>Kit S</span></label>
+              <label class="chip"><input type="checkbox" name="interest" value="kit_M"><span>Kit M</span></label>
+              <label class="chip"><input type="checkbox" name="interest" value="kit_L"><span>Kit L</span></label>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="wl-ks"><span>Prévenez-moi au lancement du Kickstarter de la version motorisée.</span></label>
+          <label class="check"><input type="checkbox" id="wl-rgpd"><span>J'accepte de recevoir des e-mails sur Mire. Désinscription en un clic, adresse jamais revendue.</span></label>
+          <p id="wl-err" style="color:var(--danger);font-size:.8rem" role="alert" hidden></p>
+          <button class="btn btn-primary" type="submit">M'inscrire</button>
+        </form>
+        <div class="wl-form wl-done" id="wl-done" hidden>
+          <h3>C'est noté.</h3>
+          <p>Vous recevrez le premier e-mail à <b class="mono" id="wl-done-mail"></b> à l'ouverture de la bêta.</p>
+          <p class="muted" style="font-size:.8rem">En attendant, les mires PDF sont déjà dans le dépôt du projet.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="s-faq">
+    <div class="wrap" style="max-width:860px">
+      <div class="section-head"><p class="eyebrow">Questions</p><h2>Questions fréquentes</h2></div>
+      <div class="faq">
+        <details><summary>Faut-il savoir utiliser un logiciel de CAO ?</summary><p>Non. L'app génère le fichier STEP (ouvrable dans Fusion 360, SolidWorks, Onshape, FreeCAD) et le STL prêt à imprimer. Le connecteur Claude est une option pour ceux qui veulent piloter Fusion 360 eux-mêmes.</p></details>
+        <details><summary>Quelle précision attendre ?</summary><p>Chaque cote est donnée avec sa marge d'erreur, calculée à partir des photos. Elle dépend de la taille de la pièce, du nombre de vues et de la mire : une mire imprimée chez soi est moins précise que le fond calibré du kit. Les chiffres définitifs seront publiés après les tests de la bêta.</p></details>
+        <details><summary>Où vont mes photos ?</summary><p>En Pro, elles sont chiffrées, hébergées dans l'Union européenne et effacées après la durée de conservation choisie. En Gratuit, ou si vous préférez, tout reste sur votre téléphone et part en zip.</p></details>
+        <details><summary>Ça marche avec quels téléphones ?</summary><p>Tout téléphone récent avec un appareil photo correct. Le support du kit tient les iPhone en MagSafe et les autres par une pince.</p></details>
+        <details><summary>Comment Claude accède-t-il à mes projets ?</summary><p>Vous ajoutez le connecteur Mire dans Claude, puis vous l'autorisez depuis votre compte. Claude peut lire vos projets et lancer les mesures, jamais supprimer quoi que ce soit. Vous révoquez l'accès en un clic dans l'espace client.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap"><span>Mire est un nom provisoire. Fusion 360 est une marque d'Autodesk ; Claude est un assistant d'Anthropic. Mire n'est affilié à aucun des deux.</span><span><a href="#projets">Espace client</a> · <a href="#liste">Liste d'attente</a></span></div>
+  </footer>
+</div>
+
+<div id="app" hidden></div>
+
+<script src="js/render.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<!--ARTIFACT-END-->
+</body>
+</html>
