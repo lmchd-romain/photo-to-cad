@@ -1,0 +1,172 @@
+"""Plaques PVC 2440 × 1220 : fichiers d'impression (avec bord perdu et trait de coupe) et de découpe CNC calés.
+
+Les trois panneaux de 1 m de la boîte sont imprimés à plat, sans marge, sur des plaques de 2440 × 1220, puis
+détourés à la CNC. Deux plaques :
+  - plaque 1, recto verso : dessous (panneau d'orientation) à gauche, mur de côté à droite ;
+  - plaque 2, recto seul : mur arrière à gauche, le reste de la plaque est libre.
+
+Repère commun impression / découpe : origine au coin bas-gauche de la plaque vue côté recto, X le long des
+2440 mm, Y le long des 1220 mm, mm. Les panneaux sont centrés en hauteur et s'arrêtent à ECART mm de l'axe
+vertical de la plaque. Le verso se retourne autour de cet axe vertical (gauche <-> droite, le bas reste en bas) :
+il est dessiné vu de son côté, donc en miroir des positions du recto, et chaque panneau garde le même bord en bas.
+
+Sorties (dossier plaques/) :
+  plaque{1,2}_impression.pdf : page = la plaque entière ; visuels avec BORD_PERDU mm de bord perdu, trait de coupe
+      rouge (couleur d'accompagnement « CutContour », 0,5 pt, en surimpression), contour de la plaque en gris fin,
+      cibles de calage noires Ø 10 mm dans les chutes, petite étiquette dans la chute ;
+  plaque{1,2}_decoupe.dxf / .svg : mêmes coordonnées ; calques DECOUPE (carrés de 1000), CIBLES (centres des
+      cibles, à ne pas usiner sauf pointage), PLAQUE (contour 2440 × 1220, à ne pas usiner) ;
+  plaques_apercu.png (assemblé à part à partir des PDF) : les plaques dessinées avec leurs panneaux.
+"""
+from pathlib import Path
+
+from reportlab.lib.colors import CMYKColorSep, HexColor, black, white
+from reportlab.pdfgen import canvas
+
+from boite_pvc import FACES_MUR, IDS
+from feuilles_orientation import FORMATS, M, page
+
+ICI = Path(__file__).parent
+SORTIE = ICI / "plaques"
+PW, PH = 2440.0, 1220.0          # plaque PVC
+L = 1000.0                       # panneau
+ECART = 20.0                     # du bord intérieur de chaque panneau à l'axe vertical de la plaque
+BORD_PERDU = 5.0
+Y0 = (PH - L) / 2                # 110 : panneaux centrés en hauteur
+X_GAUCHE = PW / 2 - ECART - L    # 200
+X_DROITE = PW / 2 + ECART        # 1240
+COUPE = CMYKColorSep(0, 1, 1, 0, spotName="CutContour")   # rouge, couleur d'accompagnement des RIP de découpe
+# cibles de calage (centres, repère recto), dans les chutes ; la 5e casse la symétrie pour repérer le sens
+CIBLES = [(100, 55), (PW - 100, 55), (100, PH - 55), (PW - 100, PH - 55), (330, PH - 55)]
+CIBLE_D = 10.0
+
+# panneaux posés sur chaque plaque : (nom, x du bord gauche côté recto, page à dessiner au recto, au verso)
+PLAQUES = {
+    "plaque1": {"recto_verso": True, "panneaux": [
+        ("dessous", X_GAUCHE, ("dessous", "recto"), ("dessous", "verso")),
+        ("mur de côté", X_DROITE, ("mur", "gauche"), ("mur", "droite"))]},
+    "plaque2": {"recto_verso": False, "panneaux": [
+        ("mur arrière", X_GAUCHE, ("mur", "arriere"), None)]},
+}
+
+
+def dessiner(c, quoi):
+    F = FORMATS["1m"]
+    genre, cote = quoi
+    if genre == "dessous":
+        page(c, F, cote, fin=False)
+    else:
+        page(c, F, cote, pose=FACES_MUR[cote], ids=IDS[cote], fin=False)
+
+
+def panneau(c, nom_form, quoi, x0, y0):
+    """Le panneau posé en (x0, y0), avec un bord perdu obtenu en reflétant ses bords (dessiné 9 fois, découpé
+    par des masques ; pas de Form XObject : reportlab n'y range pas les transparences)."""
+    b = BORD_PERDU
+    # (zone de bord perdu, symétrie en x, en y) : 4 bords et 4 coins reflétés, puis le panneau lui-même
+    for sx in (-1, 0, 1):
+        for sy in (-1, 0, 1):
+            c.saveState()
+            zx = {-1: (x0 - b, b), 0: (x0, L), 1: (x0 + L, b)}[sx]
+            zy = {-1: (y0 - b, b), 0: (y0, L), 1: (y0 + L, b)}[sy]
+            p = c.beginPath()
+            p.rect(M(zx[0]), M(zy[0]), M(zx[1]), M(zy[1]))
+            c.clipPath(p, stroke=0, fill=0)
+            # u -> x0 - u à gauche, x0 + 2L - u à droite, x0 + u au milieu (idem en y)
+            tx = {-1: x0, 0: x0, 1: x0 + 2 * L}[sx]
+            ty = {-1: y0, 0: y0, 1: y0 + 2 * L}[sy]
+            c.translate(M(tx), M(ty))
+            c.scale(-1 if sx else 1, -1 if sy else 1)
+            dessiner(c, quoi)
+            c.restoreState()
+
+
+def face_plaque(c, nom, face, panneaux, miroir):
+    c.setPageSize((M(PW), M(PH)))
+    X = (lambda x, w=0: PW - x - w) if miroir else (lambda x, w=0: x)
+    for i, (titre, x, quoi_r, quoi_v) in enumerate(panneaux):
+        quoi = quoi_v if miroir else quoi_r
+        panneau(c, f"{nom}_{face}_{i}", quoi, X(x, L), Y0)
+    # trait de coupe rouge
+    c.saveState()
+    c.setStrokeColor(COUPE)
+    c.setStrokeOverprint(True)
+    c.setLineWidth(0.5)
+    for _, x, *_ in panneaux:
+        c.rect(M(X(x, L)), M(Y0), M(L), M(L), stroke=1, fill=0)
+    c.restoreState()
+    # contour de la plaque et cibles de calage
+    c.setStrokeColor(HexColor("#9a9a9a"))
+    c.setLineWidth(0.3)
+    c.rect(0, 0, M(PW), M(PH), stroke=1, fill=0)
+    for cx, cy in CIBLES:
+        cx = X(cx)
+        c.setFillColor(black)
+        c.circle(M(cx), M(cy), M(CIBLE_D / 2), stroke=0, fill=1)
+        c.setStrokeColor(white)
+        c.setLineWidth(0.4)
+        c.line(M(cx - 3), M(cy), M(cx + 3), M(cy))
+        c.line(M(cx), M(cy - 3), M(cx), M(cy + 3))
+    # étiquette dans la chute du bas, entre les cibles
+    c.setFillColor(HexColor("#555555"))
+    c.setFont("Helvetica", 28)
+    noms = " + ".join(t for t, *_ in panneaux)
+    c.drawCentredString(M(PW / 2), M(45), f"{nom.replace('plaque', 'Plaque ')} · {face.upper()} · {noms} · "
+                        f"PVC {PW:.0f} × {PH:.0f} · bord perdu {BORD_PERDU:.0f} mm · coupe = rouge CutContour")
+    c.showPage()
+
+
+def dxf(chemin, panneaux):
+    lignes = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
+              "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", "3"]
+    for nom, coul in (("DECOUPE", 1), ("CIBLES", 5), ("PLAQUE", 8)):
+        lignes += ["0", "LAYER", "2", nom, "70", "0", "62", str(coul), "6", "CONTINUOUS"]
+    lignes += ["0", "ENDTAB", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"]
+
+    def carre(calque, x, y, w, h):
+        pts = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+        out = ["0", "POLYLINE", "8", calque, "66", "1", "70", "1", "10", "0", "20", "0", "30", "0"]
+        for px, py in pts:
+            out += ["0", "VERTEX", "8", calque, "10", f"{px:.3f}", "20", f"{py:.3f}", "30", "0"]
+        return out + ["0", "SEQEND", "8", calque]
+
+    for _, x, *_ in panneaux:
+        lignes += carre("DECOUPE", x, Y0, L, L)
+    for cx, cy in CIBLES:
+        lignes += ["0", "CIRCLE", "8", "CIBLES", "10", f"{cx:.3f}", "20", f"{cy:.3f}", "30", "0", "40", f"{CIBLE_D / 2:.3f}"]
+        lignes += ["0", "POINT", "8", "CIBLES", "10", f"{cx:.3f}", "20", f"{cy:.3f}", "30", "0"]
+    lignes += carre("PLAQUE", 0, 0, PW, PH)
+    lignes += ["0", "ENDSEC", "0", "EOF"]
+    chemin.write_text("\n".join(lignes) + "\n")
+
+
+def svg(chemin, panneaux):
+    def y(v):
+        return PH - v   # SVG : Y vers le bas
+    el = [f'<rect id="plaque" x="0" y="0" width="{PW:g}" height="{PH:g}" fill="none" stroke="#9a9a9a" stroke-width="0.5"/>']
+    for titre, x, *_ in panneaux:
+        el.append(f'<rect class="decoupe" x="{x:g}" y="{y(Y0 + L):g}" width="{L:g}" height="{L:g}" fill="none" '
+                  f'stroke="#ff0000" stroke-width="0.2"><title>{titre}</title></rect>')
+    for cx, cy in CIBLES:
+        el.append(f'<circle class="cible" cx="{cx:g}" cy="{y(cy):g}" r="{CIBLE_D / 2:g}" fill="none" stroke="#0000ff" stroke-width="0.2"/>')
+    chemin.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{PW:g}mm" height="{PH:g}mm" '
+                      f'viewBox="0 0 {PW:g} {PH:g}">\n<!-- origine du fichier DXF : coin bas-gauche de la plaque, côté recto -->\n'
+                      + "\n".join(el) + "\n</svg>\n")
+
+
+def main():
+    SORTIE.mkdir(exist_ok=True)
+    for nom, P in PLAQUES.items():
+        c = canvas.Canvas(str(SORTIE / f"{nom}_impression.pdf"), pagesize=(M(PW), M(PH)))
+        c.setTitle(f"{nom} - impression PVC {PW:.0f} x {PH:.0f}")
+        face_plaque(c, nom, "recto", P["panneaux"], False)
+        if P["recto_verso"]:
+            face_plaque(c, nom, "verso", P["panneaux"], True)
+        c.save()
+        dxf(SORTIE / f"{nom}_decoupe.dxf", P["panneaux"])
+        svg(SORTIE / f"{nom}_decoupe.svg", P["panneaux"])
+        print(nom)
+
+
+if __name__ == "__main__":
+    main()

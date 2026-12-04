@@ -135,7 +135,7 @@ def polygone(c, pts, couleur, alpha):
     c.setFillAlpha(1)
 
 
-def page(c, F, cote, pose=None, ids=None, pied=None):
+def page(c, F, cote, pose=None, ids=None, pied=None, fin=True):
     """Une face imprimée : carré central + 4 bandes. pose = faces au centre, devant (bas de page), fond (haut), gauche, droite."""
     pose = pose or FACES_IMPRIMEES[cote]
     ids = ids or F["ids"][cote]
@@ -226,7 +226,8 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
             texte(c, B["x"] + demi, B["y"] + B["ep"] + 4, f"{B['long']:.0f} mm", B["fs"], INK, "Helvetica")
             barres.append({"from_mm": [B["x"] - cx, B["y"] + B["ep"] / 2 - cy], "to_mm": [B["x"] + B["long"] - cx, B["y"] + B["ep"] / 2 - cy], "length_mm": B["long"]})
     # pas de texte de pied ni de numéro sous les marqueurs (demande de Romain) : le programme lit le code lui-même
-    c.showPage()
+    if fin:
+        c.showPage()
     return {"side": cote, "pose": pose.get("pose"), "object_to_sheet": pose.get("object_to_sheet"),
             "faces": {"centre": pose["centre"], "devant (côté photographe, -Y)": pose["devant"],
                       "fond (+Y)": pose["fond"], "gauche (-X)": pose["gauche"], "droite (+X)": pose["droite"]},

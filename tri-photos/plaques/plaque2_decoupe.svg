@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2440mm" height="1220mm" viewBox="0 0 2440 1220">
+<!-- origine du fichier DXF : coin bas-gauche de la plaque, côté recto -->
+<rect id="plaque" x="0" y="0" width="2440" height="1220" fill="none" stroke="#9a9a9a" stroke-width="0.5"/>
+<rect class="decoupe" x="200" y="110" width="1000" height="1000" fill="none" stroke="#ff0000" stroke-width="0.2"><title>mur arrière</title></rect>
+<circle class="cible" cx="100" cy="1165" r="5" fill="none" stroke="#0000ff" stroke-width="0.2"/>
+<circle class="cible" cx="2340" cy="1165" r="5" fill="none" stroke="#0000ff" stroke-width="0.2"/>
+<circle class="cible" cx="100" cy="55" r="5" fill="none" stroke="#0000ff" stroke-width="0.2"/>
+<circle class="cible" cx="2340" cy="55" r="5" fill="none" stroke="#0000ff" stroke-width="0.2"/>
+<circle class="cible" cx="330" cy="55" r="5" fill="none" stroke="#0000ff" stroke-width="0.2"/>
+</svg>

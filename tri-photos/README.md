@@ -41,3 +41,16 @@ droite 88, 89, 98, 99. Les textes des feuilles se lisent depuis le côté qu'ils
 
 Panneaux 1 m (dessous et murs) : carré central de 700 mm, bandes de 150 mm jusqu'au bord (les couleurs se rejoignent
 aux jonctions de la boîte), réglets 0-700 mm dans les bandes (servent aussi de contrôle d'impression), repères dans les coins.
+
+## Plaques PVC 2440 × 1220 (impression + découpe CNC)
+
+`python3 plaques_pvc.py` refait le dossier `plaques/` : les trois panneaux de la boîte imprimés sans marge sur deux
+plaques de 2440 × 1220, puis détourés à la CNC.
+
+- Plaque 1, recto verso : dessous à gauche, mur de côté à droite (au verso, retourné gauche-droite, les places
+  s'inversent). Plaque 2 : mur arrière à gauche, recto seul.
+- Panneaux centrés en hauteur (110 mm de chute en haut et en bas), bord intérieur à 20 mm de l'axe de la plaque.
+- `plaqueN_impression.pdf` : bord perdu 5 mm, trait de coupe rouge en couleur d'accompagnement « CutContour »,
+  5 cibles noires Ø 10 mm dans les chutes (la 5e donne le sens), contour de la plaque.
+- `plaqueN_decoupe.dxf` / `.svg` : mêmes coordonnées (origine coin bas-gauche, côté recto, mm). Calques DECOUPE,
+  CIBLES (ne pas usiner), PLAQUE (ne pas usiner).
