@@ -101,14 +101,14 @@ def texte(c, x, y, s, size, color=INK, font="Helvetica-Bold", ancre="c", rot=0):
     c.restoreState()
 
 
-def regle(c, x0, y0, longueur, vertical, sens, fs, t10, pas=10):
+def regle(c, x0, y0, longueur, vertical, sens, fs, t10, pas=10, coul=INK):
     """Réglet ; sens = 1 traits vers le haut/la droite, -1 vers le bas/la gauche.
 
     pas = 10 : graduations au mm, chiffres tous les 10 mm (A3).
     pas = 50 : gros réglet pour impression grand format : traits tous les 10 mm, trait long et chiffre tous les
     50 mm (chaque chiffre est au bout de son trait long).
     Les chiffres se lisent depuis le bord où est le réglet (pied des chiffres vers ce bord)."""
-    c.setStrokeColor(INK)
+    c.setStrokeColor(coul)
     gros = pas > 10
     for k in range(0, int(longueur) + 1, 10 if gros else 1):
         if gros:
@@ -122,12 +122,12 @@ def regle(c, x0, y0, longueur, vertical, sens, fs, t10, pas=10):
         if vertical:
             c.line(M(x0), M(y0 + k), M(x0 + t), M(y0 + k))
             if num:
-                texte(c, x0 + t + sens * 2, y0 + k, str(k), fs, font="Helvetica-Bold" if gros else "Helvetica",
+                texte(c, x0 + t + sens * 2, y0 + k, str(k), fs, coul, font="Helvetica-Bold" if gros else "Helvetica",
                       rot=-90 if sens > 0 else 90)
         else:
             c.line(M(x0 + k), M(y0), M(x0 + k), M(y0 + t))
             if num:
-                texte(c, x0 + k, y0 + t + sens * 2, str(k), fs, font="Helvetica-Bold" if gros else "Helvetica",
+                texte(c, x0 + k, y0 + t + sens * 2, str(k), fs, coul, font="Helvetica-Bold" if gros else "Helvetica",
                       rot=0 if sens > 0 else 180)
     c.setLineWidth(3 if gros else 0.5)
     if vertical:
@@ -240,7 +240,10 @@ def page(c, F, cote, pose=None, ids=None, pied=None, fin=True):
         texte(c, cx + sx * r, cy + sy * r, lab, F["coin_pt"], INK, "Helvetica-Bold", rot=rot)
     # réglets
     for x0, y0, lg, vert, sens in F["regles"]:
-        regle(c, x0, y0, lg, vert, sens, F["regle_fs"], F["regle_t"], F.get("regle_pas", 10))
+        # même couleur que le nom de la bande : blanc sur couleur pleine, encre sur le jaune
+        place = ("gauche" if x0 < cx else "droite") if vert else ("devant" if y0 < cy else "fond")
+        regle(c, x0, y0, lg, vert, sens, F["regle_fs"], F["regle_t"], F.get("regle_pas", 10),
+              nom_coul(pose[place]) if F.get("plein") else INK)
     # marqueurs
     marqueurs = []
     mk = F["mark"]
