@@ -4,19 +4,18 @@ Les trois panneaux de 1 m de la boîte sont imprimés à plat, sans marge, sur d
 détourés à la CNC. Deux plaques :
   - plaque 1 : dessous (panneau d'orientation) à gauche, mur de côté (côté gauche de la boîte) à droite ;
     (recto seul pour l'instant : passer recto_verso à True pour imprimer aussi les versos)
-  - plaque 2 : mur arrière à gauche, le reste de la plaque est libre.
+  - plaque 2 : mur arrière en bas à droite, le reste de la plaque est libre.
 
 Repère commun impression / découpe : origine au coin bas-gauche de la plaque vue côté recto, X le long des
-2440 mm, Y le long des 1220 mm, mm. Les panneaux sont centrés en hauteur et s'arrêtent à ECART mm de l'axe
-vertical de la plaque. Le verso se retourne autour de cet axe vertical (gauche <-> droite, le bas reste en bas) :
+2440 mm, Y le long des 1220 mm, mm. Les panneaux sont calés en bas à droite, à MARGE mm des bords, ECART mm
+entre eux ; la découpe se cale sur ce coin. Le verso se retourne autour de cet axe vertical (gauche <-> droite, le bas reste en bas) :
 il est dessiné vu de son côté, donc en miroir des positions du recto, et chaque panneau garde le même bord en bas.
 
 Sorties (dossier plaques/) :
   plaque{1,2}_impression.pdf : page = la plaque entière ; visuels avec BORD_PERDU mm de bord perdu, trait de coupe
-      rouge (couleur d'accompagnement « CutContour », 0,5 pt, en surimpression), contour de la plaque en gris fin,
-      cibles de calage noires Ø 10 mm dans les chutes, petite étiquette dans la chute ;
-  plaque{1,2}_decoupe.dxf / .svg : mêmes coordonnées ; calques DECOUPE (carrés de 1000), CIBLES (centres des
-      cibles, à ne pas usiner sauf pointage), PLAQUE (contour 2440 × 1220, à ne pas usiner) ;
+      rouge (couleur d'accompagnement « CutContour », 0,5 pt, en surimpression) ; rien d'autre (ni contour,
+      ni cible, ni texte) ;
+  plaque{1,2}_decoupe.dxf / .svg : mêmes coordonnées ; calques DECOUPE (carrés de 1000), PLAQUE (contour 2440 × 1220, à ne pas usiner) ;
   plaques_apercu.png (assemblé à part à partir des PDF) : les plaques dessinées avec leurs panneaux.
 """
 from pathlib import Path
@@ -31,14 +30,14 @@ ICI = Path(__file__).parent
 SORTIE = ICI / "plaques"
 PW, PH = 2440.0, 1220.0          # plaque PVC
 L = 1000.0                       # panneau
-ECART = 20.0                     # du bord intérieur de chaque panneau à l'axe vertical de la plaque
+MARGE = 20.0                     # des panneaux aux bords droit et bas de la plaque
+ECART = 40.0                     # entre deux panneaux
 BORD_PERDU = 5.0
-Y0 = (PH - L) / 2                # 110 : panneaux centrés en hauteur
-X_GAUCHE = PW / 2 - ECART - L    # 200
-X_DROITE = PW / 2 + ECART        # 1240
+Y0 = MARGE                       # panneaux calés en bas à droite de la plaque
+X_DROITE = PW - MARGE - L        # 1420
+X_GAUCHE = X_DROITE - ECART - L  # 380
 COUPE = CMYKColorSep(0, 1, 1, 0, spotName="CutContour")   # rouge, couleur d'accompagnement des RIP de découpe
-# cibles de calage (centres, repère recto), dans les chutes ; la 5e casse la symétrie pour repérer le sens
-CIBLES = [(100, 55), (PW - 100, 55), (100, PH - 55), (PW - 100, PH - 55), (330, PH - 55)]
+CIBLES = []                      # pas de cibles imprimées : la découpe se cale sur le coin bas-droit de la plaque
 CIBLE_D = 10.0
 
 # panneaux posés sur chaque plaque : (nom, x du bord gauche côté recto, page à dessiner au recto, au verso)
@@ -47,7 +46,7 @@ PLAQUES = {
         ("dessous", X_GAUCHE, ("dessous", "recto"), ("dessous", "verso")),
         ("mur de côté", X_DROITE, ("mur", "gauche"), ("mur", "droite"))]},
     "plaque2": {"recto_verso": False, "panneaux": [
-        ("mur arrière", X_GAUCHE, ("mur", "arriere"), None)]},
+        ("mur arrière", X_DROITE, ("mur", "arriere"), None)]},
 }
 
 
@@ -96,24 +95,7 @@ def face_plaque(c, nom, face, panneaux, miroir):
     for _, x, *_ in panneaux:
         c.rect(M(X(x, L)), M(Y0), M(L), M(L), stroke=1, fill=0)
     c.restoreState()
-    # contour de la plaque et cibles de calage
-    c.setStrokeColor(HexColor("#9a9a9a"))
-    c.setLineWidth(0.3)
-    c.rect(0, 0, M(PW), M(PH), stroke=1, fill=0)
-    for cx, cy in CIBLES:
-        cx = X(cx)
-        c.setFillColor(black)
-        c.circle(M(cx), M(cy), M(CIBLE_D / 2), stroke=0, fill=1)
-        c.setStrokeColor(white)
-        c.setLineWidth(0.4)
-        c.line(M(cx - 3), M(cy), M(cx + 3), M(cy))
-        c.line(M(cx), M(cy - 3), M(cx), M(cy + 3))
-    # étiquette dans la chute du bas, entre les cibles
-    c.setFillColor(HexColor("#555555"))
-    c.setFont("Helvetica", 28)
-    noms = " + ".join(t for t, *_ in panneaux)
-    c.drawCentredString(M(PW / 2), M(45), f"{nom.replace('plaque', 'Plaque ')} · {face.upper()} · {noms} · "
-                        f"PVC {PW:.0f} × {PH:.0f} · bord perdu {BORD_PERDU:.0f} mm · coupe = rouge CutContour")
+    # rien d'autre sur la plaque : ni contour, ni cible, ni texte (Romain, 2026-12-04)
     c.showPage()
 
 

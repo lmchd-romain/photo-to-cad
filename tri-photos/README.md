@@ -49,8 +49,8 @@ plaques de 2440 × 1220, puis détourés à la CNC.
 
 - Plaque 1 : dessous à gauche, mur de côté (côté gauche) à droite. Plaque 2 : mur arrière à gauche. Recto seul pour
   l'instant (`recto_verso` dans `PLAQUES` pour ajouter les versos).
-- Panneaux centrés en hauteur (110 mm de chute en haut et en bas), bord intérieur à 20 mm de l'axe de la plaque.
+- Panneaux calés en bas à droite de la plaque, à 20 mm des bords, 40 mm entre eux ; la découpe se cale sur ce coin.
 - `plaqueN_impression.pdf` : bord perdu 5 mm, trait de coupe rouge en couleur d'accompagnement « CutContour »,
-  5 cibles noires Ø 10 mm dans les chutes (la 5e donne le sens), contour de la plaque.
-- `plaqueN_decoupe.dxf` / `.svg` : mêmes coordonnées (origine coin bas-gauche, côté recto, mm). Calques DECOUPE,
-  CIBLES (ne pas usiner), PLAQUE (ne pas usiner).
+  rien d'autre (ni contour, ni cible, ni texte).
+- `plaqueN_decoupe.dxf` / `.svg` : mêmes coordonnées (origine coin bas-gauche, côté recto, mm). Calques DECOUPE et
+  PLAQUE (contour, à ne pas usiner).
