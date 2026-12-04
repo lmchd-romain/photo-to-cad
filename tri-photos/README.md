@@ -39,8 +39,8 @@ dessous, X droite, Y fond, Z haut). Assemblage supposé : murs posés au sol con
 l'extérieur ; `pvc_thickness_mm` (3 mm par défaut) est à mesurer. Marqueurs : arrière 72-75, gauche 76-79,
 droite 88, 89, 98, 99. Les textes des feuilles se lisent depuis le côté qu'ils nomment.
 
-Panneaux 1 m (dessous et murs) : carré central de 700 mm, bandes de 150 mm jusqu'au bord (les couleurs se rejoignent
-aux jonctions de la boîte), réglets 0-700 mm dans les bandes (servent aussi de contrôle d'impression), repères dans les coins.
+Panneaux 1 m (dessous et murs) : carré central blanc de 800 mm, bandes de 100 mm jusqu'au bord (les couleurs se rejoignent
+aux jonctions de la boîte), réglets 0-800 mm dans les bandes (servent aussi de contrôle d'impression), repères de 64 mm dans les coins.
 
 ## Plaques PVC 2440 × 1220 (impression + découpe CNC)
 

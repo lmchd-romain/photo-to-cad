@@ -55,13 +55,13 @@ FORMATS = {
            "barre": {"x": 400, "y": 100, "long": 100, "ep": 4, "vertical": True, "fs": 7},
            "pied_fs": 6, "titre": "feuille d'orientation A3"},
     # 1 m : bandes jusqu'au bord, réglets et repères dans les bandes -> carré central de 700 mm
-    "1m": {"fichier": "panneau_orientation_1m", "W": 1000.0, "H": 1000.0, "cx": 500.0, "cy": 500.0, "zone": 700.0,
-           "bande": 150.0, "plein": True, "nom_centre": 55.0, "mark": 80.0, "nom_pt": 110, "coin_pt": 28,
+    "1m": {"fichier": "panneau_orientation_1m", "W": 1000.0, "H": 1000.0, "cx": 500.0, "cy": 500.0, "zone": 800.0,
+           "bande": 100.0, "plein": True, "nom_centre": 26.0, "mark": 64.0, "marge_mk": 6.0, "nom_pt": 72, "coin_pt": 28,
            "centre_pt": 40, "grille_forte": 50,
            "ids": {"recto": [94, 95, 96, 97], "verso": [84, 85, 86, 87]},
-           "marques": [(22, 898), (898, 898), (22, 22), (898, 22)],
-           "regles": [(150, 8, 700, False, 1), (150, 992, 700, False, -1), (8, 150, 700, True, 1),
-                      (992, 150, 700, True, -1)], "regle_fs": 36, "regle_t": 12, "regle_pas": 50,
+           "marques": [(14, 922), (922, 922), (14, 14), (922, 14)],
+           "regles": [(100, 8, 800, False, 1), (100, 992, 800, False, -1), (8, 100, 800, True, 1),
+                      (992, 100, 800, True, -1)], "regle_fs": 32, "regle_t": 10, "regle_pas": 50,
            "pied_fs": 14, "titre": "panneau d'orientation 1 m"},
 }
 
@@ -247,7 +247,8 @@ def page(c, F, cote, pose=None, ids=None, pied=None, fin=True):
     for i, (x, y) in zip(ids, F["marques"]):
         if F.get("plein"):                    # marge blanche autour du repère, posé dans le coin coloré
             c.setFillColor(white)
-            c.rect(M(x - 12), M(y - 12), M(mk + 24), M(mk + 24), stroke=0, fill=1)
+            e = F.get("marge_mk", 12)
+            c.rect(M(x - e), M(y - e), M(mk + 2 * e), M(mk + 2 * e), stroke=0, fill=1)
         c.drawImage(marker_png(i), M(x), M(y), M(mk), M(mk))
         marqueurs.append({"id": i, "size_mm": mk, "center_mm": [round(x + mk / 2 - cx, 2), round(y + mk / 2 - cy, 2), 0.0],
                           "corners_mm": [[round(x - cx, 2), round(y + mk - cy, 2), 0.0],
