@@ -47,8 +47,8 @@ aux jonctions de la boîte), réglets 0-700 mm dans les bandes (servent aussi de
 `python3 plaques_pvc.py` refait le dossier `plaques/` : les trois panneaux de la boîte imprimés sans marge sur deux
 plaques de 2440 × 1220, puis détourés à la CNC.
 
-- Plaque 1, recto verso : dessous à gauche, mur de côté à droite (au verso, retourné gauche-droite, les places
-  s'inversent). Plaque 2 : mur arrière à gauche, recto seul.
+- Plaque 1 : dessous à gauche, mur de côté (côté gauche) à droite. Plaque 2 : mur arrière à gauche. Recto seul pour
+  l'instant (`recto_verso` dans `PLAQUES` pour ajouter les versos).
 - Panneaux centrés en hauteur (110 mm de chute en haut et en bas), bord intérieur à 20 mm de l'axe de la plaque.
 - `plaqueN_impression.pdf` : bord perdu 5 mm, trait de coupe rouge en couleur d'accompagnement « CutContour »,
   5 cibles noires Ø 10 mm dans les chutes (la 5e donne le sens), contour de la plaque.
