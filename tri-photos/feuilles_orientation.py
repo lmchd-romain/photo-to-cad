@@ -55,7 +55,7 @@ FORMATS = {
            "bande": 150.0, "plein": True, "nom_centre": 55.0, "mark": 80.0, "nom_pt": 110, "coin_pt": 28,
            "centre_pt": 40, "grille_forte": 50,
            "ids": {"recto": [94, 95, 96, 97], "verso": [84, 85, 86, 87]},
-           "marques": [(85, 885), (885, 885), (85, 85), (885, 85)],
+           "marques": [(22, 898), (898, 898), (22, 22), (898, 22)],
            "regles": [(150, 8, 700, False, 1), (150, 992, 700, False, -1), (8, 150, 700, True, 1),
                       (992, 150, 700, True, -1)], "regle_fs": 36, "regle_t": 12, "regle_pas": 50,
            "pied_fs": 14, "titre": "panneau d'orientation 1 m"},
@@ -198,7 +198,7 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
     for i, (x, y) in zip(ids, F["marques"]):
         if F.get("plein"):                    # marge blanche autour du repère, posé dans le coin coloré
             c.setFillColor(white)
-            c.rect(M(x - 15), M(y - 15), M(mk + 30), M(mk + 30), stroke=0, fill=1)
+            c.rect(M(x - 12), M(y - 12), M(mk + 24), M(mk + 24), stroke=0, fill=1)
         c.drawImage(marker_png(i), M(x), M(y), M(mk), M(mk))
         marqueurs.append({"id": i, "size_mm": mk, "center_mm": [round(x + mk / 2 - cx, 2), round(y + mk / 2 - cy, 2), 0.0],
                           "corners_mm": [[round(x - cx, 2), round(y + mk - cy, 2), 0.0],
