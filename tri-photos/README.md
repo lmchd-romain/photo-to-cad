@@ -53,3 +53,11 @@ aux jonctions de la boîte), réglets 0-800 mm dans les bandes (servent aussi de
 - Plaque 1 : dessous + mur de côté gauche. Plaque 2 : mur de côté droit + mur arrière.
 - `plaqueN_visuel.pdf` (CMJN, bord perdu 5 mm), `plaqueN_trait_coupe.pdf` / `.dxf` (trait rouge seul).
 - `plaqueN_usinage.dxf` : DECOUPE_DROITE, CHANFREIN_45, EMPREINTE (face arrière), CLAMEX, PLAQUE.
+
+## Boîte mélaminé 600 × 600 (STEP de Romain)
+
+`python3 boite_melamine.py` puis `python3 vue_melamine_3d.py` refont `melamine_60cm/` : un seul panneau à imprimer
+(1999 × 679) avec les 3 faces du STEP « 3 faces 600x600 » (mur de côté gauche 600 × 619, dessous 600 × 600, mur
+arrière 619 × 619), dessin de 600 × 600 (format « 60cm » de feuilles_orientation.py) sur la partie visible de
+chaque face, bandes prolongées sur les parties cachées et 20 mm de bord perdu. Visuel CMJN, trait de coupe PDF + DXF,
+marqueurs dans le repère de la boîte (JSON), vue 3D de contrôle.

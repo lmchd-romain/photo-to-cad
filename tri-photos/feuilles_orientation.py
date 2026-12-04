@@ -63,6 +63,15 @@ FORMATS = {
            "regles": [(100, 8, 800, False, 1), (100, 992, 800, False, -1), (8, 100, 800, True, 1),
                       (992, 100, 800, True, -1)], "regle_fs": 32, "regle_t": 10, "regle_pas": 50,
            "pied_fs": 14, "titre": "panneau d'orientation 1 m"},
+    # boîte en mélaminé 600 × 600 (Romain, 2026-12-04) : même mise en page à l'échelle 0,6
+    "60cm": {"fichier": "panneau_orientation_60cm", "W": 600.0, "H": 600.0, "cx": 300.0, "cy": 300.0, "zone": 460.0,
+             "bande": 70.0, "plein": True, "nom_centre": 20.0, "mark": 50.0, "marge_mk": 5.0, "nom_pt": 52, "coin_pt": 20,
+             "centre_pt": 30, "grille_forte": 50,
+             "ids": {"recto": [94, 95, 96, 97], "verso": [84, 85, 86, 87]},
+             "marques": [(10, 540), (540, 540), (10, 10), (540, 10)],
+             "regles": [(70, 6, 460, False, 1), (70, 594, 460, False, -1), (6, 70, 460, True, 1),
+                        (594, 70, 460, True, -1)], "regle_fs": 24, "regle_t": 8, "regle_pas": 50,
+             "pied_fs": 10, "titre": "panneau d'orientation 60 cm"},
 }
 
 
