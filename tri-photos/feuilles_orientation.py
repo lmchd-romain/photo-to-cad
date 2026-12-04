@@ -55,7 +55,7 @@ FORMATS = {
            "ids": {"recto": [94, 95, 96, 97], "verso": [84, 85, 86, 87]},
            "marques": [(20, 900), (900, 900), (20, 20), (900, 20)],
            "regles": [(200, 22, 600, False, 1), (200, 978, 600, False, -1), (22, 200, 600, True, 1),
-                      (978, 200, 600, True, -1)], "regle_fs": 14, "regle_t": 14,
+                      (978, 200, 600, True, -1)], "regle_fs": 34, "regle_t": 16, "regle_pas": 50,
            "barre": {"x": 240, "y": 172, "long": 200, "ep": 8, "vertical": False, "fs": 18},
            "pied_fs": 14, "titre": "panneau d'orientation 1 m"},
 }
@@ -81,21 +81,22 @@ def texte(c, x, y, s, size, color=INK, font="Helvetica-Bold", ancre="c", rot=0):
     c.restoreState()
 
 
-def regle(c, x0, y0, longueur, vertical, sens, fs, t10):
+def regle(c, x0, y0, longueur, vertical, sens, fs, t10, pas=10):
     """Réglet gradué en mm ; sens = 1 traits vers le haut/la droite, -1 vers le bas/la gauche."""
     c.setStrokeColor(INK)
+    lw10, lw1 = (1.6, 0.6) if pas > 10 else (0.35, 0.2)
     for k in range(int(longueur) + 1):
         t = sens * (t10 if k % 10 == 0 else t10 * 5 / 8 if k % 5 == 0 else t10 * 2.5 / 8)
-        c.setLineWidth(0.35 if k % 10 == 0 else 0.2)
+        c.setLineWidth(lw10 if k % 10 == 0 else lw1)
         # les chiffres se lisent depuis le bord où est le réglet (pied des chiffres vers ce bord)
         if vertical:
             c.line(M(x0), M(y0 + k), M(x0 + t), M(y0 + k))
-            if k % 10 == 0 and k:
-                texte(c, x0 + t + sens * 1.5, y0 + k, str(k), fs, font="Helvetica", rot=-90 if sens > 0 else 90)
+            if k % pas == 0 and k:
+                texte(c, x0 + t + sens * 1.5, y0 + k, str(k), fs, font="Helvetica-Bold" if pas > 10 else "Helvetica", rot=-90 if sens > 0 else 90)
         else:
             c.line(M(x0 + k), M(y0), M(x0 + k), M(y0 + t))
-            if k % 10 == 0 and k:
-                texte(c, x0 + k, y0 + t + sens * 1.5, str(k), fs, font="Helvetica", rot=0 if sens > 0 else 180)
+            if k % pas == 0 and k:
+                texte(c, x0 + k, y0 + t + sens * 1.5, str(k), fs, font="Helvetica-Bold" if pas > 10 else "Helvetica", rot=0 if sens > 0 else 180)
     c.setLineWidth(0.5)
     if vertical:
         c.line(M(x0), M(y0), M(x0), M(y0 + longueur))
@@ -150,8 +151,7 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
     c.setDash()
     c.setLineWidth(1 if F["zone"] < 300 else 2.5)
     c.rect(M(cx - h), M(cy - h), M(2 * h), M(2 * h), stroke=1, fill=0)
-    # noms : face au centre (petit, près du bord avant), puis les bandes
-    texte(c, cx, cy - h + F["centre_pt"] * 0.5, NOM[pose["centre"]], F["centre_pt"], HexColor(COUL[pose["centre"]]))
+    # noms des bandes (le centre se reconnaît à sa couleur ; l'objet le cache de toute façon)
     d = b * 0.42
     n = F["nom_pt"]
     texte(c, cx, cy - h - d - n * 0.13, NOM[pose["devant"]], n, HexColor(COUL[pose["devant"]]))
@@ -171,7 +171,7 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
         texte(c, cx + sx * r, cy + sy * r, lab, F["coin_pt"], INK, "Helvetica-Bold", rot=rot)
     # réglets
     for x0, y0, lg, vert, sens in F["regles"]:
-        regle(c, x0, y0, lg, vert, sens, F["regle_fs"], F["regle_t"])
+        regle(c, x0, y0, lg, vert, sens, F["regle_fs"], F["regle_t"], F.get("regle_pas", 10))
     # marqueurs
     marqueurs = []
     mk = F["mark"]
