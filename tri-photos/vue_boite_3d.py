@@ -1,6 +1,6 @@
 """Vue 3D de la boîte PVC montée (dessous + mur arrière + mur de côté), à partir des PDF d'impression.
 
-Usage : python3 vue_boite_3d.py [gauche|droite]  -> boite_pvc_3d_<côté>.png
+Usage : python3 vue_boite_3d.py [gauche|droite|deux]  (deux = les 4 faces : les deux murs de côté montés)  -> boite_pvc_3d_<côté>.png
 Repère de la boîte : X droite, Y fond, Z haut (mm), comme boite_pvc_1m.json.
 """
 import subprocess
@@ -41,7 +41,7 @@ def homographie(src, dst):
 
 def main(cote="gauche"):
     W, H, S = 1600, 1200, 2                          # image finale, suréchantillonnage
-    C = np.array([900.0 if cote == "gauche" else -900.0, -2300.0, 1500.0])
+    C = np.array([{"gauche": 900.0, "droite": -900.0}.get(cote, 0.0), -2300.0 if cote != "deux" else -2500.0, 1500.0])
     cible = np.array([0.0, 60.0, 400.0])
     f = 1950.0 * S
     toile = Image.new("RGB", (W * S, H * S), (238, 236, 232))
@@ -53,14 +53,13 @@ def main(cote="gauche"):
     ombre = ombre.filter(ImageFilter.GaussianBlur(40 * S))
     toile.paste((150, 146, 140), (0, 0), ombre)
 
-    x0, x1 = -500.0, 500.0
-    mur_x = x0 if cote == "gauche" else x1
+    G = [(-500, -500, 1000 - E), (-500, 500, 1000 - E), (-500, 500, -E), (-500, -500, -E)]
+    D = [(500, 500, 1000 - E), (500, -500, 1000 - E), (500, -500, -E), (500, 500, -E)]
     panneaux = [
         # (pdf, page, coins monde dans l'ordre haut-gauche, haut-droit, bas-droit, bas-gauche de la texture, luminosité)
         ("mur_arriere_1m.pdf", 1, [(-500, 500, 1000 - E), (500, 500, 1000 - E), (500, 500, -E), (-500, 500, -E)], 0.93),
-        ("mur_cote_1m.pdf", 1 if cote == "gauche" else 2,
-         [(mur_x, -500, 1000 - E), (mur_x, 500, 1000 - E), (mur_x, 500, -E), (mur_x, -500, -E)] if cote == "gauche" else
-         [(mur_x, 500, 1000 - E), (mur_x, -500, 1000 - E), (mur_x, -500, -E), (mur_x, 500, -E)], 0.86),
+    ] + ([("mur_cote_1m.pdf", 1, G, 0.86)] if cote in ("gauche", "deux") else []) \
+      + ([("mur_cote_1m.pdf", 2, D, 0.86)] if cote in ("droite", "deux") else []) + [
         ("panneau_orientation_1m.pdf", 1, [(-500, 500, 0), (500, 500, 0), (500, -500, 0), (-500, -500, 0)], 1.0),
     ]
     for pdf, page, coins, lum in panneaux:
