@@ -26,7 +26,7 @@ from reportlab.lib.colors import CMYKColorSep, HexColor, black, white
 from reportlab.pdfgen import canvas
 
 from boite_pvc import FACES_MUR, IDS
-from feuilles_orientation import FORMATS, M, page
+from feuilles_orientation import FORMATS, M, CanvasCMJN, page
 
 ICI = Path(__file__).parent
 SORTIE = ICI / "plaques"
@@ -94,9 +94,10 @@ def face_plaque(c, nom, face, panneaux, miroir, visuel=True, coupe=True):
         quoi = quoi_v if miroir else quoi_r
         panneau(c, f"{nom}_{face}_{i}", quoi, X(x, L), Y0)
     # trait de coupe rouge
-    c.saveState()
     if not coupe:
-        panneaux = []
+        c.showPage()
+        return
+    c.saveState()
     c.setStrokeColor(COUPE)
     c.setStrokeOverprint(True)
     c.setLineWidth(0.5)
@@ -154,7 +155,7 @@ def main():
     for nom, P in PLAQUES.items():
         # deux PDF de même format, superposables : le visuel seul (à imprimer) et le trait de coupe seul
         for suffixe, visuel, coupe in (("visuel", True, False), ("trait_coupe", False, True)):
-            c = canvas.Canvas(str(SORTIE / f"{nom}_{suffixe}.pdf"), pagesize=(M(PW), M(PH)))
+            c = CanvasCMJN(str(SORTIE / f"{nom}_{suffixe}.pdf"), pagesize=(M(PW), M(PH)))
             c.setTitle(f"{nom} - {suffixe.replace('_', ' ')} - PVC {PW:.0f} x {PH:.0f}")
             face_plaque(c, nom, "recto", P["panneaux"], False, visuel, coupe)
             if P["recto_verso"]:

@@ -15,8 +15,9 @@ import json
 from pathlib import Path
 
 import cv2
-from reportlab.lib.colors import HexColor, white
+from reportlab.lib.colors import CMYKColor, Color, HexColor, white
 from reportlab.lib.units import mm
+from PIL import Image
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
@@ -74,8 +75,10 @@ def M(v):
 
 def marker_png(i, px=600):
     d = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_5X5_100)
-    ok, buf = cv2.imencode(".png", cv2.aruco.generateImageMarker(d, i, px))
-    return ImageReader(io.BytesIO(buf.tobytes()))
+    g = Image.fromarray(cv2.aruco.generateImageMarker(d, i, px))
+    # en CMJN, noir = K seul (pour l'impression : aucun objet RVB ni niveaux de gris dans les PDF)
+    cmyk = Image.merge("CMYK", [Image.new("L", g.size, 0)] * 3 + [g.point(lambda v: 255 - v)])
+    return ImageReader(cmyk)
 
 
 def texte(c, x, y, s, size, color=INK, font="Helvetica-Bold", ancre="c", rot=0):
@@ -123,6 +126,33 @@ def regle(c, x0, y0, longueur, vertical, sens, fs, t10, pas=10):
         c.line(M(x0), M(y0), M(x0 + longueur), M(y0))
 
 
+def teinte(couleur, alpha):
+    """Couleur posée à alpha sur du blanc, en couleur opaque (#rrggbb)."""
+    h = couleur.lstrip("#")
+    return "#" + "".join(f"{round(255 - alpha * (255 - int(h[i:i + 2], 16))):02x}" for i in (0, 2, 4))
+
+
+def cmjn(col):
+    """RVB -> CMJN simple (sans profil ICC) ; les gris et le noir passent en noir seul (K)."""
+    if not hasattr(col, "rgb") or isinstance(col, CMYKColor):
+        return col
+    r, g, b = col.rgb()
+    k = 1 - max(r, g, b)
+    if max(r, g, b) - min(r, g, b) < 0.03:      # neutre : noir seul, pas de noir composite
+        return CMYKColor(0, 0, 0, round(k, 4))
+    return CMYKColor(*[round((1 - v - k) / (1 - k), 4) for v in (r, g, b)], round(k, 4))
+
+
+class CanvasCMJN(canvas.Canvas):
+    """Canvas dont toutes les couleurs de remplissage et de trait sont écrites en CMJN (DeviceCMYK)."""
+
+    def setFillColor(self, col, alpha=None):
+        super().setFillColor(cmjn(col), alpha)
+
+    def setStrokeColor(self, col, alpha=None):
+        super().setStrokeColor(cmjn(col), alpha)
+
+
 def polygone(c, pts, couleur, alpha):
     p = c.beginPath()
     p.moveTo(M(pts[0][0]), M(pts[0][1]))
@@ -131,9 +161,7 @@ def polygone(c, pts, couleur, alpha):
     p.close()
     # teinte opaque (couleur mélangée au blanc) plutôt qu'une transparence : même rendu sur fond blanc, et pas
     # d'aplatissement de transparence chez l'imprimeur (source de filets blancs)
-    h = couleur.lstrip("#")
-    mix = "".join(f"{round(255 - alpha * (255 - int(h[i:i + 2], 16))):02x}" for i in (0, 2, 4))
-    c.setFillColor(HexColor("#" + mix))
+    c.setFillColor(HexColor(teinte(couleur, alpha)))
     c.drawPath(p, stroke=0, fill=1)
 
 
@@ -156,10 +184,11 @@ def page(c, F, cote, pose=None, ids=None, pied=None, fin=True):
     }.items():
         polygone(c, [(cx + x, cy + y) for x, y in pts], COUL[pose[place]], TEINTE_BANDE)
     # quadrillage 10 mm (et traits forts tous les 50 mm sur le panneau)
+    fond = HexColor(teinte(COUL[pose["centre"]], TEINTE_CENTRE))
     for k in range(0, int(2 * h) + 1, 10):
         fort = F["grille_forte"] and k % F["grille_forte"] == 0
-        c.setStrokeColor(INK)
-        c.setStrokeAlpha(0.35 if fort else 0.15)
+        a = 0.35 if fort else 0.15                # trait opaque, mélange de l'encre et du fond (pas de transparence)
+        c.setStrokeColor(Color(*[fond.rgb()[j] * (1 - a) + INK.rgb()[j] * a for j in range(3)]))
         c.setLineWidth(0.8 if fort else 0.3)
         c.line(M(cx - h + k), M(cy - h), M(cx - h + k), M(cy + h))
         c.line(M(cx - h), M(cy - h + k), M(cx + h), M(cy - h + k))
