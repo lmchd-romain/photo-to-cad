@@ -9,12 +9,12 @@
   "double_sided": true,
   "frame": "origine au centre de la zone objet ; X vers la droite, Y vers le fond (à l'opposé du photographe), Z vers le haut",
   "face_colors": {
-    "avant": "#d64531",
-    "arriere": "#7a5ba6",
-    "gauche": "#2e9b5f",
-    "droite": "#2f6fd1",
-    "dessus": "#d99b12",
-    "dessous": "#8a6a4f"
+    "avant": "#e30613",
+    "arriere": "#6f2c91",
+    "gauche": "#009640",
+    "droite": "#0074bc",
+    "dessus": "#ffcc00",
+    "dessous": "#e6007e"
   },
   "object_zone_mm": [
     -350.0,

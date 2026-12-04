@@ -7,12 +7,12 @@
   "pvc_thickness_mm": 3.0,
   "assembly": "murs posés au sol contre les bords du dessous, à l'extérieur, face imprimée vers l'intérieur ; Z des murs = hauteur sur le panneau - épaisseur du PVC du dessous",
   "face_colors": {
-    "avant": "#d64531",
-    "arriere": "#7a5ba6",
-    "gauche": "#2e9b5f",
-    "droite": "#2f6fd1",
-    "dessus": "#d99b12",
-    "dessous": "#8a6a4f"
+    "avant": "#e30613",
+    "arriere": "#6f2c91",
+    "gauche": "#009640",
+    "droite": "#0074bc",
+    "dessus": "#ffcc00",
+    "dessous": "#e6007e"
   },
   "panels": {
     "dessous": {

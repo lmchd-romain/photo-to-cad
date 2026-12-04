@@ -23,14 +23,17 @@ from reportlab.pdfgen import canvas
 
 ICI = Path(__file__).parent
 # mêmes couleurs que les faces du cube dans index.html
-COUL = {"avant": "#d64531", "arriere": "#7a5ba6", "gauche": "#2e9b5f", "droite": "#2f6fd1",
-        "dessus": "#d99b12", "dessous": "#8a6a4f"}
+# couleurs franches (Romain, 2026-12-04) : définies en CMJN pour l'impression, équivalents RVB pour l'écran
+COUL_CMJN = {"avant": (0, 0.95, 0.90, 0), "arriere": (0.65, 0.90, 0, 0), "gauche": (0.85, 0, 0.95, 0),
+             "droite": (1.0, 0.45, 0, 0), "dessus": (0, 0.20, 1.0, 0), "dessous": (0, 1.0, 0, 0)}
+COUL = {"avant": "#e30613", "arriere": "#6f2c91", "gauche": "#009640", "droite": "#0074bc",
+        "dessus": "#ffcc00", "dessous": "#e6007e"}
 NOM = {"avant": "AVANT", "arriere": "ARRIÈRE", "gauche": "GAUCHE", "droite": "DROITE", "dessus": "DESSUS",
        "dessous": "DESSOUS"}
 INK = HexColor("#1c1d21")
 GRIS = HexColor("#9aa0a6")
-TEINTE_BANDE = 0.55
-TEINTE_CENTRE = 0.22
+TEINTE_BANDE = 1.0               # bandes en couleur pleine
+TEINTE_CENTRE = 0.18
 
 # pose de l'objet sur chaque face imprimée : quelle face de l'objet est au centre, devant, au fond, à gauche, à droite
 FACES_IMPRIMEES = {
@@ -61,6 +64,13 @@ FORMATS = {
                       (992, 150, 700, True, -1)], "regle_fs": 36, "regle_t": 12, "regle_pas": 50,
            "pied_fs": 14, "titre": "panneau d'orientation 1 m"},
 }
+
+
+def nom_coul(cle):
+    """Couleur du nom écrit sur sa bande : blanc sur couleur pleine, encre sur le jaune."""
+    if TEINTE_BANDE < 0.8:
+        return fonce(cle)
+    return INK if cle == "dessus" else white
 
 
 def fonce(cle, f=0.62):
@@ -161,7 +171,11 @@ def polygone(c, pts, couleur, alpha):
     p.close()
     # teinte opaque (couleur mélangée au blanc) plutôt qu'une transparence : même rendu sur fond blanc, et pas
     # d'aplatissement de transparence chez l'imprimeur (source de filets blancs)
-    c.setFillColor(HexColor(teinte(couleur, alpha)))
+    cle = next((k for k, v in COUL.items() if v == couleur), None)
+    if isinstance(c, CanvasCMJN) and cle:          # teinte exacte en CMJN : chaque encre x alpha
+        c.setFillColor(CMYKColor(*[v * alpha for v in COUL_CMJN[cle]]))
+    else:
+        c.setFillColor(HexColor(teinte(couleur, alpha)))
     c.drawPath(p, stroke=0, fill=1)
 
 
@@ -185,10 +199,14 @@ def page(c, F, cote, pose=None, ids=None, pied=None, fin=True):
         polygone(c, [(cx + x, cy + y) for x, y in pts], COUL[pose[place]], TEINTE_BANDE)
     # quadrillage 10 mm (et traits forts tous les 50 mm sur le panneau)
     fond = HexColor(teinte(COUL[pose["centre"]], TEINTE_CENTRE))
+    fond_k = [v * TEINTE_CENTRE for v in COUL_CMJN[pose["centre"]]]
     for k in range(0, int(2 * h) + 1, 10):
         fort = F["grille_forte"] and k % F["grille_forte"] == 0
         a = 0.35 if fort else 0.15                # trait opaque, mélange de l'encre et du fond (pas de transparence)
-        c.setStrokeColor(Color(*[fond.rgb()[j] * (1 - a) + INK.rgb()[j] * a for j in range(3)]))
+        if isinstance(c, CanvasCMJN):
+            c.setStrokeColor(CMYKColor(*[v * (1 - a) for v in fond_k[:3]], fond_k[3] * (1 - a) + a))
+        else:
+            c.setStrokeColor(Color(*[fond.rgb()[j] * (1 - a) + INK.rgb()[j] * a for j in range(3)]))
         c.setLineWidth(0.8 if fort else 0.3)
         c.line(M(cx - h + k), M(cy - h), M(cx - h + k), M(cy + h))
         c.line(M(cx - h), M(cy - h + k), M(cx + h), M(cy - h + k))
@@ -205,11 +223,11 @@ def page(c, F, cote, pose=None, ids=None, pied=None, fin=True):
     n = F["nom_pt"]
     centre_nom = F.get("nom_centre", b / 2)   # distance du bord du carré au milieu du nom (le réglet occupe le bord sur 1 m)
     m = centre_nom + n * 0.3528 * 0.36          # + demi-hauteur des capitales : texte centré
-    texte(c, cx, cy - h - m, NOM[pose["devant"]], n, fonce(pose["devant"]))
+    texte(c, cx, cy - h - m, NOM[pose["devant"]], n, nom_coul(pose["devant"]))
     # chaque nom se lit depuis son côté : pied des lettres vers le bord de la feuille
-    texte(c, cx, cy + h + m, NOM[pose["fond"]], n, fonce(pose["fond"]), rot=180)
-    texte(c, cx - h - m, cy, NOM[pose["gauche"]], n, fonce(pose["gauche"]), rot=-90)
-    texte(c, cx + h + m, cy, NOM[pose["droite"]], n, fonce(pose["droite"]), rot=90)
+    texte(c, cx, cy + h + m, NOM[pose["fond"]], n, nom_coul(pose["fond"]), rot=180)
+    texte(c, cx - h - m, cy, NOM[pose["gauche"]], n, nom_coul(pose["gauche"]), rot=-90)
+    texte(c, cx + h + m, cy, NOM[pose["droite"]], n, nom_coul(pose["droite"]), rot=90)
     # diagonales : vues entre deux bandes (pas sur le grand format, où les coins portent les repères)
     for sx, sy, a, z in ([] if F.get("plein") else  [(-1, -1, "devant", "gauche"), (1, -1, "devant", "droite"),
                          (-1, 1, "fond", "gauche"), (1, 1, "fond", "droite")]):
