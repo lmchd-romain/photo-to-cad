@@ -14,7 +14,7 @@
 --bg:light-dark(#ffffff,#121316);--ink:light-dark(#18191c,#eceef1);--mute:light-dark(#5d626b,#9ea4ad);
 --line:light-dark(#dfe2e6,#2c2f35);--soft:light-dark(#f3f4f6,#1b1d21);--card:light-dark(#ffffff,#17191c);
 --edge:light-dark(#cfd3d9,#4a4e57);--sel:light-dark(#18191c,#f4f5f7);--selink:light-dark(#ffffff,#121316);
---avant:#e30613;--arriere:#6f2c91;--gauche:#009640;--droite:#0074bc;--dessus:#ffcc00;--dessous:#e6007e;--ok:#2e9b5f;--danger:#c33a2b}
+--avant:#e30613;--arriere:#6f2c91;--gauche:#009640;--droite:#0074bc;--dessus:#f39c00;--dessous:#e6007e;--ok:#2e9b5f;--danger:#c33a2b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -598,7 +598,7 @@ async function buildZip() {
       view_types: "face = vue de face perpendiculaire ; arete = vue à 45° entre deux faces (3/4, plongée, contre-plongée) ; coin = vue iso entre trois faces ; detail = gros plan libre décrit dans les notes",
       object_pose: "flipped = vue par-dessous ou objet couché : ne pas mélanger ses points avec les vues upright",
       object_placement: "face de l'objet posée contre la feuille. debout = sur le dessous (recto) ; couche-sur-avant = basculé de 90° vers le photographe, avant contre la feuille, dessus vers le photographe (verso, couleurs concordantes) ; couche-sur-arriere = basculé vers le fond, dessus vers le fond, dessous vers le photographe ; couche-sur-gauche / couche-sur-droite = roulé sur ce côté, l'avant reste vers le photographe ; a-l-envers = dessus contre la feuille, avant vers le photographe, gauche et droite inversées. Les noms de vue restent ceux de l'objet.",
-      face_colors: "avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun : mêmes couleurs sur le cube et sur la feuille",
+      face_colors: "avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune orangé, dessous brun : mêmes couleurs sur le cube et sur la feuille",
       lens: "lens.label = objectif choisi (exif = détecté dans la photo, manuel = corrigé à la main) ; focale équivalente 24×36 indicative",
     },
     reference_heading_deg: null,
@@ -612,9 +612,9 @@ async function buildZip() {
   return { blob, name: base + ".zip" };
 }
 const SCALE_INFO = {
-  "feuille-a3": "- Feuille A3 : carré central de 160 mm quadrillé tous les 10 mm, réglets gradués au mm, 4 marqueurs ArUco 5x5 de 30 mm. Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous magenta. Carré central blanc (la face se reconnaît aux bandes et aux marqueurs).",
-  "panneau-1m": "- Panneau 1 m : carré central blanc de 800 mm quadrillé tous les 10 mm (traits forts tous les 50 mm), bandes de couleur jusqu'au bord, réglets de 0 à 800 mm le long des 4 bords (un trait tous les 10 mm, un chiffre tous les 50 mm), 4 marqueurs ArUco 5x5 de 64 mm dans les coins. Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous magenta. Carré central blanc (la face se reconnaît aux bandes et aux marqueurs).",
-  "boite-pvc-1m": "- Boîte PVC 1 m : dessous et murs de 1 m, chacun avec un carré central blanc de 800 mm quadrillé tous les 10 mm (traits forts tous les 50 mm), bandes de couleur jusqu'au bord, réglets de 0 à 800 mm le long des 4 bords (un trait tous les 10 mm, un chiffre tous les 50 mm), 4 marqueurs ArUco 5x5 de 64 mm par panneau (positions exactes dans tri-photos/boite_pvc_1m.json). Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous magenta. Carré central blanc (la face se reconnaît aux bandes et aux marqueurs).",
+  "feuille-a3": "- Feuille A3 : carré central de 160 mm quadrillé tous les 10 mm, réglets gradués au mm, 4 marqueurs ArUco 5x5 de 30 mm. Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune orangé, dessous magenta. Carré central blanc (la face se reconnaît aux bandes et aux marqueurs).",
+  "panneau-1m": "- Panneau 1 m : carré central blanc de 800 mm quadrillé tous les 10 mm (traits forts tous les 50 mm), bandes de couleur jusqu'au bord, réglets de 0 à 800 mm le long des 4 bords (un trait tous les 10 mm, un chiffre tous les 50 mm), 4 marqueurs ArUco 5x5 de 64 mm dans les coins. Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune orangé, dessous magenta. Carré central blanc (la face se reconnaît aux bandes et aux marqueurs).",
+  "boite-pvc-1m": "- Boîte PVC 1 m : dessous et murs de 1 m, chacun avec un carré central blanc de 800 mm quadrillé tous les 10 mm (traits forts tous les 50 mm), bandes de couleur jusqu'au bord, réglets de 0 à 800 mm le long des 4 bords (un trait tous les 10 mm, un chiffre tous les 50 mm), 4 marqueurs ArUco 5x5 de 64 mm par panneau (positions exactes dans tri-photos/boite_pvc_1m.json). Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune orangé, dessous magenta. Carré central blanc (la face se reconnaît aux bandes et aux marqueurs).",
 };
 function readme(m) {
   const lines = m.photos.map((p) => `| ${p.file} | ${p.label} | ${p.lens.label ? LV[p.lens.label].long : "?"} | ${(p.notes || p.view_notes || "").replace(/\|/g, "/")} |`);

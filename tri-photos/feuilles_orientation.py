@@ -25,9 +25,9 @@ ICI = Path(__file__).parent
 # mêmes couleurs que les faces du cube dans index.html
 # couleurs franches (Romain, 2026-12-04) : définies en CMJN pour l'impression, équivalents RVB pour l'écran
 COUL_CMJN = {"avant": (0, 0.95, 0.90, 0), "arriere": (0.65, 0.90, 0, 0), "gauche": (0.85, 0, 0.95, 0),
-             "droite": (1.0, 0.45, 0, 0), "dessus": (0, 0.20, 1.0, 0), "dessous": (0, 1.0, 0, 0)}
+             "droite": (1.0, 0.45, 0, 0), "dessus": (0, 0.38, 1.0, 0), "dessous": (0, 1.0, 0, 0)}
 COUL = {"avant": "#e30613", "arriere": "#6f2c91", "gauche": "#009640", "droite": "#0074bc",
-        "dessus": "#ffcc00", "dessous": "#e6007e"}
+        "dessus": "#f39c00", "dessous": "#e6007e"}
 NOM = {"avant": "AVANT", "arriere": "ARRIÈRE", "gauche": "GAUCHE", "droite": "DROITE", "dessus": "DESSUS",
        "dessous": "DESSOUS"}
 INK = HexColor("#1c1d21")
@@ -76,10 +76,10 @@ FORMATS = {
 
 
 def nom_coul(cle):
-    """Couleur du nom écrit sur sa bande : blanc sur couleur pleine, encre sur le jaune."""
+    """Couleur du nom et des graduations sur leur bande : blanc sur couleur pleine."""
     if TEINTE_BANDE < 0.8:
         return fonce(cle)
-    return INK if cle == "dessus" else white
+    return white                     # tout le texte en blanc (Romain, 2026-12-04) ; jaune foncé pour le contraste
 
 
 def fonce(cle, f=0.62):

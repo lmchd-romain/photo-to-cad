@@ -54,10 +54,13 @@ aux jonctions de la boîte), réglets 0-800 mm dans les bandes (servent aussi de
 - `plaqueN_visuel.pdf` (CMJN, bord perdu 5 mm), `plaqueN_trait_coupe.pdf` / `.dxf` (trait rouge seul).
 - `plaqueN_usinage.dxf` : DECOUPE_DROITE, CHANFREIN_45, EMPREINTE (face arrière), CLAMEX, PLAQUE.
 
-## Boîte mélaminé 600 × 600 (STEP de Romain)
+## Boîte mélaminé (STEP de Romain) : 600 ou 640 de partie visible
 
-`python3 boite_melamine.py` puis `python3 vue_melamine_3d.py` refont `melamine_60cm/` : un seul panneau à imprimer
-(1999 × 679) avec les 3 faces du STEP « 3 faces 600x600 » (mur de côté gauche 600 × 619, dessous 600 × 600, mur
-arrière 619 × 619), dessin de 600 × 600 (format « 60cm » de feuilles_orientation.py) sur la partie visible de
-chaque face, bandes prolongées sur les parties cachées et 20 mm de bord perdu. Visuel CMJN, trait de coupe PDF + DXF,
-marqueurs dans le repère de la boîte (JSON), vue 3D de contrôle.
+`python3 boite_melamine.py [V]` puis `python3 vue_melamine_3d.py [V]` refont `melamine_<V>/` (V = 600 par défaut ;
+640 = STEP « carré int. 500x500 », carré intérieur de 500). Panneau imprimé d'un côté, usiné de l'autre :
+- `visuel.pdf` (CMJN) et `visuel.dxf` : vus côté imprimé ;
+- `trait_coupe.pdf` et `trait_coupe.dxf` : vus côté usinage (panneau retourné gauche-droite) : découpe, poches
+  Cabineo X relevées dans le STEP (ouverture, profondeurs 2,1 et 13,1), trous Ø 5 traversants ;
+- `boite_melamine.json` (repères dans le repère de la boîte), `vue_3d.png`.
+Usinages : `cabineo_step600.json`, `cabineo_step640.json` (extraits des STEP avec OCP). Bord perdu 20 mm,
+bandes prolongées sur les parties cachées (19 mm).
