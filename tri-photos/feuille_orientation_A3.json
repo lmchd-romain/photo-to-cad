@@ -186,17 +186,19 @@
           ]
         }
       ],
-      "print_check_bar": {
-        "from_mm": [
-          192.0,
-          -50.0
-        ],
-        "to_mm": [
-          192.0,
-          50.0
-        ],
-        "length_mm": 100
-      }
+      "print_check_bars": [
+        {
+          "from_mm": [
+            192.0,
+            -50.0
+          ],
+          "to_mm": [
+            192.0,
+            50.0
+          ],
+          "length_mm": 100
+        }
+      ]
     },
     {
       "side": "verso",
@@ -335,17 +337,19 @@
           ]
         }
       ],
-      "print_check_bar": {
-        "from_mm": [
-          192.0,
-          -50.0
-        ],
-        "to_mm": [
-          192.0,
-          50.0
-        ],
-        "length_mm": 100
-      }
+      "print_check_bars": [
+        {
+          "from_mm": [
+            192.0,
+            -50.0
+          ],
+          "to_mm": [
+            192.0,
+            50.0
+          ],
+          "length_mm": 100
+        }
+      ]
     }
   ]
 }

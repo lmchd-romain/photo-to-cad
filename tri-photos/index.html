@@ -611,16 +611,21 @@ async function buildZip() {
   const blob = await zip.generateAsync({ type: "blob", compression: "STORE" }, (m) => setStatus("Préparation du zip… " + Math.round(m.percent) + " %"));
   return { blob, name: base + ".zip" };
 }
+const SCALE_INFO = {
+  "feuille-a3": "- Feuille A3 : carré central de 160 mm quadrillé tous les 10 mm, réglets gradués au mm, 4 marqueurs ArUco 5x5 de 30 mm. Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun.",
+  "panneau-1m": "- Panneau 1 m : carré central de 500 mm quadrillé tous les 10 mm (traits forts tous les 50 mm), réglets avec un trait tous les 10 mm et un chiffre tous les 50 mm, 4 marqueurs ArUco 5x5 de 80 mm. Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun.",
+  "boite-pvc-1m": "- Boîte PVC 1 m : dessous et murs de 1 m, chacun avec un carré central de 500 mm quadrillé tous les 10 mm (traits forts tous les 50 mm), réglets avec un trait tous les 10 mm et un chiffre tous les 50 mm, 4 marqueurs ArUco 5x5 de 80 mm par panneau (positions exactes dans tri-photos/boite_pvc_1m.json). Couleurs : avant rouge, arrière violet, gauche vert, droite bleu, dessus jaune, dessous brun.",
+};
 function readme(m) {
   const lines = m.photos.map((p) => `| ${p.file} | ${p.label} | ${p.lens.label ? LV[p.lens.label].long : "?"} | ${(p.notes || p.view_notes || "").replace(/\|/g, "/")} |`);
   return `# ${m.object.name || "Objet"} : photos triées par vue
 
-Projet exporté par Cube photo (${m.photos.length} photos). Le détail complet est dans projet.json (format photo-to-cad/project@2).
+Projet exporté par Cube photo (${plural(m.photos.length, "photo", "photos")}). Le détail complet est dans projet.json (format photo-to-cad/project@2).
 
 - Repère objet : X vers la droite, Y vers l'arrière, Z vers le haut. L'avant est le côté tourné vers le photographe.
 - Chaque photo porte sa vue (face, 3/4, plongée, iso…), la direction de prise de vue et l'objectif utilisé.
 - Repère d'échelle : ${m.scale_reference.label}${m.scale_reference.size_mm ? ` (${m.scale_reference.size_mm} mm)` : ""}${m.scale_reference.notes ? ` : ${m.scale_reference.notes}` : ""}.
-${m.object.notes ? `- Notes : ${m.object.notes}\n` : ""}
+${SCALE_INFO[m.scale_reference.kind] ? SCALE_INFO[m.scale_reference.kind] + "\n" : ""}${m.object.notes ? `- Notes : ${m.object.notes}\n` : ""}
 | Fichier | Vue | Objectif | Note |
 | --- | --- | --- | --- |
 ${lines.join("\n")}

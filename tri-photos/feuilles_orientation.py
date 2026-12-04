@@ -28,7 +28,7 @@ NOM = {"avant": "AVANT", "arriere": "ARRIÈRE", "gauche": "GAUCHE", "droite": "D
        "dessous": "DESSOUS"}
 INK = HexColor("#1c1d21")
 GRIS = HexColor("#9aa0a6")
-TEINTE_BANDE = 0.38
+TEINTE_BANDE = 0.55
 TEINTE_CENTRE = 0.22
 
 # pose de l'objet sur chaque face imprimée : quelle face de l'objet est au centre, devant, au fond, à gauche, à droite
@@ -56,9 +56,16 @@ FORMATS = {
            "marques": [(20, 900), (900, 900), (20, 20), (900, 20)],
            "regles": [(200, 22, 600, False, 1), (200, 978, 600, False, -1), (22, 200, 600, True, 1),
                       (978, 200, 600, True, -1)], "regle_fs": 40, "regle_t": 12, "regle_pas": 50,
-           "barre": {"x": 400, "y": 92, "long": 200, "ep": 8, "vertical": False, "fs": 18},
+           "barre": {"x": 400, "y": 92, "long": 200, "ep": 8, "vertical": False, "fs": 24},
+           "barre2": {"x": 92, "y": 400, "long": 200, "ep": 8, "vertical": True, "fs": 24},
            "pied_fs": 14, "titre": "panneau d'orientation 1 m"},
 }
+
+
+def fonce(cle, f=0.62):
+    """Teinte foncée d'une couleur de face : texte bien contrasté sur sa bande."""
+    h = COUL[cle].lstrip("#")
+    return HexColor("#" + "".join(f"{int(int(h[i:i + 2], 16) * f):02x}" for i in (0, 2, 4)))
 
 
 def M(v):
@@ -101,12 +108,12 @@ def regle(c, x0, y0, longueur, vertical, sens, fs, t10, pas=10):
             c.setLineWidth(0.35 if k % 10 == 0 else 0.2)
         if vertical:
             c.line(M(x0), M(y0 + k), M(x0 + t), M(y0 + k))
-            if num and k:
+            if num:
                 texte(c, x0 + t + sens * 2, y0 + k, str(k), fs, font="Helvetica-Bold" if gros else "Helvetica",
                       rot=-90 if sens > 0 else 90)
         else:
             c.line(M(x0 + k), M(y0), M(x0 + k), M(y0 + t))
-            if num and k:
+            if num:
                 texte(c, x0 + k, y0 + t + sens * 2, str(k), fs, font="Helvetica-Bold" if gros else "Helvetica",
                       rot=0 if sens > 0 else 180)
     c.setLineWidth(3 if gros else 0.5)
@@ -164,13 +171,13 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
     c.setLineWidth(1 if F["zone"] < 300 else 2.5)
     c.rect(M(cx - h), M(cy - h), M(2 * h), M(2 * h), stroke=1, fill=0)
     # noms des bandes (le centre se reconnaît à sa couleur ; l'objet le cache de toute façon)
-    d = b * 0.42
     n = F["nom_pt"]
-    texte(c, cx, cy - h - d - n * 0.13, NOM[pose["devant"]], n, HexColor(COUL[pose["devant"]]))
+    m = b / 2 + n * 0.3528 * 0.36          # milieu de la bande + demi-hauteur des capitales : texte centré dans la bande
+    texte(c, cx, cy - h - m, NOM[pose["devant"]], n, fonce(pose["devant"]))
     # chaque nom se lit depuis son côté : pied des lettres vers le bord de la feuille
-    texte(c, cx, cy + h + d + n * 0.13, NOM[pose["fond"]], n, HexColor(COUL[pose["fond"]]), rot=180)
-    texte(c, cx - h - d - n * 0.13, cy, NOM[pose["gauche"]], n, HexColor(COUL[pose["gauche"]]), rot=-90)
-    texte(c, cx + h + d + n * 0.13, cy, NOM[pose["droite"]], n, HexColor(COUL[pose["droite"]]), rot=90)
+    texte(c, cx, cy + h + m, NOM[pose["fond"]], n, fonce(pose["fond"]), rot=180)
+    texte(c, cx - h - m, cy, NOM[pose["gauche"]], n, fonce(pose["gauche"]), rot=-90)
+    texte(c, cx + h + m, cy, NOM[pose["droite"]], n, fonce(pose["droite"]), rot=90)
     # diagonales : vues entre deux bandes
     for sx, sy, a, z in [(-1, -1, "devant", "gauche"), (1, -1, "devant", "droite"),
                          (-1, 1, "fond", "gauche"), (1, 1, "fond", "droite")]:
@@ -194,28 +201,32 @@ def page(c, F, cote, pose=None, ids=None, pied=None):
                                          [round(x + mk - cx, 2), round(y + mk - cy, 2), 0.0],
                                          [round(x + mk - cx, 2), round(y - cy, 2), 0.0],
                                          [round(x - cx, 2), round(y - cy, 2), 0.0]]})
-    # barre de contrôle d'impression
-    B = F["barre"]
-    c.setFillColor(INK)
-    c.setStrokeColor(INK)
-    c.setLineWidth(0.5)
-    demi = B["long"] / 2
-    if B["vertical"]:
-        c.rect(M(B["x"]), M(B["y"]), M(B["ep"]), M(demi), stroke=0, fill=1)
-        c.rect(M(B["x"]), M(B["y"] + demi), M(B["ep"]), M(demi), stroke=1, fill=0)
-        texte(c, B["x"] - 4, B["y"] + demi, f"{B['long']:.0f} mm", B["fs"], INK, "Helvetica", rot=90)
-        barre = {"from_mm": [B["x"] + B["ep"] / 2 - cx, B["y"] - cy], "to_mm": [B["x"] + B["ep"] / 2 - cx, B["y"] + B["long"] - cy]}
-    else:
-        c.rect(M(B["x"]), M(B["y"]), M(demi), M(B["ep"]), stroke=0, fill=1)
-        c.rect(M(B["x"] + demi), M(B["y"]), M(demi), M(B["ep"]), stroke=1, fill=0)
-        texte(c, B["x"], B["y"] + B["ep"] + 6, f"{B['long']:.0f} mm", B["fs"], INK, "Helvetica", ancre="g")
-        barre = {"from_mm": [B["x"] - cx, B["y"] + B["ep"] / 2 - cy], "to_mm": [B["x"] + B["long"] - cx, B["y"] + B["ep"] / 2 - cy]}
+    # barres de contrôle d'impression : une horizontale, une verticale sur le grand format (l'échelle d'une
+    # imprimante peut différer entre les deux sens)
+    barres = []
+    for B in [F["barre"]] + ([F["barre2"]] if "barre2" in F else []):
+        c.setFillColor(INK)
+        c.setStrokeColor(INK)
+        c.setLineWidth(0.5)
+        demi = B["long"] / 2
+        if B["vertical"]:
+            c.rect(M(B["x"]), M(B["y"]), M(B["ep"]), M(demi), stroke=0, fill=1)
+            c.rect(M(B["x"]), M(B["y"] + demi), M(B["ep"]), M(demi), stroke=1, fill=0)
+            gauche = B["x"] < cx
+            texte(c, B["x"] + (B["ep"] + 4 if gauche else -4), B["y"] + demi, f"{B['long']:.0f} mm", B["fs"], INK,
+                  "Helvetica", rot=-90 if gauche else 90)
+            barres.append({"from_mm": [B["x"] + B["ep"] / 2 - cx, B["y"] - cy], "to_mm": [B["x"] + B["ep"] / 2 - cx, B["y"] + B["long"] - cy], "length_mm": B["long"]})
+        else:
+            c.rect(M(B["x"]), M(B["y"]), M(demi), M(B["ep"]), stroke=0, fill=1)
+            c.rect(M(B["x"] + demi), M(B["y"]), M(demi), M(B["ep"]), stroke=1, fill=0)
+            texte(c, B["x"] + demi, B["y"] + B["ep"] + 4, f"{B['long']:.0f} mm", B["fs"], INK, "Helvetica")
+            barres.append({"from_mm": [B["x"] - cx, B["y"] + B["ep"] / 2 - cy], "to_mm": [B["x"] + B["long"] - cx, B["y"] + B["ep"] / 2 - cy], "length_mm": B["long"]})
     # pas de texte de pied ni de numéro sous les marqueurs (demande de Romain) : le programme lit le code lui-même
     c.showPage()
     return {"side": cote, "pose": pose.get("pose"), "object_to_sheet": pose.get("object_to_sheet"),
             "faces": {"centre": pose["centre"], "devant (côté photographe, -Y)": pose["devant"],
                       "fond (+Y)": pose["fond"], "gauche (-X)": pose["gauche"], "droite (+X)": pose["droite"]},
-            "markers": marqueurs, "print_check_bar": {**barre, "length_mm": B["long"]}}
+            "markers": marqueurs, "print_check_bars": barres}
 
 
 def fabriquer(cle):
